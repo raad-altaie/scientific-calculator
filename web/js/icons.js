@@ -487,6 +487,9 @@
         trapezoid: '<path d="M5 3.5h6l3.5 9h-13z"/>',
         ellipse: '<ellipse cx="8" cy="8" rx="6.5" ry="4"/><path stroke-dasharray="1.2 1.3" d="M8 8h6.5M8 8V4"/>',
         sphere: '<circle cx="8" cy="8" r="6.5"/><path d="M1.5 8c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5"/>',
+        // the sphere solid: lit from the top left, a shine there, and its shadow on the side away from it
+        ball: '<path d="M3.4 12.6A6.5 6.5 0 0 0 12.6 3.4 8 8 0 0 1 3.4 12.6z" fill="currentColor" fill-opacity=".35" stroke="none"/>' +
+            '<circle cx="8" cy="8" r="6.5"/><path d="M4.5 6a4 4 0 0 1 2.5-2.5"/>',
         cylinder: '<ellipse cx="8" cy="3.5" rx="5" ry="2"/><path d="M3 3.5v9c0 1.1 2.2 2 5 2s5-.9 5-2v-9"/>',
         squarepyramid: '<path d="M8 1.5l6 9-4 3.5-8-3.5zM8 1.5l2 12.5"/>',
         sector: '<path d="M2.5 13.5V2.5a11 11 0 0 1 11 11z"/>',
@@ -665,7 +668,7 @@
             'Arithmetic series': 'sigma', 'Geometric series': 'sigma', 'Logarithm to any base': 'log',
             'Exponential growth': 'growth', 'Area of a circle': 'circle', 'Circumference of a circle': 'circle',
             'Area of a triangle': 'triangle', 'Heron\'s formula': 'triangle', 'Area of a trapezoid': 'trapezoid',
-            'Area of an ellipse': 'ellipse', 'Volume of a sphere': 'sphere', 'Surface of a sphere': 'sphere',
+            'Area of an ellipse': 'ellipse', 'Volume of a sphere': 'ball', 'Surface of a sphere': 'sphere',
             'Volume of a cylinder': 'cylinder', 'Volume of a cone': 'cone', 'Surface of a cylinder': 'cylinder',
             'Volume of a pyramid': 'squarepyramid', 'Area of a sector': 'sector', 'Arc length': 'sector',
             'Law of cosines': 'triangle', 'Law of sines': 'triangle', 'Area from two sides': 'triangle',

@@ -4783,6 +4783,7 @@
 #calculator .calc-past-list {
     flex: 1;
     overflow-y: auto;
+    overflow-x: hidden; /* never sideways: its lines end in dots, and the x of one under the pointer stays inside */
     padding: 8px 8px 0; /* the room under the head inside it: it scrolls up to the head's line */
     padding-inline-end: 2px; /* with its scrollbar's 8px, kept, 3px from it, as every list's popped in */
     scrollbar-gutter: stable;
@@ -4924,7 +4925,7 @@
 #calculator .calc-past-del {
     position: absolute;
     top: -3px;
-    right: -3px;
+    right: -2px; /* no further out than the list's 2px at that side, or it scrolls sideways under the pointer */
     display: none;
     align-items: center;
     justify-content: center;
