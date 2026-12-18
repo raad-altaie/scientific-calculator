@@ -45,7 +45,7 @@
         pastExport = past.querySelector('.calc-past-export'), // the history copied or saved: a menu of how
         pastClear = past.querySelector('.calc-past-clear'), // of the tab shown: the history, or the letters
         pastTabs = past.querySelector('.calc-past-tabs'), // History, and the letters A to J
-        pastTab = 'history', // the tab shown: the history, or the variables; the last one used, History on each new page
+        pastTab = 'history', // the tab shown: the history, the variables or the notes; the last one used, as the other panels keep theirs
         varList = past.querySelector('.calc-past-vars'), // a card for each letter, on the Variables tab
         pastShown = {}, // the history as the list shows it, so it is only built again after a change
         mac = /Mac|iPhone|iPad/.test(navigator.userAgent), // its keys: ⌘ and ⌥ Option for Ctrl and Alt; by the user agent, as Chrome made to be Windows on a Mac still gives MacIntel for its platform
@@ -315,7 +315,7 @@
     // the page itself, not to an element of it, is not in a box
     function field(el) {
         if (!el || !el.classList) return false;
-        return el === statsInput || el.tagName === 'INPUT' || el.classList.contains('calc-conv-pick') || el.classList.contains('calc-sv-area') ||
+        return el === statsInput || el.tagName === 'INPUT' || el.classList.contains('calc-note-text') || el.classList.contains('calc-conv-pick') || el.classList.contains('calc-sv-area') ||
             el.classList.contains('calc-sv-opt');
     }
 
@@ -901,7 +901,7 @@
             '.calc-graph-btn, .calc-graph-size, .calc-graph-add, .calc-graph-undo, .calc-graph-redo, .calc-graph-del, .calc-graph-diff, .calc-graph-points, .calc-graph-zoom > span, .calc-graph-window [data-look], .calc-graph-window [data-arrows], .calc-graph-reset, .calc-graph-pop-end, .calc-graph-pop-row, .calc-graph-play, ' +
             '.calc-graph-fn > .calc-graph-swatch, .calc-graph-fn > .calc-graph-style, ' +
             '.calc-sto, .calc-var-btn, .calc-fx-phys, input, textarea, ' +
-            '.calc-stats-chart, .calc-hist, .calc-find-btn, .calc-past-export, .calc-past-clear, .calc-past-close, .calc-past-btn, .calc-past-del, .calc-past-unit, .calc-help, .calc-open-big, ' +
+            '.calc-stats-chart, .calc-hist, .calc-find-btn, .calc-past-export, .calc-past-new, .calc-notes-undo-btn, .calc-notes-undo-x, .calc-note-local, .calc-note-synced, .calc-note-pinbtn, .calc-note-btn, .calc-past-clear, .calc-past-close, .calc-past-btn, .calc-past-del, .calc-past-unit, .calc-help, .calc-open-big, ' +
             '.calc-solve .calc-solve-tab, .calc-chem .calc-solve-tab, .calc-stats .calc-solve-tab, .calc-phys .calc-solve-tab, .calc-bio .calc-solve-tab, .calc-stats-fitpick, .calc-chem [data-pt], .calc-sv-opt, .calc-sv-copy, .calc-f-copy, .calc-sv-example, .calc-sv-reset, .calc-sv-boxes .calc-sv-sym, .calc-sv-band') || letterIn(target);
         if (key === tipKey) return;
         hideTip();
@@ -1193,7 +1193,8 @@
     // the memory and the number format say what they hold now
     function tipFor(el, name) {
         var places = fmt.places === 'auto' ? tr('as many digits as each one needs') :
-            trn(fmt.places, '{n} decimal place', '{n} decimal places'), info, value;
+            trn(fmt.places, '{n} decimal place', '{n} decimal places'), info = notesPart.tip(el), value;
+        if (info !== undefined) return info; // a button of the notes, or the box of one, which has none
         if (el.classList.contains('calc-search-clear')) return CalcTips[el.closest('.calc-pt-find') ? 'chem search clear' : 'search clear']; // the table's empties with Esc as well
         if (el.hasAttribute('data-e')) { // a letter of the equation: what it holds now
             value = el.textContent.trim();
@@ -1270,7 +1271,7 @@
             if (findPanel.classList.contains('calc-open')) return CalcTips['search close'];
             return { t: CalcTips['search'].t, d: CalcTips['search'].d, k: mac ? '⌘K' : CalcTips['search'].k };
         }
-        if (el === pastExport) return CalcTips['history export'];
+        if (el === pastExport) return CalcTips[pastTab === 'notes' ? 'notes export' : 'history export'];
         if (el.classList.contains('calc-past-clear')) return CalcTips[pastTab === 'vars' ? 'letters clear' : 'history clear'];
         if (el.classList.contains('calc-past-close')) return CalcTips['history close'];
         if (el.classList.contains('calc-past-del')) return CalcTips['history delete'];
@@ -1547,6 +1548,7 @@
         }
         if (!panel) return null; // the keys
         if (box) return boxItems(box);
+        if (panel === past && (k = notesPart.menuItems(el))) return k; // a note of the list, before the rows of the history
 
         // a result of a card with a value, or a number of a matrix, as its tip has it: of the converter, with its unit as well
         if ((row = el.closest('.calc-sv-cell') || el.closest('.calc-sv-tile')) && (part = peekOf(row)) && part.put) {
@@ -1597,6 +1599,7 @@
         }
         if (panel === past) {
             row = el.closest('.calc-past-row');
+            if (!row && pastTab === 'notes') return null; // the notes have no Clear: each is deleted on its own
             if (!row) return [[tr(pastTab === 'vars' ? 'Clear variables' : 'Clear history'), function () { pastClear.click(); }, !pastClear.classList.contains('calc-off')]];
             // on the equation, the equation; anywhere else on the line, its result
             part = el.closest('.calc-past-eq') || row.querySelector('.calc-past-res');
@@ -1639,19 +1642,20 @@
         return [
             [tr('Cut'), function () { box.focus(); document.execCommand('cut'); }, some],
             [tr('Copy'), function () { box.focus(); document.execCommand('copy'); }, some],
-            [tr('Paste'), function () { askPaste(box); }],
+            [tr('Paste'), function () { askPaste(box, notesPart.pasteShape(box)); }], // a note's lists made its own, as Ctrl+V does
             [tr('Select all'), function () { box.focus(); box.select(); }, !!box.value]
         ];
     }
 
     // Paste of the menu: the page around the calculator reads the clipboard, as the browser
     // may ask once to allow that, and gives the text back: for the box, or the equation
-    function askPaste(box) {
+    // shape: what the box makes of the text first, as a note turns ☐ and - [ ] into its own boxes (notes.js)
+    function askPaste(box, shape) {
         if (box) box.focus();
         ask('paste', {
             text: function (text) {
                 if (!box) doPaste(text);
-                else if (box.offsetParent) typeInto(box, text); // its panel is still open
+                else if (box.offsetParent) typeInto(box, shape ? shape(text) : text); // its panel is still open
             },
             refused: function () { // the browser did not allow reading the clipboard
                 notify('Use Ctrl+V');
@@ -1896,6 +1900,7 @@
 
     // Clear: of the history, or on its Variables tab every letter back to 0
     pastClear.addEventListener('click', function () {
+        if (pastTab === 'notes') return; // none for the notes: each is deleted on its own
         if (pastTab === 'vars') return clearLetters();
         engine.past = [];
         renderPastTab(); // the history stays open, empty, its Clear off
@@ -1907,10 +1912,16 @@
     // copied as text, a line of each, 1 + 2 = 3; saved as a CSV file, an equation and its result
     // on each line, for a spreadsheet; or saved as a text file of the lines copied
     pastExport.addEventListener('click', function () {
-        var at = inside(pastExport.getBoundingClientRect());
-        if (pastExport.shut || !engine.past.length) {
+        var at = inside(pastExport.getBoundingClientRect()), notes = pastTab === 'notes' && notesPart.exported();
+        if (pastExport.shut || (pastTab === 'notes' ? !notes : !engine.past.length)) {
             pastExport.shut = false;
             return;
+        }
+        if (notes) { // on the Notes tab: all of them
+            return openMenu([
+                [tr('Copy as text'), function () { copy(notes.text); }],
+                [tr('Save as text'), function () { saveText(notes.text, 'text/plain', 'txt', notes.name); }]
+            ], { left: at.right, top: at.bottom + 4, alignRight: true }, pastExport);
         }
         openMenu([
             [tr('Copy as text'), function () { copy(pastText()); }],
@@ -1947,10 +1958,19 @@
         })).map(function (row) { return row.map(cell).join(mark); }).join('\r\n') + '\r\n';
     }
 
-    // a text saved as a file of the history, calculator-history-2026-10-15.csv, of today
-    function saveText(text, type, ext) {
+    // a text saved as a file of the history, calculator-history-2026-10-15.csv, of today; of the notes, by name
+    function saveText(text, type, ext, name) {
         var now = new Date(), day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(function (n) { return n < 10 ? '0' + n : n; }).join('-');
-        saveBlob(new Blob([text], { type: type + ';charset=utf-8' }), 'calculator-history-' + day + '.' + ext);
+        saveBlob(new Blob([text], { type: type + ';charset=utf-8' }), (name || 'calculator-history') + '-' + day + '.' + ext);
+    }
+
+    // the export, faint with nothing to export: no history, or no note; and hidden on the Variables tab, and while a
+    // note is open, whose own bar has its Download
+    function exportShown() {
+        var off = pastTab === 'notes' ? !notesPart.hasNotes() : !engine.past.length;
+        pastExport.hidden = pastTab === 'vars' || (pastTab === 'notes' && notesPart.editing());
+        pastExport.classList.toggle('calc-off', off);
+        pastExport.setAttribute('aria-disabled', String(off));
     }
 
     // the x on a row takes the calculation out of the history, equation and result
@@ -1986,31 +2006,37 @@
             .forEach(function (p) { if (p[0] !== but) p[1](false); });
     }
 
-    // it opens on the tab used last; History on each new page, even with nothing in it yet
+    // it opens on the tab used last, kept for the next time it opens, as the other panels do; History the first time
     function showPast(open) {
         if (open) {
             closePanels(past);
             placePanel(past);
             renderPastTab();
-        } else if (past.contains(document.activeElement)) {
-            document.activeElement.blur(); // the keys are the calculator's again
+        } else {
+            if (past.contains(document.activeElement)) document.activeElement.blur(); // the keys are the calculator's again
+            if (pastTab === 'notes') notesPart.hide(); // what is typed kept, a new note left empty dropped
         }
         past.classList.toggle('calc-open', open);
         pastButton.classList.toggle('calc-on', open);
         if (open) pastList.scrollTop = 0;
     }
 
-    // the tab shown: the history, with its export; or the letters. Clear is of the tab shown
+    // the tab shown: the history, with its export; the letters; or the notes, with a new one's button in place of
+    // Clear. Clear is of the tab shown
     function renderPastTab() {
-        var vars = pastTab === 'vars';
+        var vars = pastTab === 'vars', notes = pastTab === 'notes';
         [].forEach.call(pastTabs.children, function (tab) {
             tab.classList.toggle('calc-on', tab.dataset.tab === pastTab);
         });
         pastExport.hidden = vars;
+        pastClear.hidden = notes;
         clearShown();
-        pastList.hidden = vars;
+        pastList.hidden = vars || notes;
         varList.hidden = !vars;
-        if (vars) showLetters(); else renderPast();
+        if (notes) notesPart.show();
+        else notesPart.hide();
+        if (vars) showLetters(); else if (!notes) renderPast();
+        exportShown();
     }
 
     // Clear, off with nothing to clear: no history, or no letter holding a value
@@ -2027,6 +2053,39 @@
         store('pastTab', pastTab);
         renderPastTab();
     }, false);
+
+    // The notes, the third tab: js/notes.js, given what it takes from the calculator, and filling notesPart with
+    // what the history takes from it. Kept in sync, in the extension, so they follow the user to each of their browsers
+    var notesPart = {};
+    CalcNotes({
+        copy: copy,
+        get DATE_LANG() { return DATE_LANG; },
+        get deg() { return deg; },
+        engine: engine,
+        escaped: escaped,
+        exportShown: function () { if (pastTab === 'notes') exportShown(); },
+        get fmt() { return fmt; },
+        insertIcon: insertIcon,
+        notify: notify,
+        saveText: saveText,
+        past: past,
+        paste: askPaste,
+        put: putNumber,
+        shownNumber: function (x) { return shownResult({ value: x }, String(+x.toPrecision(12))).html; }, // as the history shows it
+        store: store,
+        stored: stored,
+        tr: tr
+    }, notesPart);
+
+    // a number of a note put in the display, as Insert of the history puts a result: the history closes, to show it
+    function putNumber(x) {
+        if (!engine.put(x)) return false;
+        keyBoard['AC'].children[0].firstChild.data = 'C';
+        showPast(false);
+        refresh();
+        saveState();
+        return true;
+    }
 
     // a letter is put in, or takes the result by its STO
     varList.addEventListener('click', function (e) {
@@ -7252,7 +7311,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
             if (/^(formulas|constants)$/.test(stored('fxTab'))) fxTab = stored('fxTab');
             if (fx.classList.contains('calc-open')) renderFx();
         } else if (key === 'pastTab') {
-            if (/^(history|vars)$/.test(stored('pastTab'))) pastTab = stored('pastTab');
+            if (/^(history|vars|notes)$/.test(stored('pastTab'))) pastTab = stored('pastTab');
             if (past.classList.contains('calc-open')) renderPastTab();
         } else {
             s = stored(key);
@@ -7317,7 +7376,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         var s = {};
 
         // all read first: the keys pressed below must not save over what is still to be read
-        ['secondActive', 'deg', 'stat', 'statPairs', 'statTab', 'statBy', 'statFit', 'statTests', 'statsOn', 'fxOn', 'fxTab', 'convOn', 'conv', 'convUnits', 'dates', 'graphOn', 'graph', 'solveOn', 'solve', 'numbersOn', 'numbers', 'physOn', 'phys', 'bioOn', 'bio', 'chemOn', 'chem', 'chemView', 'fraction', 'dms', 'format', 'memory', 'calc'].forEach(function (key) {
+        ['secondActive', 'deg', 'stat', 'statPairs', 'statTab', 'statBy', 'statFit', 'statTests', 'statsOn', 'fxOn', 'fxTab', 'pastTab', 'convOn', 'conv', 'convUnits', 'dates', 'graphOn', 'graph', 'solveOn', 'solve', 'numbersOn', 'numbers', 'physOn', 'phys', 'bioOn', 'bio', 'chemOn', 'chem', 'chemView', 'fraction', 'dms', 'format', 'memory', 'calc'].forEach(function (key) {
             s[key] = stored(key);
         });
         if (s.secondActive) {
@@ -7343,6 +7402,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         chemPart.chemCards.load(s.chem);
         loadChem(s.chemView);
         if (/^(formulas|constants)$/.test(s.fxTab)) fxTab = s.fxTab;
+        if (/^(history|vars|notes)$/.test(s.pastTab)) pastTab = s.pastTab; // the history opens on the tab used last
         unitCards.load(Object.assign({}, s.convUnits, { open: '' })); // what was typed in them kept, but every card closed
         loadConv(s.conv);
         dates.load(Object.assign({}, s.dates, { open: '' }));
@@ -7374,6 +7434,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
             return location.reload();
         }
         if (e.newValue !== null && e.newValue === ownSaves[e.key]) return;
+        if (e.key === 'notes') return notesPart.reload(); // written in another window, or deleted
         if (e.key === 'graph') {
             ownSaves.graph = e.newValue;
             loadGraph(stored('graph'));
@@ -7695,8 +7756,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         logline.classList.toggle('calc-log-low', !fracMode); // no fractions in it: lower, nearer the result
         keyBoard['a/b'].classList.toggle('calc-lit', fracMode); // a red dot on the key of the mode that is on
         keyBoard['°′″'].classList.toggle('calc-lit', dmsMode);
-        pastExport.classList.toggle('calc-off', !engine.past.length); // and its export, which has nothing to export before
-        pastExport.setAttribute('aria-disabled', String(!engine.past.length));
+        exportShown(); // and its export, which has nothing to export before
         clearShown();
         slide(logline, logline.scrollWidth); // its end in view
         if (stats.classList.contains('calc-open')) renderStats(); // the number format or fraction mode may have changed

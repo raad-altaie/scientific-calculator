@@ -3370,7 +3370,7 @@ async function letters(page, at) {
     // a reload keeps them, and so does Reset all
     await page.go(page.base + at);
     await page.click('.calc-hist');
-    check(await page.calc('document.querySelector(".calc-past-tab.calc-on").dataset.tab') === 'history', t + 'a new page opens on History', await page.calc('document.querySelector(".calc-past-tab.calc-on").dataset.tab'));
+    check(await page.calc('document.querySelector(".calc-past-tab.calc-on").dataset.tab') === 'vars', t + 'a new page opens on the tab used last, Variables', await page.calc('document.querySelector(".calc-past-tab.calc-on").dataset.tab'));
     await page.click('.calc-past-tab[data-tab="vars"]');
     check(await box('A') === '-5' && await box('B') === '3',
         t + 'after a reload the letters are as they were', await box('A'));

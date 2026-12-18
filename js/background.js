@@ -528,6 +528,9 @@ function pageMathsShown() {
     return mathsShown;
 }
 
+// Firefox's own menu of the toolbar icon has no Options, as Chrome's has: there the extension's menu has them, under a line
+const iconOptions = chrome.runtime.getURL("").startsWith("moz-extension:");
+
 // the last tab followed: one followed before it that is answered after it is left as it is
 let siteFollowed = 0;
 
@@ -539,7 +542,8 @@ async function followSite(tab) {
 
     if (followed !== siteFollowed) return;
 
-    ["icon-sep", "icon-site"].forEach((item) => chrome.contextMenus.update(item, { visible: shown }, () => chrome.runtime.lastError));
+    chrome.contextMenus.update("icon-site", { visible: shown }, () => chrome.runtime.lastError);
+    chrome.contextMenus.update("icon-sep", { visible: shown || iconOptions }, () => chrome.runtime.lastError);
     if (!site) return;
     chrome.contextMenus.update("calc-site", { checked: !off }, () => chrome.runtime.lastError);
     chrome.contextMenus.update("icon-site", { title: chrome.i18n.getMessage(off ? "menuEnable" : "menuDisable") }, () => chrome.runtime.lastError);
@@ -747,7 +751,7 @@ chrome.runtime.onInstalled.addListener((details) => {
             id: "icon-sep",
             type: "separator",
             contexts: ["action"],
-            visible: false
+            visible: iconOptions
         });
         chrome.contextMenus.create({
             id: "icon-site",
@@ -755,6 +759,14 @@ chrome.runtime.onInstalled.addListener((details) => {
             contexts: ["action"],
             visible: false
         }, followFrontTab);
+        // Firefox: the options last in the menu of the toolbar icon, the sixth item at most, as many as it shows
+        if (iconOptions) {
+            chrome.contextMenus.create({
+                id: "icon-options",
+                title: chrome.i18n.getMessage("menuOptions"),
+                contexts: ["action"]
+            });
+        }
         // the options last in the menu of a right click on a page, a line above them; the toolbar icon's has its own
         chrome.contextMenus.create({
             id: "page-sep",
@@ -791,7 +803,7 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     } else if (info.menuItemId === "calc-site") {
         const site = siteOf(info.pageUrl || tab?.url);
         if (site) keepSite(site, info.checked);
-    } else if (info.menuItemId === "open-options") {
+    } else if (info.menuItemId === "open-options" || info.menuItemId === "icon-options") {
         chrome.runtime.openOptionsPage();
     } else if (info.menuItemId === "icon-site") {
         const site = siteOf(tab?.url);

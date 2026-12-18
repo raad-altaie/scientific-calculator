@@ -1270,15 +1270,109 @@
 
         // the history
         'history': {
-            t: 'History and variables',
+            t: 'History, variables and notes',
             d: 'The calculations you finished with\u00a0=, newest first. Point at a line for its buttons: insert ' +
-                'and copy; the x at the corner of a calculation deletes it. Its Variables tab has the letters A to J, each holding a value to use in the equation.',
+                'and copy; the x at the corner of a calculation deletes it. Its Variables tab has the letters A to J, each holding a value to use in the equation; ' +
+                'its Notes tab, notes of your own.',
             k: ''
         },
         'history close': {
             t: 'Close the history',
             d: 'A click anywhere outside it closes it as well.',
             k: 'Esc'
+        },
+
+        // the notes, a tab of the history (notes.js)
+        'notes new': {
+            t: 'New note',
+            d: 'Its first line is its title. A line that ends in = shows its answer, and rent = 1200 gives rent a value for the lines below; ' +
+                'a line that starts with [ ] has a box to tick.',
+            k: ''
+        },
+        'notes back': {
+            t: 'All notes',
+            d: 'Back to the list. A note left empty is not kept.',
+            k: ''
+        },
+        'notes check': {
+            t: 'Checklist',
+            d: 'A box to tick at the start of the line, or of each line selected; again, and they go. Enter after a box starts the next one.',
+            k: ''
+        },
+        'notes export': {
+            t: 'Export the notes',
+            d: 'Every note, pinned first: copied as text, or saved as a text file. An open note has its own Download.',
+            k: ''
+        },
+        'notes save': {
+            t: 'Save as text',
+            d: 'This note as a text file, named by its title.',
+            k: ''
+        },
+        'notes copy': {
+            t: 'Copy',
+            d: 'What is selected in the note, or all of it where nothing is.',
+            k: ''
+        },
+        'notes paste': {
+            t: 'Paste',
+            d: 'The text copied, where the caret is.',
+            k: ''
+        },
+        'notes select': {
+            t: 'Select all',
+            d: 'All of the note, to copy or type over.',
+            k: ''
+        },
+        'notes answers': {
+            t: 'Write the answers in',
+            d: 'Each answer shown after an =, written into the note as its text. Tab writes the one of its line.',
+            k: ''
+        },
+        'notes insert': {
+            t: 'Insert in the calculator',
+            d: 'The value of the line of the caret, its answer or the name it gives a value, put into the display.',
+            k: ''
+        },
+        'notes bullet': {
+            t: 'Bulleted list',
+            d: 'A bullet at the start of the line, or of each line selected; again, and they go. Enter after a bullet starts the next one; 1. at the start of a line starts a numbered list.',
+            k: ''
+        },
+        'notes undo': {
+            t: 'Undo',
+            d: 'The note deleted last back, on every browser it syncs to. Here for a few seconds after it goes.',
+            k: ''
+        },
+        'notes undo close': {
+            t: 'Close',
+            d: 'The note stays deleted.',
+            k: ''
+        },
+        'notes synced': {
+            t: 'Synced',
+            d: 'On every browser signed in to your account. All your notes share {all} KB of sync: {used} KB used.',
+            k: ''
+        },
+        'notes local': {
+            t: 'On this device only',
+            d: 'Sync is full, so this note is kept on this computer, not on your other browsers. Deleting or shortening notes makes room, and it syncs again with your next change.',
+            k: ''
+        },
+        'notes pin': {
+            t: 'Pin',
+            d: 'Keeps the note at the top of the list.',
+            k: ''
+        },
+        'notes unpin': {
+            t: 'Unpin',
+            d: 'The note back among the others, newest first.',
+            k: ''
+        },
+        'notes delete': {
+            t: 'Delete note',
+            d: 'Takes the note away, from every browser it syncs to. Undo, below the list, brings it back for a few seconds.',
+            k: ''
         },
         'search': {
             t: 'Search',

@@ -4712,6 +4712,7 @@
 #calculator .calc-past-clear,
 #calculator .calc-past-close,
 #calculator .calc-past-export,
+#calculator .calc-past-new,
 #calculator .calc-graph-size,
 #calculator .calc-chem-size,
 #calculator .calc-panel-size,
@@ -4732,6 +4733,7 @@
 
 #calculator .calc-past-close,
 #calculator .calc-past-export,
+#calculator .calc-past-new,
 #calculator .calc-graph-size,
 #calculator .calc-chem-size,
 #calculator .calc-panel-size,
@@ -4747,6 +4749,7 @@
 #calculator .calc-past-clear:hover,
 #calculator .calc-past-close:hover,
 #calculator .calc-past-export:hover,
+#calculator .calc-past-new:hover,
 #calculator .calc-graph-size:hover,
 #calculator .calc-chem-size:hover,
 #calculator .calc-panel-size:hover,
@@ -4770,13 +4773,15 @@
     cursor: default;
 }
 
-/* another curve: its button always lit, so it is seen as one; a mouse on it lighter */
-#calculator .calc-graph-add {
+/* another curve, and a new note: their buttons always lit, so they are seen as ones; a mouse on them lighter */
+#calculator .calc-graph-add,
+#calculator .calc-past-new {
     opacity: 1;
     background: #52687d;
 }
 
-#calculator .calc-graph-add:hover {
+#calculator .calc-graph-add:hover,
+#calculator .calc-past-new:hover {
     background: #5f778d;
 }
 
@@ -4789,11 +4794,16 @@
     scrollbar-gutter: stable;
 }
 
-#calculator .calc-past-list::-webkit-scrollbar {
+#calculator .calc-past-list::-webkit-scrollbar,
+#calculator .calc-notes-list::-webkit-scrollbar,
+#calculator .calc-note-text::-webkit-scrollbar,
+#calculator .calc-note-mirror::-webkit-scrollbar {
     width: 8px;
 }
 
-#calculator .calc-past-list::-webkit-scrollbar-thumb {
+#calculator .calc-past-list::-webkit-scrollbar-thumb,
+#calculator .calc-notes-list::-webkit-scrollbar-thumb,
+#calculator .calc-note-text::-webkit-scrollbar-thumb {
     background: #6b8196;
     border-radius: 3px;
 }
@@ -4925,13 +4935,15 @@
 #calculator .calc-past-del {
     position: absolute;
     top: -3px;
-    right: -2px; /* no further out than the list's 2px at that side, or it scrolls sideways under the pointer */
+    right: -1px; /* no further out than the list's 2px at that side, or it scrolls sideways under the pointer */
     display: none;
     align-items: center;
     justify-content: center;
     width: 15px;
     height: 15px;
     border-radius: 50%;
+    box-shadow: 0 0 0 0.5px #6c8297; /* a hair of the panel's line, which a border would make 1px: the half of it off the
+                                         calculation, on the panel, seen as well */
     background: #4a5f73;
     color: #d3d9e2;
     cursor: pointer;
@@ -4949,8 +4961,512 @@
 }
 
 #calculator .calc-past-del:hover {
+    box-shadow: 0 0 0 0.5px #b4443c;
     background: #b4443c;
     color: #fff;
+}
+
+/* a note's pin, left of its x and as round: there while the pointer is on the note, and on a touch screen; on a pinned
+   one lit and filled */
+#calculator .calc-note-pinbtn {
+    position: absolute;
+    top: -3px;
+    right: 18px; /* 4px from the x */
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0.5px #6c8297;
+    background: #4a5f73;
+    color: #d3d9e2;
+    cursor: pointer;
+}
+
+#calculator .calc-note:hover .calc-note-pinbtn {
+    display: flex;
+}
+
+@media (hover: none) {
+    #calculator .calc-note-pinbtn {
+        display: flex;
+    }
+}
+
+#calculator .calc-note-pinbtn.calc-on {
+    background: #5d748a;
+    color: #fff;
+}
+
+/* its drawing: the pin; filled on a pinned note, the pointer on it as well, its darker button saying a click unpins it */
+#calculator .calc-note-pinbtn.calc-on .calc-pin-on g > path:first-child {
+    fill: currentColor;
+}
+
+/* under the pointer, darker, the head's: as the x goes red, it is seen to be the one that does something */
+#calculator .calc-note-pinbtn:hover {
+    background: #3f5366;
+    color: #fff;
+}
+
+/* ---------- the notes, the third tab of the history (notes.js) ---------- */
+
+/* the list, with its search; or the note open, as tall as the panel */
+#calculator .calc-notes,
+#calculator .calc-notes-all,
+#calculator .calc-note-edit {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#calculator .calc-notes[hidden],
+#calculator .calc-notes-all[hidden],
+#calculator .calc-note-edit[hidden] {
+    display: none;
+}
+
+#calculator .calc-notes-list {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden; /* the x of a note under the pointer stays inside, as the history's */
+    padding: 4px 8px 0; /* room for the x at the corner of the first note, which the scrolling would cut */
+    padding-inline-end: 2px;
+    scrollbar-gutter: stable;
+}
+
+/* the search a little closer to the notes, for the room above the first one; as wide as they are, its end where
+   theirs is, at the list's 2px and its scrollbar's 8px (Firefox's 10px of room) */
+#calculator .calc-notes-all > .calc-search {
+    margin-bottom: 3px;
+    margin-inline-end: 10px;
+}
+
+/* no notes yet, so no search above them */
+#calculator .calc-notes-all > .calc-search[hidden] + .calc-notes-list {
+    padding-top: 8px;
+}
+
+/* under the list, only when sync is near its end or full: a warning */
+#calculator .calc-notes-usage {
+    flex: none;
+    padding: 6px 10px 0;
+    color: #f0b8b0;
+    font-size: 11px;
+    text-align: center;
+}
+
+#calculator .calc-notes-usage[hidden] {
+    display: none;
+}
+
+/* a note in sync: a faint cloud after its date */
+#calculator .calc-note-when > .calc-note-synced {
+    display: inline-flex;
+}
+
+/* a note that did not fit in sync: after its date, in red */
+#calculator .calc-note-when > .calc-note-local {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    color: #9a3d35;
+}
+
+/* Pinned, and Notes under the pinned ones */
+#calculator .calc-notes-group {
+    margin: 2px 2px 5px;
+    color: #acb4c1;
+    font-size: 11px;
+}
+
+/* a note of the list, on a piece of display as a calculation is: its title, and when it was written with its next line */
+#calculator .calc-note {
+    padding: 6px 10px 5px;
+    cursor: pointer;
+}
+
+#calculator .calc-note:hover {
+    background: #a3bdaf;
+}
+
+#calculator .calc-note-title,
+#calculator .calc-note-peek {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    unicode-bidi: plaintext;
+    text-align: start;
+}
+
+#calculator .calc-note-title {
+    font: 14px/18px 'Play Bold', 'Play', sans-serif;
+}
+
+/* its next line, and at the bottom corner, small and faint, when it was written and its cloud */
+#calculator .calc-note-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    color: #4f6659;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+#calculator .calc-note-peek {
+    flex: 1;
+    min-width: 0;
+}
+
+#calculator .calc-note-when {
+    display: inline-flex;
+    flex: none;
+    margin-right: -4px; /* nearer the corner than the text: 6px from the edge; at the right in Arabic as well */
+    align-items: center;
+    gap: 4px;
+    color: #6f8b7c;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+
+/* the first note's button, under No notes yet */
+#calculator .calc-notes-first {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 10px;
+    padding: 3px 12px 3px 10px;
+    padding-inline: 10px 12px;
+    border-radius: 4px;
+    background: #52687d;
+    color: #fff;
+    line-height: 18px;
+    cursor: pointer;
+}
+
+#calculator .calc-notes-first:hover {
+    background: #5f778d;
+}
+
+#calculator .calc-past-head .calc-past-new[hidden] {
+    display: none;
+}
+
+/* a note deleted, with its Undo at its end, for a few seconds over the top of the notes, just under the tabs, as
+   wide as the search it covers */
+#calculator .calc-notes {
+    position: relative;
+}
+
+#calculator .calc-notes-undo {
+    position: absolute;
+    z-index: 2;
+    top: 8px; /* over the search, as wide and as tall as it: 28px */
+    left: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 3px 3px 10px; /* with its line, 28px */
+    padding-inline: 10px 3px;
+    border: 1px solid #6c8297; /* the panel's */
+    border-radius: 5px;
+    background: #52687d; /* as a lit button of the head: of the panel, and seen over it */
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    color: #d3d9e2;
+    font-size: 12px;
+    line-height: 20px;
+}
+
+#calculator .calc-notes-undo[hidden] {
+    display: none;
+}
+
+/* the last note deleted, with no search for it to cover: No notes yet below it */
+#calculator .calc-notes:has(.calc-notes-undo:not([hidden])) .calc-search[hidden] + .calc-notes-list {
+    padding-top: 36px;
+}
+
+#calculator .calc-notes-undo-btn {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 3px;
+    padding: 0 7px 0 5px;
+    padding-inline: 5px 7px;
+    border-radius: 4px;
+    background: #5d748a; /* as the tab shown: the one thing to do */
+    color: #fff;
+    font-family: 'Play Bold', 'Play', sans-serif;
+    cursor: pointer;
+}
+
+#calculator .calc-notes-undo-btn:hover {
+    background: #6a8399;
+}
+
+/* its words take the room left, Undo and the x that closes it at the end */
+#calculator .calc-notes-undo > span:first-child {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+#calculator .calc-notes-undo-x {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    color: #d3d9e2;
+    opacity: 0.7; /* as the close of the head */
+    cursor: pointer;
+}
+
+#calculator .calc-notes-undo-x:hover {
+    background: #5f778d;
+    opacity: 1;
+}
+
+/* the note open: a bar of back, checklist, pin and delete over a sheet of display to write on */
+#calculator .calc-note-edit {
+    padding: 4px 8px 0;
+}
+
+#calculator .calc-note-bar {
+    display: flex;
+    align-items: center;
+    gap: 1px;
+    margin-bottom: 4px;
+    color: #d3d9e2;
+}
+
+#calculator .calc-note-btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 22px;
+    height: 20px;
+    border-radius: 4px;
+    opacity: 0.75;
+    cursor: pointer;
+}
+
+/* every icon of the bar as big as the others: Insert's is drawn smaller for the cards */
+#calculator .calc-note-btn:not(.calc-note-back) svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* and its line as thin as theirs */
+#calculator .calc-note-btn[data-act="insert"] svg {
+    stroke-width: 1.5;
+}
+
+#calculator .calc-note-btn:hover {
+    opacity: 1;
+    background: #52687d;
+}
+
+/* with nothing to do: faint, and nothing lights up */
+#calculator .calc-note-btn.calc-off {
+    opacity: 0.3;
+    background: none;
+    cursor: default;
+}
+
+/* a faint line between the groups of the bar: the list, the clipboard, the maths, and the note itself */
+#calculator .calc-note-sep {
+    flex: none;
+    height: 12px;
+    margin: 0 4px;
+    border-left: 1px solid rgba(211, 217, 226, 0.25);
+}
+
+/* back to the list: lit, as New note and another curve are, so the way out of a note is seen at once */
+#calculator .calc-note-back {
+    margin-inline-end: auto;
+    padding: 0 8px 0 4px;
+    padding-inline: 4px 8px;
+    background: #52687d;
+    font-size: 13px;
+    opacity: 1;
+}
+
+#calculator .calc-note-back:hover {
+    background: #5f778d;
+}
+
+
+/* The box written in, over a copy of its text drawn under it: the box's own text is not seen, only its caret and
+   what is selected, and the copy shows the same lines with the ticks of the checklist and the answers of the maths.
+   The two the same size, in the same font, wrapped the same, and scrolled together */
+#calculator .calc-note-sheet {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border-radius: 5px;
+    background: #b6d1c2;
+    overflow: hidden;
+}
+
+#calculator .calc-note-mirror,
+#calculator .calc-note-text {
+    position: absolute;
+    inset: 0;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 8px 10px;
+    border: 0;
+    font: 14px/20px 'Play', 'Russo One', sans-serif;
+    letter-spacing: normal;
+    word-spacing: normal;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    word-break: normal;
+    tab-size: 4;
+    direction: ltr; /* a line with no letter, 10 + 5 =, from the left in Arabic too; one of Arabic from the right */
+    unicode-bidi: plaintext;
+    text-align: start;
+    scrollbar-gutter: stable;
+}
+
+#calculator .calc-note-mirror {
+    overflow: hidden;
+    color: #000;
+    pointer-events: none;
+}
+
+#calculator .calc-note-text {
+    z-index: 1;
+    overflow-y: auto;
+    resize: none;
+    outline: none;
+    background: transparent;
+    color: transparent;
+    caret-color: #000;
+    -webkit-user-select: text;
+    user-select: text;
+}
+
+#calculator .calc-note-text::placeholder {
+    color: #5b7768;
+}
+
+#calculator .calc-note-text::selection {
+    background: rgba(58, 88, 114, 0.3);
+    color: transparent;
+}
+
+/* a line's box: the [ ] typed, not seen, with a box drawn over it; ticked, dark with its tick, and the line after
+   it faint and struck through */
+#calculator .calc-note-dash,
+#calculator .calc-note-box {
+    color: transparent;
+}
+
+#calculator .calc-note-box {
+    position: relative;
+}
+
+#calculator .calc-note-box::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    margin: -4.5px 0 0 -5.5px; /* its middle on the middle of the letters of the line, a little below the line's own */
+    box-sizing: border-box;
+    border: 1.5px solid #33443b;
+    border-radius: 3px;
+    background: #c7dccf;
+}
+
+#calculator .calc-note-ticked::before {
+    border-color: #3a5872;
+    background: #3a5872;
+}
+
+/* a box under the pointer: a hand for it, and the box lit, to be ticked */
+#calculator .calc-note-text.calc-note-on-box {
+    cursor: pointer;
+}
+
+#calculator .calc-note-box-hover::before {
+    border-color: #1f333c;
+    background: #d6e8de;
+}
+
+#calculator .calc-note-ticked.calc-note-box-hover::before {
+    border-color: #2b4a63;
+    background: #2b4a63;
+}
+
+#calculator .calc-note-ticked::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3px;
+    height: 6px;
+    margin: -4px 0 0 -1.9px;
+    border: solid #fff;
+    border-width: 0 1.5px 1.5px 0;
+    transform: rotate(45deg);
+}
+
+#calculator .calc-note-done {
+    color: #5b7768;
+    text-decoration: line-through;
+}
+
+/* the answer of a line that ends in =, after it: it takes no room, so the lines wrap as the box's do. From the
+   end of the line on, rightwards, or leftwards from the end of a line of Arabic (notes.js gives it the line's dir) */
+#calculator .calc-note-ans {
+    position: relative;
+}
+
+#calculator .calc-note-ans::after {
+    content: ' ' attr(data-a);
+    position: absolute;
+    top: 0;
+    left: 0;
+    line-height: normal; /* as tall as the line's text, as the span it is put on is: on the same baseline */
+    color: #2d6a84;
+    font-family: 'Play Bold', 'Play', sans-serif;
+    white-space: pre;
+}
+
+#calculator .calc-note-ans[dir="rtl"]::after {
+    left: auto;
+    right: 0;
+}
+
+/* right to left, the bar from the right, its back arrow pointing right, and Undo's turning back to the right */
+.lang-rtl #calculator .calc-notes {
+    direction: rtl;
+}
+
+/* right to left as well, when a note was written and its cloud at the bottom right, its next line from the right
+   beside them */
+.lang-rtl #calculator .calc-note-meta {
+    flex-direction: row-reverse;
+}
+
+.lang-rtl #calculator :is(.calc-note-back, .calc-notes-undo-btn) svg {
+    transform: scaleX(-1);
 }
 
 /* fraction mode: the fractions in the history, a little larger than in the display's small line */
@@ -9582,12 +10098,12 @@
 }
 
 /* every arrow of Insert from the right, up into the display, as the page reads: mirrored back where it was
-   mirrored, and of a letter's value, drawn from the left (insertIcon), mirrored */
+   mirrored, and of a letter's value and of a note, drawn from the left (insertIcon), mirrored */
 .lang-rtl #calculator :is(.calc-fx-insert, .calc-peek-act, .calc-graph-pop-row, .calc-fx-btns [data-act="insert"]) svg {
     transform: none;
 }
 
-.lang-rtl #calculator .calc-var-btn[data-act="insert"] svg {
+.lang-rtl #calculator :is(.calc-var-btn, .calc-note-btn)[data-act="insert"] svg {
     transform: scaleX(-1);
 }
 
@@ -10119,7 +10635,7 @@
    none kept by scrollbar-gutter: the room at the end of what scrolls the scrollbar's 8px more, for it to be over,
    clear of the cards; popped in 3px from it, popped out 8px, as in every other browser */
 @supports not selector(::-webkit-scrollbar) {
-    #calculator :is(.calc-past-list, .calc-stats-out),
+    #calculator :is(.calc-past-list, .calc-notes-list, .calc-stats-out),
     #calculator :is(.calc-fx-list, .calc-gx-list, .calc-sv-list),
     #calculator .calc-find-panel .calc-find-list {
         padding-inline-end: 10px;

@@ -40,7 +40,7 @@ function declared(text) {
 }
 
 var main = read('js/main.js'),
-    files = fs.readdirSync(path.join(root, 'js')).filter(function (f) { return /^(graph|.+-panel)\.js$/.test(f); }).map(function (f) { return 'js/' + f; }),
+    files = fs.readdirSync(path.join(root, 'js')).filter(function (f) { return /^(graph|notes|.+-panel)\.js$/.test(f); }).map(function (f) { return 'js/' + f; }),
     texts = {},
     parts = [];
 
@@ -49,7 +49,7 @@ files.forEach(function (f) { texts[f] = read(f); });
 // each part as main.js makes it: var graphPart = {}; CalcGraph({ … }, graphPart);
 var made = /^ {4}var (\w+Part) = \{\};\n {4}(Calc\w+)\(\{/gm, m;
 while ((m = made.exec(main))) {
-    var maker = m[2], file = files.filter(function (f) { return texts[f].indexOf('global.' + maker + ' = function') > -1; })[0];
+    var maker = m[2], file = files.filter(function (f) { return new RegExp('\\b(global|window)\\.' + maker + ' = function').test(texts[f]); })[0];
     parts.push({ name: m[1], global: maker, file: file });
 }
 check(parts.length === files.length, 'a part of main.js for each of ' + files.join(', '), parts.map(function (p) { return p.name; }).join(', '));
@@ -62,8 +62,13 @@ parts.forEach(function (p) {
         a = text.indexOf(head), b = text.indexOf('\n        }));', a),
         fns = {}, gets = {}, sets = {}, counts = declared(text);
 
-    check(a > -1 && b > a, t + 'its shared list found');
-    text.slice(a + head.length, b).split(/,\n/).forEach(function (e) {
+    // notes.js fills its part one name at a time, part.show = function () {…}: each one given, as a getter is
+    if (a < 0 && /\.CalcNotes = function \(c, part\)/.test(text)) {
+        var given = /^ {8}part\.(\w+) = /gm, g;
+        while ((g = given.exec(text))) gets[g[1]] = true;
+        check(Object.keys(gets).length > 0, t + 'what it gives its part found');
+    } else check(a > -1 && b > a, t + 'its shared list found');
+    if (a > -1) text.slice(a + head.length, b).split(/,\n/).forEach(function (e) {
         var x;
         e = e.trim();
         if ((x = /^(\w+): (\w+)$/.exec(e))) fns[x[1]] = x[2];

@@ -25,7 +25,7 @@ const path = require('path');
 const vm = require('vm');
 
 const ROOT = path.join(__dirname, '..');
-const SCRIPTS = ['js/main.js', 'js/graph.js', 'js/chem-panel.js', 'js/phys-panel.js', 'js/bio-panel.js', 'js/solve-panel.js', 'js/numbers-panel.js', 'js/tips.js', 'js/formulas.js', 'js/units.js', 'js/chem.js', 'js/physics.js', 'js/biology.js', 'js/options.js', 'js/popup.js', 'web/js/options.js', 'web/js/app.js'];
+const SCRIPTS = ['js/main.js', 'js/graph.js', 'js/chem-panel.js', 'js/phys-panel.js', 'js/bio-panel.js', 'js/solve-panel.js', 'js/numbers-panel.js', 'js/notes.js', 'js/tips.js', 'js/formulas.js', 'js/units.js', 'js/chem.js', 'js/physics.js', 'js/biology.js', 'js/options.js', 'js/popup.js', 'web/js/options.js', 'web/js/app.js'];
 const PAGES = ['popup.html', 'options.html', 'web/index.html'];
 const PROPS = new Set(['t', 'd', 'l', 'c', 'name', 'aria', 'head', 'note', 'title', 'text', 'small', 'tip']); // of the data main.js translates as it shows it
 // what main.js translates as it shows it, by the value of a call it is: notify(text), svgText(x, y, text) …
