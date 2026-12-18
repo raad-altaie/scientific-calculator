@@ -2,7 +2,7 @@
     "manifest_version": 3,
     "name": "__MSG_name__",
     "default_locale": "en",
-    "version": "2.5.56",
+    "version": "2.5.58",
     "author": "Raad Altaie",
     "description": "__MSG_description__",
     "action": {
