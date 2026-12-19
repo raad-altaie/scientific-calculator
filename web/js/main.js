@@ -1687,9 +1687,12 @@
         hold.textContent = '';
         arm(false);
         keyBoard['AC'].children[0].firstChild.data = 'AC';
-        // what is typed in the panels, and each on its first tab with no card open: the list of the
-        // statistics, the search and a formula open, the value to convert and the dates, the graph
-        // and its examples, and the boxes of the solver and the numbers
+        // what is typed in the panels, and each on its first tab with no card open: the history on its
+        // own, the list of the statistics, the search and a formula open, the value to convert and the
+        // dates, the graph and its examples, and the boxes of the solver and the numbers
+        pastTab = 'history';
+        store('pastTab', pastTab);
+        if (past.classList.contains('calc-open')) renderPastTab();
         statsInput.value = '';
         statsTexts = { list: '', pairs: '', tests: '' };
         statsTab = 'list';
