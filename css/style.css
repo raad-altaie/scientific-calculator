@@ -5234,7 +5234,7 @@
 }
 
 /* 6px over the first note, which the scrolling cuts: the room for its pin and x at its corner, 3px over it and the
-   more as the note open is a little bigger (scale 1.04) */
+   more as the note open is a little bigger (1px over it) */
 #calculator .calc-notes-side .calc-notes-list {
     padding-top: 6px;
     padding-bottom: 12px;
@@ -5249,21 +5249,26 @@
     min-height: 62px; /* as tall as a card of the formulas beside their card: its 46px and the name's 16px over it */
     margin-bottom: 8px;
     border-radius: 8px;
-    transition: transform 0.15s, background-color 0.15s;
+    transition: margin 0.15s, padding 0.15s, min-height 0.15s, background-color 0.15s;
 }
 
+/* as the card chosen beside its card: 7px out at each side and 1px over and under, at any width of the list */
 #calculator .calc-notes-side .calc-note.calc-on {
+    min-height: 64px;
+    margin: -1px -7px 7px;
+    padding: 6px 16px 5px;
     background: #a9c5b6;
-    transform: scale(1.04);
     cursor: default;
 }
 
 /* beside the list: under the head as the search is, 14px past the list's scrollbar, and as far from the page's end */
+/* 10px past the list, not the cards' 14px: the room kept for its scrollbar, with no scrollbar in it while the notes are
+   few, would leave more room beside the notes than at their other side */
 #calculator .calc-notes-side > .calc-note-edit {
     flex: 1;
     min-width: 0;
     margin-top: 12px;
-    margin-inline: 14px;
+    margin-inline: 10px 14px;
     padding: 0;
     border-radius: 10px;
     background: #b6d1c2;
@@ -9721,6 +9726,11 @@
     touch-action: none;
 }
 
+/* of the notes, only the 9px before the note open (10px past the list), not over its edge */
+#calculator.calc-panel-big .calc-notes-panel.calc-big-on:has(> .calc-notes-side) > .calc-side-split {
+    width: 9px;
+}
+
 /* the line, of the big graph's columns as well: at the left of the room to drag, just past the list, not on what is
    beside it */
 #calculator .calc-side-split::after,
@@ -9761,7 +9771,7 @@
     border-radius: 8px;
     background: #b6d1c2;
     color: #000;
-    transition: transform 0.15s, background-color 0.15s;
+    transition: margin 0.15s, padding 0.15s, background-color 0.15s;
 }
 
 /* a card's badges the whole width of its row, so three fit, as Steady acceleration's */
@@ -9774,12 +9784,19 @@
     background: #a3bdaf;
 }
 
-/* the one chosen: a little darker, and a little bigger than the others */
+/* the one chosen: a little darker, and a little bigger than the others: 7px out at each side and 1px over and under,
+   its words where they were; the same at any width the list is dragged to, not a scale, which grew with it */
 #calculator .calc-side .calc-on > :is(.calc-sv-row, .calc-fx-row) {
+    margin: -1px -7px;
+    padding: 6px 16px 5px;
     border-radius: 8px;
     background: #a9c5b6;
-    transform: scale(1.04);
     cursor: default;
+}
+
+#calculator .calc-side .calc-on > .calc-sv-row {
+    padding-right: 7px;
+    padding-left: 7px;
 }
 
 #calculator .calc-side .calc-item-collapse {
@@ -10728,6 +10745,10 @@
 
 .lang-rtl #calculator .calc-side-split::after {
     margin-left: 9px;
+}
+
+.lang-rtl #calculator .calc-notes-panel .calc-side-split::after {
+    margin-left: 6px;
 }
 
 @container calculator (min-width: 760px) {
