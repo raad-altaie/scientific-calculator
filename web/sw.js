@@ -5,11 +5,13 @@
 // kept and a newer one, till the next load. CACHE is named by the version of manifest.json and
 // a sum of every other file here, set by scripts/sync-web.sh: any change of them is a new
 // sw.js, so this is installed again, keeps the new files, and the old copy goes.
-const CACHE = 'calculator-2.5.58-b210d825';
+const CACHE = 'calculator-2.5.60-e9395496';
 const FILES = [
     './', 'index.html', 'manifest.webmanifest',
     'css/style.css', 'css/options.css', 'css/site.css',
     'js/app.js', 'js/lang.js', 'js/engine.js', 'js/formulas.js', 'js/maths.js', 'js/graph.js', 'js/chem-panel.js', 'js/phys-panel.js', 'js/bio-panel.js', 'js/solve-panel.js', 'js/numbers-panel.js', 'js/notes.js', 'js/routes.js', 'js/main.js', 'js/options.js', 'js/tips.js', 'js/units.js', 'js/icons.js', 'js/chem.js', 'js/physics.js', 'js/biology.js',
+    'js/page/reader.js', 'js/page/statistics.js', 'js/page/converter.js', 'js/page/numbers.js', 'js/page/solve.js', 'js/page/graph.js', 'js/page/formulas.js',
+    'js/page/chemistry.js', 'js/page/physics.js', 'js/page/biology.js',
     'fonts/Play-Regular.woff2', 'fonts/Play-Bold.woff2',
     'imgs/icon.png', 'imgs/icon128.png', 'imgs/icon-192.png', 'imgs/icon-512.png',
     'imgs/icon-maskable-512.png', 'imgs/apple-touch-icon.png', 'imgs/og-image.png'
