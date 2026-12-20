@@ -98,13 +98,19 @@ const showOptions = (open) => {
     }
 };
 
-// beside it on a wide screen: shown, or hidden
-const showWide = (shown) => {
+// a tool popping out in Standard mode closed the options beside the calculator (below): shown again as it pops in
+let hidByPop = false;
+
+// beside it on a wide screen: shown, or hidden. By a tool popping out or in, not kept: as they were before
+const showWide = (shown, byPop) => {
+    if (!byPop) hidByPop = false;
     if (shown !== document.documentElement.classList.contains('options-hidden')) return;
     document.documentElement.classList.toggle('options-hidden', !shown);
-    try {
-        localStorage.setItem(hideKey, !shown);
-    } catch (e) { }
+    if (!byPop) {
+        try {
+            localStorage.setItem(hideKey, !shown);
+        } catch (e) { }
+    }
     // a tool popped out is half the page now, or all of it: what the calculator measures as the window is resized
     // (its cards beside their list or not, the periodic table's fit, the graph) is measured again
     window.dispatchEvent(new Event('resize'));
@@ -116,9 +122,35 @@ closeButton.addEventListener('click', () => setShown(false));
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && isOpen()) showOptions(false);
 });
+// Standard mode on a wide screen: a tool popped out has the page to itself, the options or the guide beside the
+// calculator closed as it pops out, and shown again as it pops in if they were. The ?, or Options or Guide of the
+// rail, still opens them beside it. The window made wide with a tool popped out, the same
+let popped = poppedOut();
+
+const hideForPop = () => {
+    if (!popped || over() || !optionsShown()) return;
+    showWide(false, true);
+    hidByPop = true;
+};
+
+new MutationObserver(() => {
+    const now = poppedOut();
+
+    if (now === popped) return;
+    popped = now;
+    if (now) {
+        hideForPop();
+    } else if (hidByPop) {
+        // as they were before, whatever the width or the mode: the class only, which says what is kept
+        hidByPop = false;
+        showWide(true, true);
+    }
+}).observe(calculator, { attributes: true, attributeFilter: ['class'] });
+
 // the panel is always there on a wide screen; in Advanced mode they stay over the calculator, open or not
 wide.addEventListener('change', () => {
     if (!isHome()) showOptions(false);
+    hideForPop();
 });
 
 // ---- the mode: Standard, or Advanced, as the extension's Advanced mode opens the calculator ----
