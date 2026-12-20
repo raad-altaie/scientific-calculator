@@ -1376,10 +1376,11 @@
             return { i: i, r: noteResults()[i] }; // a line's result is of the lines above it alone
         }
 
-        // Undo, Redo, Save and Write the answers in faint while they have nothing to do, as the graph's Undo and Redo; and,
-        // as other editors light theirs, the styles of the caret's words and the list or heading of its line lit
+        // Undo, Redo, Save, Write the answers and Delete in faint while they have nothing to do, as the graph's Undo and Redo
+        // (an empty note is not kept as it is left, so Delete would do nothing); and, as other editors light theirs, the
+        // styles of the caret's words and the list or heading of its line lit
         function buttonsShown() {
-            var off = { 'undo-typing': !undoList.length, 'redo-typing': !redoList.length, save: !text.value.trim(), answers: !answers().some(Boolean) },
+            var off = { 'undo-typing': !undoList.length, 'redo-typing': !redoList.length, save: !text.value.trim(), answers: !answers().some(Boolean), delete: !text.value.trim() },
                 from = text.selectionStart, to = text.selectionEnd,
                 line = lineAt(from), n = find(openId), f = (n && n.fmt) || [], on = {};
             Object.keys(off).forEach(function (act) {
