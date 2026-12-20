@@ -26,6 +26,12 @@ VERLAUF UND VARIABLEN
 • Den Verlauf als Text oder als CSV für eine Tabellenkalkulation exportieren.
 • Zehn Variablen, A bis J: ein Ergebnis speichern und in jeder Gleichung verwenden, etwa 2A + B.
 
+NOTIZEN
+• Notizen, die rechnen: Eine Zeile, die auf = endet, zeigt ihr Ergebnis, und miete = 1200 lässt die Zeilen darunter mit miete rechnen.
+• Checklisten, Aufzählungen und nummerierte Listen, Überschriften, Fett, Kursiv und Durchgestrichen.
+• Anheften und durchsuchen, eine Notiz als Text oder Markdown speichern oder alle exportieren.
+• In der Erweiterung werden sie mit jedem Browser synchronisiert, in dem Sie mit Ihrem Konto angemeldet sind.
+
 GRAPH
 • Bis zu sieben Funktionen gleichzeitig zeichnen, jede in ihrer eigenen Farbe.
 • Nullstellen, Maxima und Minima sowie Schnittpunkte sind markiert. Auf einen Punkt klicken für sein x, y und seine Steigung, mit der Tangente.

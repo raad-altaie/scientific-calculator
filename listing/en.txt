@@ -26,6 +26,12 @@ HISTORY AND VARIABLES
 • Export the history as text or as a CSV for a spreadsheet.
 • Ten variables, A to J: store a result and use it in any equation, like 2A + B.
 
+NOTES
+• Notes that do the maths: a line that ends in = shows its answer, and rent = 1200 lets the lines below use rent.
+• Checklists, bulleted and numbered lists, headings, bold, italic and strikethrough.
+• Pin and search them, save one as text or Markdown, or export them all.
+• In the extension they sync to each browser signed in to your account.
+
 GRAPH
 • Draw up to seven functions at once, each in its own color.
 • Roots, highs and lows, and crossings are marked. Click any point for its x, y and slope, with the tangent line.

@@ -26,6 +26,12 @@ RIWAYAT DAN VARIABEL
 • Ekspor riwayat sebagai teks atau CSV untuk spreadsheet.
 • Sepuluh variabel, A sampai J: simpan hasil dan gunakan di ekspresi mana pun, seperti 2A + B.
 
+CATATAN
+• Catatan yang bisa berhitung: baris yang berakhir dengan = menampilkan hasilnya, dan sewa = 1200 membuat baris di bawahnya bisa memakai sewa.
+• Daftar periksa, daftar berpoin dan bernomor, judul, tebal, miring, dan coret.
+• Sematkan dan cari catatan, simpan satu sebagai teks atau Markdown, atau ekspor semuanya.
+• Di ekstensi, catatan disinkronkan ke setiap browser yang masuk dengan akun Anda.
+
 GRAFIK
 • Gambar hingga tujuh fungsi sekaligus, masing-masing dengan warnanya sendiri.
 • Akar, titik tertinggi dan terendah, serta titik potong ditandai. Klik titik mana pun untuk melihat x, y, dan kemiringannya, beserta garis singgungnya.

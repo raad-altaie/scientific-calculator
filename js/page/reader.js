@@ -721,17 +721,258 @@
     const sub = (n) => String(n).replace(/\d/g, (d) => '₀₁₂₃₄₅₆₇₈₉'[d]);
 
     // a sum worked out as the calculator would, by its engine, in its unit of angles; null if it gives an error
-    function workOut(text, unit, Engine) {
+    const workOut = (text, unit, Engine) => Engine.workOut(text, unit);
+
+    // ---------------- the tip of what is found ---------------- //
+    // What the tips of the pages and of the notes show alike (page/answers.js, notes.js): what it says, the tip made of
+    // it, where it goes, and what the calculator opens with
+
+    // each feature by its name on the options page, for the head of its tips
+    const FEATURE_NAMES = { formulas: 'Formulas', converter: 'Converter', graph: 'Graph', numbers: 'Numbers', solve: 'Solve', chemistry: 'Chemistry',
+        physics: 'Physics', biology: 'Biology', statistics: 'Statistics' };
+    const UNITS = ['Rad', 'Deg', 'Grad']; // as the calculator names them
+
+    // What the tip says round what its feature says, in English as on the pages; the notes give theirs in the language
+    // of the calculator (notes.js), each of these by the same name
+    const TIP_WORDS = {
+        sum: 'Sum', kinds: FEATURE_NAMES,
+        unit: (unit) => 'In ' + UNITS[unit] + '. ',
+        frac: 'Opens with a/b on, in fractions. ',
+        solved: (v) => 'Solved for ' + v + '; the solver writes it with x. '
+    };
+
+    // What the tip of c says: { title, lines, svg, rows, note, more }, or null. A sum by its value, worked out already;
+    // the rest by its feature, with the calculator's own in lib, { engine, maths, units, chem, phys, bio }, there already
+    function said(c, value, unit, lib) {
+        if (c.kind === 'sum') {
+            const f = c.frac && lib.engine.fraction(value); // 5/6, as the calculator's a/b shows it
+            return { lines: f ? ['= ' + (f[0] < 0 ? '–' : '') + Math.abs(f[0]) + '/' + f[1], '≈ ' + shown(value)] : ['= ' + shown(value)] };
+        }
+        const f = featureOf(c);
         try {
-            const engine = new Engine();
-            if (!engine.paste(text, unit, true) || engine.error) return null;
-            engine.press('=', unit);
-            const v = +engine.value;
-            return engine.error || !isFinite(v) ? null : v;
+            return f ? f.tip(c, unit, lib) : null;
         } catch (e) {
             return null;
         }
     }
+
+    // The tip, tip, made of what it says: its head, what it is and the feature it is of, then its lines, its drawing, its
+    // rows, its note, and under them what more there is to know; click: what a click on it does, which its feature's more
+    // says in place of it where it has one, Click to open it in Molar mass; null where a click does nothing, its buttons do.
+    // words: what it says round that, TIP_WORDS unless given
+    function fillTip(tip, c, said, unit, click, words) {
+        const doc = tip.ownerDocument, w = words || TIP_WORDS;
+        const add = (parent, cls, text) => {
+            const el = parent.appendChild(doc.createElement(cls === 'span' ? 'span' : 'div'));
+            if (cls !== 'span') el.className = cls;
+            if (text !== undefined) el.textContent = text;
+            return el;
+        };
+        tip.textContent = '';
+        const head = add(tip, 'head');
+        add(head, 'eq', said.title || pretty(c.shown || (c.kind === 'sum' ? c.left : c.text), c.frac));
+        const kind = c.kind === 'sum' ? w.sum : w.kinds[(featureOf(c) || {}).name] || '';
+        if (kind) add(head, 'kind', kind);
+        (said.lines || []).forEach((line) => add(tip, 'value', line));
+        if (said.svg) tip.appendChild(said.svg);
+        if (said.rows) { // a name and its value on each line, as the tiles of a card
+            const rows = add(tip, 'rows');
+            said.rows.forEach(([name, value]) => {
+                add(rows, 'span', name);
+                add(rows, 'span', value);
+            });
+        }
+        if (said.note) add(tip, 'note', said.note);
+        // an equation of t is solved as one of x; n of a sum of terms is its own
+        const solvedFor = c.v && (c.kind === 'equation' || c.kind === 'inequality');
+        const more = (c.trig ? w.unit(unit) : '') + (c.frac && (said.lines || []).length > 1 ? w.frac : '') +
+            (solvedFor ? w.solved(c.v) : '') + (click === null ? '' : said.more || click);
+        if (more.trim()) add(tip, 'more', more.trim());
+    }
+
+    // The tip over r, the place of what it is of, or under it with no room above; within across, the width there is.
+    // dx, dy: how far the page has scrolled, for a tip placed in the page, not over the window
+    function placeTip(tip, r, across, dx, dy) {
+        const width = tip.offsetWidth, height = tip.offsetHeight;
+        const middle = r.left + r.width / 2;
+        const left = Math.max(4, Math.min(across - width - 4, middle - width / 2));
+        const below = r.top - height - 9 < 0;
+        const top = below ? r.bottom + 9 : r.top - height - 9;
+        tip.classList.toggle('below', below);
+        tip.style.left = left + dx + 'px';
+        tip.style.top = top + dy + 'px';
+        tip.style.setProperty('--arrow', Math.max(10, Math.min(width - 10, middle - left)) + 'px');
+    }
+
+    // What the calculator opens with, { text, kind, fields }: a sum worked out in the display, an equation in its card of
+    // the solver, what has a card of a panel in it, its panel and card with its boxes, a formula or a constant by its name
+    const opening = (c) => (c.panel ? { text: c.text || '', kind: 'card', fields: Object.assign({ panel: c.panel, card: c.card || '' }, c.fields) } :
+        { text: c.kind === 'sum' ? c.left : c.text, kind: c.kind, fields: c.kind === 'sum' ? { frac: c.frac ? '1' : '0' } : c.fields || {} });
+
+    // the tip is the calculator's own, as over its keys: its look, in a shadow root of its own wherever it shows
+    const TIP_CSS = `
+        .tip {
+            position: absolute;
+            width: max-content; /* its layer has no width to fit in */
+            max-width: 260px;
+            box-sizing: border-box;
+            padding: 8px 10px 9px;
+            background: #1f333c;
+            border: 1px solid #4d6b80;
+            border-radius: 7px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+            color: #d3d9e2;
+            font: 12px/1.4 'Scientific Calculator Play', 'Play', sans-serif;
+            text-align: left;
+            white-space: normal;
+            pointer-events: none;
+            -webkit-user-select: none;
+            user-select: none;
+            animation: tip-in 0.12s ease-out;
+        }
+
+        .tip[hidden] {
+            display: none;
+        }
+
+        @keyframes tip-in {
+            from {
+                opacity: 0;
+                transform: translateY(3px);
+            }
+        }
+
+        /* the point toward what it is of, as the calculator's tip has */
+        .tip::before,
+        .tip::after {
+            content: '';
+            position: absolute;
+            left: var(--arrow, 50%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+        }
+
+        .tip::before {
+            top: 100%;
+            width: 14px;
+            height: 7px;
+            margin-left: -7px;
+            background: #4d6b80;
+        }
+
+        .tip::after {
+            top: calc(100% - 1px);
+            width: 13.172px;
+            height: 6.586px;
+            margin-left: -6.586px;
+            background: #1f333c;
+        }
+
+        .tip.below::before,
+        .tip.below::after {
+            top: auto;
+            clip-path: polygon(50% 0, 100% 100%, 0 100%);
+        }
+
+        .tip.below::before {
+            bottom: 100%;
+        }
+
+        .tip.below::after {
+            bottom: calc(100% - 1px);
+        }
+
+        /* its head: what it is, and at the right the feature it is of, as the options name them */
+        .head {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .eq {
+            flex: 1;
+            min-width: 0;
+            color: #acb4c1;
+            overflow-wrap: anywhere;
+        }
+
+        .kind {
+            flex: none;
+            margin-top: 1px;
+            padding: 0 5px;
+            border-radius: 4px;
+            background: #34505e;
+            color: #d3d9e2;
+            font-size: 10px;
+            line-height: 15px;
+        }
+
+        .value {
+            margin-top: 3px;
+            color: #fff;
+            font-size: 16px;
+            line-height: 1.3;
+            overflow-wrap: anywhere;
+        }
+
+        .plot {
+            display: block;
+            width: 236px;
+            height: 118px;
+            margin: 6px 0 2px;
+            background: #172830;
+            border-radius: 4px;
+        }
+
+        .plot .axis {
+            fill: none;
+            stroke: #4d6b80;
+            stroke-width: 1;
+        }
+
+        .plot .curve {
+            fill: none;
+            stroke: #e7868f;
+            stroke-width: 2;
+            stroke-linejoin: round;
+        }
+
+        .rows {
+            display: grid;
+            grid-template-columns: auto auto;
+            gap: 2px 10px;
+            margin-top: 5px;
+        }
+
+        .rows span:nth-child(odd) {
+            color: #acb4c1;
+        }
+
+        .rows span:nth-child(even) {
+            color: #fff;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .note {
+            margin-top: 3px;
+            color: #acb4c1;
+            font-size: 11px;
+        }
+
+        .more {
+            margin-top: 5px;
+            padding-top: 4px;
+            border-top: 1px solid #34505e;
+            color: #acb4c1;
+            font-size: 11px;
+        }
+
+        @media print {
+            .tip {
+                display: none;
+            }
+        }
+    `;
 
     // both sides of an equation, or the three parts of –2 < 3x + 1 < 7, are functions of x the solver reads
     function readable(text, Engine) {
@@ -759,6 +1000,7 @@
         found: found, before: before, picked: picked, selected: selected, without: without, firstLongest: firstLongest,
         siteOf: siteOf, offOn: offOn, shown: shown, grouped: grouped, pretty: pretty, exactText: exactText, sub: sub,
         workOut: workOut, readable: readable, bound: bound,
+        said: said, fillTip: fillTip, placeTip: placeTip, opening: opening, TIP_CSS: TIP_CSS, FEATURE_NAMES: FEATURE_NAMES, UNITS: UNITS,
         AFTER: AFTER, BAD: BAD, BIG: BIG, SEP: SEP, END: END, MAT: MAT, ROW: ROW, CELL: CELL, SUPER_OF: SUPER_OF
     };
     root.CalcPageReader = CalcPageReader;

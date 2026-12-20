@@ -26,6 +26,12 @@ GEÇMİŞ VE DEĞİŞKENLER
 • Geçmişi metin ya da elektronik tablo için CSV olarak dışa aktarın.
 • A'dan J'ye on değişken: bir sonucu saklayın ve 2A + B gibi her ifadede kullanın.
 
+NOTLAR
+• Hesap yapan notlar: = ile biten bir satır sonucunu gösterir, kira = 1200 ise alttaki satırların kira’yı kullanmasını sağlar.
+• Kontrol listeleri, madde işaretli ve numaralı listeler, başlıklar, kalın, italik ve üstü çizili.
+• Notları sabitleyin ve arayın, birini metin ya da Markdown olarak kaydedin veya hepsini dışa aktarın.
+• Uzantıda, hesabınızla oturum açtığınız her tarayıcıyla eşitlenir.
+
 GRAFİK
 • Aynı anda yedi fonksiyona kadar çizin, her biri kendi renginde.
 • Kökler, en yüksek ve en düşük noktalar ve kesişimler işaretlenir. Herhangi bir noktaya tıklayın, x, y ve eğimini teğet doğrusuyla birlikte görün.

@@ -1270,10 +1270,9 @@
 
         // the history
         'history': {
-            t: 'History, variables and notes',
+            t: 'History and variables',
             d: 'The calculations you finished with\u00a0=, newest first. Point at a line for its buttons: insert ' +
-                'and copy; the x at the corner of a calculation deletes it. Its Variables tab has the letters A to J, each holding a value to use in the equation; ' +
-                'its Notes tab, notes of your own.',
+                'and copy; the x at the corner of a calculation deletes it. Its Variables tab has the letters A to J, each holding a value to use in the equation.',
             k: ''
         },
         'history close': {
@@ -1282,7 +1281,17 @@
             k: 'Esc'
         },
 
-        // the notes, a tab of the history (notes.js)
+        // the notes, a panel of their own (notes.js)
+        'notes': {
+            t: 'Notes',
+            d: 'Notes that do the maths: a line that ends in = shows its answer.',
+            k: ''
+        },
+        'notes close': {
+            t: 'Close the notes',
+            d: 'What you wrote is kept. A click anywhere outside them closes them as well.',
+            k: 'Esc'
+        },
         'notes new': {
             t: 'New note',
             d: 'Its first line is its title. A line that ends in = shows its answer, and rent = 1200 gives rent a value for the lines below; ' +
@@ -1296,32 +1305,52 @@
         },
         'notes check': {
             t: 'Checklist',
-            d: 'A box to tick at the start of the line, or of each line selected; again, and they go. Enter after a box starts the next one.',
-            k: ''
+            d: 'A box to tick at the start of the line, or of each line selected; again, and they go. Enter after a box starts the next one, and Ctrl+Enter ticks the box of the line.',
+            k: 'Ctrl+Shift+9'
         },
         'notes export': {
             t: 'Export the notes',
-            d: 'Every note, pinned first: copied as text, or saved as a text file. An open note has its own Download.',
+            d: 'Every note, pinned first: copied as text, saved as one text file, or each saved as a text file of its own, named by its title, together in a .zip. An open note has its own Download.',
             k: ''
         },
         'notes save': {
-            t: 'Save as text',
-            d: 'This note as a text file, named by its title.',
+            t: 'Save',
+            d: 'This note as a file, named by its title: as text, or as Markdown with its headings, bold and lists.',
             k: ''
         },
-        'notes copy': {
-            t: 'Copy',
-            d: 'What is selected in the note, or all of it where nothing is.',
+        'notes bold': {
+            t: 'Bold',
+            d: 'What is selected, or the word the caret is in, in bold; again, and it is not. At the end of a word, what is typed next.',
+            k: 'Ctrl+B'
+        },
+        'notes italic': {
+            t: 'Italic',
+            d: 'What is selected, or the word the caret is in, in italics; again, and it is not. At the end of a word, what is typed next.',
+            k: 'Ctrl+I'
+        },
+        'notes strike': {
+            t: 'Strikethrough',
+            d: 'What is selected, or the word the caret is in, struck through; again, and it is not. At the end of a word, what is typed next.',
+            k: 'Ctrl+Shift+X'
+        },
+        'notes heading': {
+            t: 'Heading',
+            d: 'The line a heading, or each line selected; again, and it is plain text.',
+            k: 'Ctrl+Alt+1'
+        },
+        'notes number': {
+            t: 'Numbered list',
+            d: 'A number at the start of the line, or of each line selected; again, and they go. Enter after a number starts the next one; Tab takes an item a step in, and Shift+Tab a step out.',
+            k: 'Ctrl+Shift+7'
+        },
+        'notes live on': {
+            t: 'Answers on',
+            d: 'Each line that ends in = shows its answer, and what the instant answers read, a chemical formula, a quantity or a date, is underlined: its answer shows over it, and Tab adds it. Click to turn the answers off in every note, which are then plain text.',
             k: ''
         },
-        'notes paste': {
-            t: 'Paste',
-            d: 'The text copied, where the caret is.',
-            k: ''
-        },
-        'notes select': {
-            t: 'Select all',
-            d: 'All of the note, to copy or type over.',
+        'notes live off': {
+            t: 'Answers off',
+            d: 'The notes are plain text, with no answers. Click to turn them on again.',
             k: ''
         },
         'notes answers': {
@@ -1329,15 +1358,20 @@
             d: 'Each answer shown after an =, written into the note as its text. Tab writes the one of its line.',
             k: ''
         },
-        'notes insert': {
-            t: 'Insert in the calculator',
-            d: 'The value of the line of the caret, its answer or the name it gives a value, put into the display.',
-            k: ''
+        'notes undo-typing': {
+            t: 'Undo',
+            d: 'What was last typed or put into the note taken back, an answer added as well.',
+            k: 'Ctrl+Z'
+        },
+        'notes redo-typing': {
+            t: 'Redo',
+            d: 'What Undo took back put in again.',
+            k: 'Ctrl+Shift+Z'
         },
         'notes bullet': {
             t: 'Bulleted list',
-            d: 'A bullet at the start of the line, or of each line selected; again, and they go. Enter after a bullet starts the next one; 1. at the start of a line starts a numbered list.',
-            k: ''
+            d: 'A bullet at the start of the line, or of each line selected; again, and they go. Enter after a bullet starts the next one; Tab takes an item a step in, under the one before, and Shift+Tab a step out.',
+            k: 'Ctrl+Shift+8'
         },
         'notes undo': {
             t: 'Undo',

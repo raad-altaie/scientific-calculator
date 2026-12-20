@@ -45,6 +45,9 @@
             '+': '+', '-': '-', '−': '-', '–': '-', '—': '-', '*': '×', '×': '×', '·': '×', '⋅': '×',
             '/': '÷', '÷': '÷', '^': '^', '(': '(', ')': ')', '!': '!', '%': '%', '√': '√'
         },
+        LOOKALIKES = { // characters that look like the keys, as pasted text has them, and the key each is
+            '∗': '*', '＊': '*', 'ˆ': '^', '＾': '^', '∕': '/', '⁄': '/', '／': '/', '＋': '+', '－': '-', '（': '(', '）': ')'
+        },
         LANCZOS = [ // coefficients for the gamma function
             0.99999999999999709182, 57.156235665862923517, -59.597960355475491248, 14.136097974741747174,
             -0.49191381609762019978, 0.33994649984811888699e-4, 0.46523628927048575665e-4,
@@ -572,6 +575,7 @@
     // comma: the decimal mark in use is a comma, so 1.234 is 1234 and 1,234 is 1.234.
     // The commas between the numbers of min, max, sum and the like are ;, as max(1,5) is of 1 and 5, unless comma
     function separators(s, comma) {
+        s = lookalikes(s); // max（1,5） read as max(1,5) before its comma is
         if (!comma) s = listed(s);
         s = s.replace(/(^|[^\d.,])([1-9]\d{0,2}(?:[ \u00A0\u2009\u202F]\d{3})+)(?!\d)/g, function (all, before, n) {
             return before + n.replace(/\D/g, '');
@@ -582,6 +586,12 @@
             if (d < 0) return (comma ? /^[1-9]\d{0,2}(,\d{3}){2,}$/ : /^[1-9]\d{0,2}(,\d{3})+$/).test(n) ? n.replace(/,/g, '') : n.replace(',', '.');
             return c > d ? n.replace(/\./g, '').replace(/,/g, '.') : n.replace(/,/g, '');
         });
+    }
+
+    // the look-alikes of a page, a PDF or a chat read as the keys: ∗ and ＊ as *, ˆ and ＾ as ^, ∕ ⁄ and ／ as /,
+    // and the wide signs and brackets of Chinese and Japanese as their own
+    function lookalikes(s) {
+        return s.replace(/[∗＊ˆ＾∕⁄／＋－（）]/g, function (ch) { return LOOKALIKES[ch]; });
     }
 
     // s with ; for each comma between the numbers of min(…), max(…), sum(…), prod(…) and integral(…)
@@ -647,6 +657,7 @@
     // it, and a name whose function is not made yet (null) makes the text none for now
     function tokens(s, table, variable, defs) {
         var out = [], m, c, prev, word;
+        s = lookalikes(s);
         while (s) {
             c = s.charAt(0);
             prev = out[out.length - 1];
@@ -5890,6 +5901,22 @@
     // the equation while editing, the cursor in it
     Engine.prototype.editView = function () {
         return { html: drawRow(this.edit.list, [], this.edit) };
+    };
+
+    // A sum worked out as the calculator does, pasted whole and =, in a unit of angles (deg): its number, or null where
+    // it is not read or gives an error. comma: written with the comma as its decimal mark. The instant answers' sums and
+    // the notes' lines alike (page/reader.js, notes.js)
+    Engine.workOut = function (text, deg, comma) {
+        var e = new Engine(), v;
+        try {
+            e.comma = !!comma;
+            if (!e.paste(text, deg, true) || e.error) return null;
+            e.press('=', deg);
+            v = +e.value;
+            return e.error || !isFinite(v) ? null : v;
+        } catch (err) {
+            return null;
+        }
     };
 
     Engine.stats = stats;

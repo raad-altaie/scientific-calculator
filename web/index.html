@@ -255,6 +255,15 @@
                                 <path d="M3.5 12.9V8.8M8 12.9V3.4M12.5 12.9V6.6" />
                             </svg>
                         </div>
+                        <!-- notes of your own: a spiral notepad, its rings across the top, with lines written on it -->
+                        <div class="calc-notes-btn" hidden>
+                            <svg viewBox="-0.8 -0.8 17.6 17.6" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4.3 3.2h7.4a1.3 1.3 0 0 1 1.3 1.3v8.4a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 12.9V4.5a1.3 1.3 0 0 1 1.3-1.3z" />
+                                <path d="M5.6 1.6v3.2M8 1.6v3.2M10.4 1.6v3.2" />
+                                <path d="M5.6 8.4h4.8M5.6 11.2h3" />
+                            </svg>
+                        </div>
                         <!-- the search of all the tools, as the rail's (main.js) -->
                         <div class="calc-find-btn" role="button" aria-label="Search" aria-haspopup="dialog">
                             <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"
@@ -759,16 +768,13 @@
         <div class="calc-tip" hidden></div>
 
 
-        <!-- the calculations done so far, over the keys; the letters A to J, and the notes, on their tabs -->
+        <!-- the calculations done so far, over the keys; the letters A to J on their tab -->
         <div class="calc-past">
             <div class="calc-past-head">
                 <span class="calc-past-tabs">
                     <span class="calc-past-tab" data-tab="history">History</span>
                     <span class="calc-past-tab" data-tab="vars">Variables</span>
-                    <span class="calc-past-tab" data-tab="notes">Notes</span>
                 </span>
-                <!-- a new note, on the Notes tab: its + as the graph's for another curve -->
-                <span class="calc-past-new" role="button" aria-label="New note" hidden><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10" /></svg></span>
                 <!-- the history copied, or saved as a file: a menu of how, as the right click's -->
                 <span class="calc-past-export" role="button" aria-label="Export the history" aria-haspopup="menu"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M7 1.5h2v6.4l2.1-2.1 1.4 1.4L8 11.7 3.5 7.2l1.4-1.4L7 7.9z" fill="currentColor" /><path d="M1.5 10.5h2v2h9v-2h2V13a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13z" fill="currentColor" /></svg></span>
                 <span class="calc-past-clear">Clear</span>
@@ -776,7 +782,22 @@
             </div>
             <div class="calc-past-list"></div>
             <div class="calc-fx-list calc-past-vars" hidden></div>
-            <!-- the notes: their list, and the one open (notes.js) -->
+        </div>
+
+        <!-- the notes, over the keys like the history: their list with a search, and the one open (notes.js) -->
+        <div class="calc-past calc-notes-panel">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <span class="calc-solve-tab calc-notes-tab calc-on">Notes</span>
+                </span>
+                <!-- a new note: its + as the graph's for another curve -->
+                <span class="calc-past-new" role="button" aria-label="New note" hidden><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10" /></svg></span>
+                <!-- every note copied, saved as one file, or each as a file of its own in a .zip: a menu of how, as the history's -->
+                <span class="calc-past-export" role="button" aria-label="Export the notes" aria-haspopup="menu"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M7 1.5h2v6.4l2.1-2.1 1.4 1.4L8 11.7 3.5 7.2l1.4-1.4L7 7.9z" fill="currentColor" /><path d="M1.5 10.5h2v2h9v-2h2V13a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13z" fill="currentColor" /></svg></span>
+                <!-- pop out: the notes as big as the page, or in a window of their own; pop in: back in the calculator -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
             <div class="calc-notes" hidden></div>
         </div>
 
@@ -1096,6 +1117,24 @@
                     <span></span>
                 </label>
             </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M4.3 3.2h7.4a1.3 1.3 0 0 1 1.3 1.3v8.4a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 12.9V4.5a1.3 1.3 0 0 1 1.3-1.3z" stroke-width="1.5"></path>
+                        <path d="M5.6 1.6v3.2M8 1.6v3.2M10.4 1.6v3.2M5.6 8.4h4.8M5.6 11.2h3" stroke-width="1.5"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Notes</h3>
+                    <p>A button at the top left of the display for notes of your own: a line that ends in = shows its
+                        answer, rent = 1200 lets the lines below use rent, and a line that starts with [ ] has a box to
+                        tick. On the website they stay in this browser.</p>
+                </div>
+                <label class="switch" title="Notes">
+                    <input type="checkbox" id="panel-notes">
+                    <span></span>
+                </label>
+            </div>
         </div>
 
         <div class="features" data-tab="guide">
@@ -1105,7 +1144,8 @@
                 <li>Equation line: the display shows the whole equation while you type it. After the equation sign
                     it shows the result, with the finished equation on a small line above.</li>
                 <li>History: click the clock at the top left of the display to see your past calculations. Insert
-                    an equation or a result into the display again, copy it, or delete it. It is kept when you close the calculator. Export, the arrow beside Clear, copies it all as text or saves it as a CSV file for a spreadsheet, or as a text file. Its Variables tab holds the letters A to J; see below. Its Notes tab keeps notes: a line that ends in = shows its answer, rent = 1200 lets the lines below use rent, and a line that starts with [ ] has a box to tick. In the extension they sync to each browser signed in to your account; on the website they stay in this browser.</li>
+                    an equation or a result into the display again, copy it, or delete it. It is kept when you close the calculator. Export, the arrow beside Clear, copies it all as text or saves it as a CSV file for a spreadsheet, or as a text file. Its Variables tab holds the letters A to J; see below.</li>
+                <li>Notes: the folded page after Statistics, at the top left of the display, keeps notes of your own, and pops out as the other panels do. A line that ends in = shows its answer, rent = 1200 lets the lines below use rent, and a line that starts with [ ] has a box to tick. What the instant answers read, a chemical formula, a quantity to convert, a date or an equation, is underlined: its answer shows over it, to add to the note, copy or open in the calculator, and Tab adds it. The = button of the note turns the answers off, for plain text. In the extension they sync to each browser signed in to your account; on the website they stay in this browser. Each note has a bar of bold, italic, strikethrough and headings, checklists, bulleted and numbered lists (Tab moves an item in, Shift+Tab out), undo and redo, and Save, as text or Markdown. Export at the top copies every note or saves them, as one file or a .zip of a file for each. Pin a note to keep it at the top of the list; the search finds a word in any of them.</li>
                 <li><kbd class="k k-red">DEL</kbd> button (or Backspace) to take back the last key you pressed, one key at a time.</li>
                 <li>Cursor: click into the equation, or use the arrow keys, to fix a number or an
                     operator in the middle of it. Back at the end, the calculator goes on as before.</li>

@@ -33,7 +33,6 @@
     const TAG = 'scientific-calculator-maths'; // an icon, in the text after its sum
     const STOP = 'scientific-calculator-maths-stop'; // told to an older copy of this script: it takes its icons out
     const MAX = 400; // icons on a page at most
-    const UNITS = ['Rad', 'Deg', 'Grad']; // as the calculator names them
     // what is not read: code, boxes to type in, and what is not text
     const SKIP = 'script, style, noscript, template, textarea, input, select, option, button, code, pre, kbd, samp, svg, math, canvas, iframe, object, video, audio, ' +
         '.katex, .mwe-math-element, mjx-container, [class^="MathJax"], [class*=" MathJax"]';
@@ -110,133 +109,8 @@
         }
     `);
 
-    // the tip is the calculator's own, as over its keys
-    tipSheet.replaceSync(`
-        .tip {
-            position: absolute;
-            width: max-content; /* its layer has no width to fit in */
-            max-width: 260px;
-            box-sizing: border-box;
-            padding: 8px 10px 9px;
-            background: #1f333c;
-            border: 1px solid #4d6b80;
-            border-radius: 7px;
-            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
-            color: #d3d9e2;
-            font: 12px/1.4 'Scientific Calculator Play', 'Play', sans-serif;
-            text-align: left;
-            white-space: normal;
-            pointer-events: none;
-            -webkit-user-select: none;
-            user-select: none;
-            animation: tip-in 0.12s ease-out;
-        }
-
-        .tip[hidden] {
-            display: none;
-        }
-
-        @keyframes tip-in {
-            from {
-                opacity: 0;
-                transform: translateY(3px);
-            }
-        }
-
-        /* the point toward the icon, as the calculator's tip has */
-        .tip::before,
-        .tip::after {
-            content: '';
-            position: absolute;
-            left: var(--arrow, 50%);
-            clip-path: polygon(0 0, 100% 0, 50% 100%);
-        }
-
-        .tip::before {
-            top: 100%;
-            width: 14px;
-            height: 7px;
-            margin-left: -7px;
-            background: #4d6b80;
-        }
-
-        .tip::after {
-            top: calc(100% - 1px);
-            width: 13.172px;
-            height: 6.586px;
-            margin-left: -6.586px;
-            background: #1f333c;
-        }
-
-        .tip.below::before,
-        .tip.below::after {
-            top: auto;
-            clip-path: polygon(50% 0, 100% 100%, 0 100%);
-        }
-
-        .tip.below::before {
-            bottom: 100%;
-        }
-
-        .tip.below::after {
-            bottom: calc(100% - 1px);
-        }
-
-        /* its head: what it is, and at the right the feature it is of, as the options name them */
-        .head {
-            display: flex;
-            align-items: flex-start;
-            gap: 8px;
-        }
-
-        .eq {
-            flex: 1;
-            min-width: 0;
-            color: #acb4c1;
-            overflow-wrap: anywhere;
-        }
-
-        .kind {
-            flex: none;
-            margin-top: 1px;
-            padding: 0 5px;
-            border-radius: 4px;
-            background: #34505e;
-            color: #d3d9e2;
-            font-size: 10px;
-            line-height: 15px;
-        }
-
-        .value {
-            margin-top: 3px;
-            color: #fff;
-            font-size: 16px;
-            line-height: 1.3;
-            overflow-wrap: anywhere;
-        }
-
-        .plot {
-            display: block;
-            width: 236px;
-            height: 118px;
-            margin: 6px 0 2px;
-            background: #172830;
-            border-radius: 4px;
-        }
-
-        .plot .axis {
-            fill: none;
-            stroke: #4d6b80;
-            stroke-width: 1;
-        }
-
-        .plot .curve {
-            fill: none;
-            stroke: #e7868f;
-            stroke-width: 2;
-            stroke-linejoin: round;
-        }
-
+    // the tip is the calculator's own, as over its keys (reader.js); and the icon of text selected
+    tipSheet.replaceSync(Reader.TIP_CSS + `
         /* the icon of text selected: at its end, in its line, over the page */
         .pick {
             all: initial;
@@ -264,43 +138,6 @@
 
         .pick[hidden] {
             display: none;
-        }
-
-        .rows {
-            display: grid;
-            grid-template-columns: auto auto;
-            gap: 2px 10px;
-            margin-top: 5px;
-        }
-
-        .rows span:nth-child(odd) {
-            color: #acb4c1;
-        }
-
-        .rows span:nth-child(even) {
-            color: #fff;
-            font-size: 13px;
-            overflow-wrap: anywhere;
-        }
-
-        .note {
-            margin-top: 3px;
-            color: #acb4c1;
-            font-size: 11px;
-        }
-
-        .more {
-            margin-top: 5px;
-            padding-top: 4px;
-            border-top: 1px solid #34505e;
-            color: #acb4c1;
-            font-size: 11px;
-        }
-
-        @media print {
-            .tip {
-                display: none;
-            }
         }
     `);
     layerRoot.adoptedStyleSheets = [tipSheet];
@@ -585,29 +422,15 @@
         }
     }
 
-    const { shown, pretty } = Reader;
-    // each feature by its name on the options page, for the head of its tips
-    const FEATURE_NAMES = { formulas: 'Formulas', converter: 'Converter', graph: 'Graph', numbers: 'Numbers', solve: 'Solve', chemistry: 'Chemistry',
-        physics: 'Physics', biology: 'Biology', statistics: 'Statistics' };
-
-    // What the tip says: { title, lines, svg, rows, note, more }. A sum is worked out already; the rest by its
-    // feature the first time the tip shows, once what it needs is in the page, as the solver
+    // What the tip says: { title, lines, svg, rows, note, more } (reader.js). A sum is worked out already; the rest by
+    // its feature the first time the tip shows, once what it needs is in the page, as the solver
     function answer(mark) {
         const c = mark.c;
-        if (c.kind === 'sum') {
-            const f = c.frac && window.CalcEngine.fraction(mark.value); // 5/6, as the calculator's a/b shows it
-            return Promise.resolve({ lines: f ? ['= ' + (f[0] < 0 ? '–' : '') + Math.abs(f[0]) + '/' + f[1], '≈ ' + shown(mark.value)] : ['= ' + shown(mark.value)] });
-        }
+        if (c.kind === 'sum') return Promise.resolve(Reader.said(c, mark.value, unit, lib()));
         const f = Reader.featureOf(c);
         if (!f) return Promise.resolve(null);
         const wants = uses(f);
-        return (wants === null ? Promise.resolve(true) : load(wants)).then((ok) => {
-            try {
-                return ok ? f.tip(c, unit, lib()) : null;
-            } catch (e) {
-                return null;
-            }
-        });
+        return (wants === null ? Promise.resolve(true) : load(wants)).then((ok) => (ok ? Reader.said(c, null, unit, lib()) : null));
     }
 
     // ---------------- the icons ---------------- //
@@ -719,46 +542,7 @@
         loadFont();
         (mark.answer || (mark.answer = answer(mark))).then((said) => {
             if (tipFor !== mark || !said) return;
-            const c = mark.c;
-            const head = document.createElement('div');
-            const eq = document.createElement('div');
-            const kind = document.createElement('div');
-            const more = document.createElement('div');
-
-            tip.textContent = '';
-            head.className = 'head';
-            eq.className = 'eq';
-            eq.textContent = said.title || pretty(c.shown || (c.kind === 'sum' ? c.left : c.text), c.frac);
-            kind.className = 'kind';
-            kind.textContent = c.kind === 'sum' ? 'Sum' : FEATURE_NAMES[(Reader.featureOf(c) || {}).name] || '';
-            head.appendChild(eq);
-            if (kind.textContent) head.appendChild(kind);
-            tip.appendChild(head);
-            (said.lines || []).forEach((line) => {
-                const value = tip.appendChild(document.createElement('div'));
-                value.className = 'value';
-                value.textContent = line;
-            });
-            if (said.svg) tip.appendChild(said.svg);
-            if (said.rows) { // a name and its value on each line, as the tiles of a card
-                const rows = tip.appendChild(document.createElement('div'));
-                rows.className = 'rows';
-                said.rows.forEach(([name, value]) => {
-                    rows.appendChild(document.createElement('span')).textContent = name;
-                    rows.appendChild(document.createElement('span')).textContent = value;
-                });
-            }
-            if (said.note) {
-                const note = tip.appendChild(document.createElement('div'));
-                note.className = 'note';
-                note.textContent = said.note;
-            }
-            more.className = 'more';
-            // an equation of t is solved as one of x; n of a sum of terms is its own
-            const solvedFor = c.v && (c.kind === 'equation' || c.kind === 'inequality');
-            more.textContent = (c.trig ? 'In ' + UNITS[unit] + '. ' : '') + (c.frac && (said.lines || []).length > 1 ? 'Opens with a/b on, in fractions. ' : '') +
-                (solvedFor ? 'Solved for ' + c.v + '; the solver writes it with x. ' : '') + (said.more || 'Click to open it in the calculator.');
-            tip.appendChild(more);
+            Reader.fillTip(tip, mark.c, said, unit, 'Click to open it in the calculator.');
             tip.hidden = false;
             placeTip(mark);
         });
@@ -773,17 +557,7 @@
 
     // over the icon, or under it with no room above; within the window
     function placeTip(mark) {
-        const icon = mark.button.getBoundingClientRect();
-        const width = tip.offsetWidth, height = tip.offsetHeight;
-        const middle = icon.left + icon.width / 2;
-        const left = Math.max(4, Math.min(roomAcross() - width - 4, middle - width / 2));
-        const below = icon.top - height - 9 < 0;
-        const top = below ? icon.bottom + 9 : icon.top - height - 9;
-
-        tip.classList.toggle('below', below);
-        tip.style.left = left + window.scrollX + 'px';
-        tip.style.top = top + window.scrollY + 'px';
-        tip.style.setProperty('--arrow', Math.max(10, Math.min(width - 10, middle - left)) + 'px');
+        Reader.placeTip(tip, mark.button.getBoundingClientRect(), roomAcross(), window.scrollX, window.scrollY);
     }
 
     // The calculator opens with it: a sum worked out in the display, an equation in its card of the
@@ -798,9 +572,7 @@
         const ready = c.kind === 'system' && !c.fields.a1 && !c.fields.e1 ? mark.answer || (mark.answer = answer(mark)) : Promise.resolve();
         ready.then(() => {
             try {
-                chrome.runtime.sendMessage(c.panel ? { command: 'open-page-maths', text: c.text || '', kind: 'card', fields: Object.assign({ panel: c.panel, card: c.card || '' }, c.fields) } :
-                    { command: 'open-page-maths', text: c.kind === 'sum' ? c.left : c.text, kind: c.kind,
-                        fields: c.kind === 'sum' ? { frac: c.frac ? '1' : '0' } : c.fields || {} });
+                chrome.runtime.sendMessage(Object.assign({ command: 'open-page-maths' }, Reader.opening(c)));
             } catch (e) {
                 stop(); // the extension was updated or turned off after this page was opened
             }

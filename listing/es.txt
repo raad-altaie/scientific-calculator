@@ -26,6 +26,12 @@ HISTORIAL Y VARIABLES
 • Exporta el historial como texto o como CSV para una hoja de cálculo.
 • Diez variables, de A a J: guarda un resultado y úsalo en cualquier expresión, como 2A + B.
 
+NOTAS
+• Notas que calculan: una línea que termina en = muestra su resultado, y alquiler = 1200 permite que las líneas de abajo usen alquiler.
+• Listas de verificación, con viñetas y numeradas, títulos, negrita, cursiva y tachado.
+• Fíjalas y búscalas, guarda una como texto o Markdown, o expórtalas todas.
+• En la extensión se sincronizan con cada navegador en el que hayas iniciado sesión con tu cuenta.
+
 GRÁFICA
 • Dibuja hasta siete funciones a la vez, cada una de su color.
 • Se marcan las raíces, los máximos y mínimos y los cortes. Haz clic en cualquier punto para ver su x, su y y su pendiente, con la recta tangente.

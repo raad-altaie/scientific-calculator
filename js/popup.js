@@ -15,6 +15,7 @@ const PANELS = {
     numbers: ['Numbers', 'numbers'],
     phys: ['Physics', 'physics'],
     bio: ['Biology', 'biology'],
+    notes: ['Notes', 'notes'],
 };
 const panel = Object.hasOwn(PANELS, params.get('panel')) ? params.get('panel') : '';
 // the window's title in the language in use: what it shows, then the calculator's name

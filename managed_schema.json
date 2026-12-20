@@ -46,6 +46,11 @@
             "description": "false turns off the biology tools, of genetics, DNA, proteins, the lab, cells and ecology, for everyone, with the biology of the instant answers, and its option cannot turn it on.",
             "type": "boolean"
         },
+        "notes": {
+            "title": "Notes",
+            "description": "false turns off the notes for everyone, with their own window, and its option cannot turn it on. Notes already written stay kept in the browser.",
+            "type": "boolean"
+        },
         "detachedMode": {
             "title": "Detached Mode",
             "description": "false turns off the calculator in a window of its own, and with it the calculator button on every website and the instant answers on every website, which open that window.",

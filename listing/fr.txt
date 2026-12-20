@@ -26,6 +26,12 @@ HISTORIQUE ET VARIABLES
 • Exportez l'historique en texte ou en CSV pour un tableur.
 • Dix variables, de A à J : enregistrez un résultat et utilisez-le dans n'importe quelle expression, comme 2A + B.
 
+NOTES
+• Des notes qui calculent : une ligne qui se termine par = affiche son résultat, et loyer = 1200 permet aux lignes suivantes d’utiliser loyer.
+• Listes de contrôle, listes à puces et numérotées, titres, gras, italique et barré.
+• Épinglez-les et cherchez-y, enregistrez-en une en texte ou en Markdown, ou exportez-les toutes.
+• Dans l’extension, elles se synchronisent avec chaque navigateur connecté à votre compte.
+
 GRAPHIQUE
 • Tracez jusqu'à sept fonctions à la fois, chacune dans sa couleur.
 • Les racines, les maximums et minimums et les intersections sont marqués. Cliquez sur un point pour voir ses x, y et sa pente, avec la tangente.

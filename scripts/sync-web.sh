@@ -7,6 +7,9 @@ cd "$(dirname "$0")/.."
 
 cp css/style.css css/options.css web/css/
 cp js/lang.js js/engine.js js/tips.js js/formulas.js js/maths.js js/units.js js/icons.js js/chem.js js/physics.js js/biology.js js/graph.js js/chem-panel.js js/phys-panel.js js/bio-panel.js js/solve-panel.js js/numbers-panel.js js/notes.js js/routes.js js/main.js web/js/
+# what the instant answers read, the reader and each feature, which the notes read their lines with (notes.js)
+mkdir -p web/js/page
+cp js/page/reader.js js/page/statistics.js js/page/converter.js js/page/numbers.js js/page/solve.js js/page/graph.js js/page/formulas.js js/page/chemistry.js js/page/physics.js js/page/biology.js web/js/page/
 # the languages: each one's words, js/lang/<code>.js (lang.js)
 mkdir -p web/js/lang
 rm -f web/js/lang/*.js

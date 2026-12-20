@@ -6,7 +6,7 @@
 // before the browser has answered, and the other open pages hear a change as a storage event
 /* exported CalcPolicy */
 const CalcPolicy = (() => {
-    const keys = ['formulas', 'converter', 'graph', 'statistics', 'solve', 'numbers', 'chemistry', 'physics', 'biology', 'detachedMode', 'pageButton', 'pageMaths'];
+    const keys = ['formulas', 'converter', 'graph', 'statistics', 'solve', 'numbers', 'chemistry', 'physics', 'biology', 'notes', 'detachedMode', 'pageButton', 'pageMaths'];
     const listeners = [];
 
     const read = () => {

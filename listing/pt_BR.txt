@@ -26,6 +26,12 @@ HISTÓRICO E VARIÁVEIS
 • Exporte o histórico como texto ou CSV para uma planilha.
 • Dez variáveis, de A a J: guarde um resultado e use em qualquer expressão, como 2A + B.
 
+NOTAS
+• Notas que fazem as contas: uma linha que termina em = mostra o resultado, e aluguel = 1200 deixa as linhas de baixo usarem aluguel.
+• Listas de verificação, com marcadores e numeradas, títulos, negrito, itálico e tachado.
+• Fixe e pesquise as notas, salve uma como texto ou Markdown, ou exporte todas.
+• Na extensão, elas são sincronizadas com cada navegador conectado à sua conta.
+
 GRÁFICO
 • Desenhe até sete funções ao mesmo tempo, cada uma com sua cor.
 • Raízes, máximos e mínimos e interseções ficam marcados. Clique em qualquer ponto para ver x, y e a inclinação, com a reta tangente.
