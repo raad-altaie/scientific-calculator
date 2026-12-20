@@ -4446,7 +4446,7 @@ CalcLang.add("de", {
     "write_answers_in": "Ergebnisse einfügen",
     "save": "Speichern",
     "delete_note": "Notiz löschen",
-    "write_note_line_ends": "Notiz schreiben. Eine Zeile, die auf = endet, zeigt ihr Ergebnis: 1200 × 12 =. Eine Zeile, die mit [ ] beginnt, hat ein Kästchen zum Abhaken.",
+    "write_note_end_line": "Schreiben Sie eine Notiz. Beenden Sie eine Zeile mit =, um ihr Ergebnis zu sehen, und zeigen Sie auf Unterstrichenes wie H2O oder 10 kg to lb, um mehr zu erfahren.",
     "note": "Notiz",
     "pinned": "Angeheftet",
     "notes": "Notizen",

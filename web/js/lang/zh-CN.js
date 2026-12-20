@@ -4446,7 +4446,7 @@ CalcLang.add("zh-CN", {
     "write_answers_in": "写入结果",
     "save": "保存",
     "delete_note": "删除笔记",
-    "write_note_line_ends": "写点什么。以 = 结尾的行会显示结果：1200 × 12 =。以 [ ] 开头的行带有可勾选的方框。",
+    "write_note_end_line": "写一条笔记。行末加 = 即可显示答案；将指针移到带下划线的内容上，如 H2O 或 10 kg to lb，可查看更多。",
     "note": "笔记",
     "pinned": "已置顶",
     "notes": "笔记",

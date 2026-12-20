@@ -4446,7 +4446,7 @@ CalcLang.add("tr", {
     "write_answers_in": "Sonuçları yaz",
     "save": "Kaydet",
     "delete_note": "Notu sil",
-    "write_note_line_ends": "Bir not yazın. = ile biten bir satır sonucunu gösterir: 1200 × 12 =. [ ] ile başlayan bir satırda işaretlenecek bir kutu olur.",
+    "write_note_end_line": "Bir not yazın. Satırı = ile bitirirseniz sonucunu görürsünüz; H2O ya da 10 kg to lb gibi altı çizili bir şeyin üzerine gelirseniz daha fazlasını görürsünüz.",
     "note": "Not",
     "pinned": "Sabitlenenler",
     "notes": "Notlar",

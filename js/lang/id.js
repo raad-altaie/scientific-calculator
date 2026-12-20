@@ -4446,7 +4446,7 @@ CalcLang.add("id", {
     "write_answers_in": "Tulis hasilnya",
     "save": "Simpan",
     "delete_note": "Hapus catatan",
-    "write_note_line_ends": "Tulis catatan. Baris yang berakhir dengan = menampilkan hasilnya: 1200 × 12 =. Baris yang diawali [ ] punya kotak untuk dicentang.",
+    "write_note_end_line": "Tulis catatan. Akhiri baris dengan = untuk melihat jawabannya, dan arahkan penunjuk ke teks bergaris bawah, seperti H2O atau 10 kg to lb, untuk melihat lebih banyak.",
     "note": "Catatan",
     "pinned": "Disematkan",
     "notes": "Catatan",

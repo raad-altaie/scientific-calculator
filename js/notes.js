@@ -844,7 +844,7 @@
             box.querySelector('[data-act="answers"]').setAttribute('aria-label', tr('Write the answers in'));
             box.querySelector('[data-act="save"]').setAttribute('aria-label', tr('Save'));
             box.querySelector('[data-act="delete"]').setAttribute('aria-label', tr('Delete note'));
-            text.setAttribute('data-placeholder', tr('Write a note. A line that ends in = shows its answer: 1200 × 12 =. A line that starts with [ ] has a box to tick.'));
+            text.setAttribute('data-placeholder', tr('Write a note. End a line with = for its answer, and point at anything underlined, like H2O or 10 kg to lb, to see more.'));
             text.setAttribute('aria-placeholder', text.getAttribute('data-placeholder'));
             text.setAttribute('aria-label', tr('Note'));
         }

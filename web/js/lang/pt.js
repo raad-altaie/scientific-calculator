@@ -4446,7 +4446,7 @@ CalcLang.add("pt", {
     "write_answers_in": "Escrever os resultados",
     "save": "Salvar",
     "delete_note": "Apagar nota",
-    "write_note_line_ends": "Escreva uma nota. Uma linha que termina em = mostra o resultado: 1200 × 12 =. Uma linha que começa com [ ] tem uma caixa para marcar.",
+    "write_note_end_line": "Escreva uma nota. Termine uma linha com = para ver a resposta e passe o cursor sobre o que estiver sublinhado, como H2O ou 10 kg to lb, para ver mais.",
     "note": "Nota",
     "pinned": "Fixadas",
     "notes": "Notas",

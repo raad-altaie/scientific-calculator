@@ -4721,7 +4721,7 @@ async function search(page) {
     check(await page.ev('document.querySelector(".calc-find-panel").classList.contains("calc-open") && document.querySelector(".calc-find").hidden &&' +
         ' document.activeElement === document.querySelector(".calc-find-panel .calc-find-input")'), t + 'it opens from the calculator, a panel over the keys');
     check(await page.ev('document.querySelector(".calc-find-panel .calc-solve-tab").textContent === "Search" && !!document.querySelector(".calc-find-panel .calc-panel-size") &&' +
-        ' document.querySelectorAll(".calc-find-panel .calc-find-icon svg").length === 9 && !document.querySelector(".calc-find-panel .calc-find-where")'),
+        ' document.querySelectorAll(".calc-find-panel .calc-find-icon svg").length === 10 && !document.querySelector(".calc-find-panel .calc-find-where")'),
         t + 'its head: Search, pop out and close; the tools listed with their icons');
     await page.type('ohm');
     await page.type('\r');
@@ -4765,7 +4765,7 @@ async function search(page) {
         t + 'on the rail, under the calculator');
     await page.click('.calc-go-find');
     check(await page.ev('!document.querySelector(".calc-find").hidden && document.activeElement === document.querySelector(".calc-find-input")'), t + 'it opens, to type in');
-    check(await page.ev(names) === 'Formulas, Converter, Graph, Numbers, Solve, Chemistry, Physics, Biology, Statistics', t + 'the tools, while nothing is typed', await page.ev(names));
+    check(await page.ev(names) === 'Formulas, Converter, Graph, Numbers, Solve, Chemistry, Physics, Biology, Statistics, Notes', t + 'the tools, while nothing is typed', await page.ev(names));
     await page.type('ohm');
     check(/^Ohm's law and power, Ohm's law/.test(await page.ev(names)), t + 'the card first, then the formula', await page.ev(names));
     await page.type('\r');

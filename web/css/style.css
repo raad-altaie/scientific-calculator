@@ -5673,6 +5673,12 @@
     direction: rtl;
 }
 
+/* right to left, an empty note's what-to-write from the right, and its caret there too, as the search's; what is
+   typed then goes the way its first letter reads, 10 + 5 = from the left */
+.lang-rtl #calculator .calc-note-text.calc-note-empty {
+    direction: rtl;
+}
+
 /* right to left as well, when a note was written and its cloud at the bottom right, its next line from the right
    beside them */
 .lang-rtl #calculator .calc-note-meta {

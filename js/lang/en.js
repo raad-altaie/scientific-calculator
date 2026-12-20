@@ -4445,7 +4445,7 @@ CalcLang.add("en", {
     "write_answers_in": "Write the answers in",
     "save": "Save",
     "delete_note": "Delete note",
-    "write_note_line_ends": "Write a note. A line that ends in = shows its answer: 1200 × 12 =. A line that starts with [ ] has a box to tick.",
+    "write_note_end_line": "Write a note. End a line with = for its answer, and point at anything underlined, like H2O or 10 kg to lb, to see more.",
     "note": "Note",
     "pinned": "Pinned",
     "notes": "Notes",
