@@ -1165,7 +1165,7 @@
             // or at rest (0); the spring's pull or push on it red, back to where it rests. m its name in it, if any
             function springDrawing(way, x, m) {
                 var W = 300, H = 98, wall = 18, y = 72, rest = 160, bx = rest + 50 * way, cy = y - 15, a = wall + 10, b = bx - 10, coil = 'M' + wall + ' ' + cy + 'H' + a, ground = 'M' + wall + ' 12V' + y + 'H' + (W - 8), i, body;
-                for (i = 0; i < 20; i++) coil += 'L' + fix(a + (b - a) * (i + 0.5) / 20) + ' ' + (cy + (i % 2 ? 7 : -7));
+                for (i = 0; i < 12; i++) coil += 'L' + fix(a + (b - a) * (i + 0.5) / 12) + ' ' + (cy + (i % 2 ? 7 : -7));
                 for (i = 16; i <= y - 6; i += 8) ground += 'M' + wall + ' ' + i + 'l-6 6';
                 body = '<path class="calc-sv-ground" d="' + ground + '"/><path class="calc-sv-seg calc-sv-thin" d="' + coil + 'L' + b + ' ' + cy + 'H' + bx + '"/>' +
                     '<rect x="' + bx + '" y="' + (y - 30) + '" width="30" height="30" fill="#d3bc8f" stroke="#8a7550" stroke-width="1.2"/>' + (m ? svgText(bx + 15, cy + 4, m, 'middle') : '');
