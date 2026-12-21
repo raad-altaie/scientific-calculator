@@ -5621,7 +5621,7 @@
     height: 10px;
 }
 
-/* a deleted note shown: read only, its days left at the start of its bar, Restore and Delete now with their words */
+/* a deleted note shown: read only, its days left at the start of its bar, Restore and Delete permanently with their words */
 #calculator .calc-note-view-left {
     flex: 1;
     min-width: 0;
@@ -5721,6 +5721,16 @@
 /* Delete at the far end of the bar, apart from the rest, as the head's close is */
 #calculator .calc-note-btn[data-act="delete"] {
     margin-inline-start: auto;
+}
+
+/* Strikethrough, Total and Print only popped out, and in Advanced mode, where the bar has the room for them; over the
+   keys Code in Strikethrough's place (notes.js) */
+#calculator .calc-note-big-only {
+    display: none;
+}
+
+#calculator:is(.calc-home, .calc-panel-big) .calc-note-big-only {
+    display: inline-flex;
 }
 
 /* The note written in: a box of rich text, each line a block of its own (notes.js), on a sheet of display */
@@ -5871,6 +5881,80 @@
 
 #calculator .calc-note-s {
     text-decoration: line-through;
+}
+
+/* code, as other notes have it: in a font of fixed width, a little smaller, on a faint tint of the text's own colour, on the
+   dark sheet and the light card alike; its maths not worked out (notes.js) */
+#calculator .calc-note-c {
+    padding: 0 1px;
+    border-radius: 3px;
+    background: color-mix(in srgb, currentColor 14%, transparent);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: calc(0.92em - 1px);
+}
+
+/* A block of code, as Markdown's ``` and a chatbot's answers have it: its lines on one dark box, rounded at its top and
+   bottom, in a font of fixed width, as big whatever the line was, its other styles gone (notes.js); coloured as Monokai
+   colours code */
+#calculator .calc-note-line.calc-note-cb {
+    padding: 0 10px;
+    background: #272822;
+    color: #f8f8f2;
+    caret-color: #f8f8f2;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+    font-size: 11.5px;
+    font-weight: normal;
+    font-style: normal;
+    tab-size: 4;
+}
+
+/* its top corners alone: a block of one line, its first and last, rounded at its bottom as well, by the rule after this,
+   which weighs less */
+#calculator .calc-note-line.calc-note-cb:not(.calc-note-cb + .calc-note-cb) {
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+}
+
+#calculator .calc-note-line.calc-note-cb:not(:has(+ .calc-note-cb)) {
+    margin-bottom: 4px;
+    padding-bottom: 6px;
+    border-bottom-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+}
+
+#calculator .calc-cb-k {
+    color: #f92672;
+}
+
+#calculator .calc-cb-s {
+    color: #e6db74;
+}
+
+#calculator .calc-cb-n {
+    color: #ae81ff;
+}
+
+#calculator .calc-cb-f {
+    color: #a6e22e;
+}
+
+/* types, what is built in, and PHP's $variables, in Monokai's blue */
+#calculator .calc-cb-t {
+    color: #66d9ef;
+}
+
+#calculator .calc-cb-c {
+    color: #75715e;
+    font-style: italic;
+}
+
+/* code reads from the left, in a language written right to left as well */
+.lang-rtl #calculator .calc-note-line.calc-note-cb {
+    direction: ltr;
+    unicode-bidi: isolate;
+    text-align: left;
 }
 
 #calculator .calc-note-line.calc-note-h {

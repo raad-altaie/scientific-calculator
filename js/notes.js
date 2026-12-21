@@ -41,9 +41,9 @@
             KEEP_DAYS = 7, // a note deleted kept in Recently deleted this long, on this device, then gone for good
             DAY = 864e5,
             TRASH_MAX = 1e6, // characters Recently deleted takes of localStorage at most, the oldest deleted gone first past it
-            // a bin, as the Delete of the note's bar: Recently deleted, and Delete now
+            // a bin, as the Delete of the note's bar: Recently deleted, and Delete permanently
             BIN = binIcon(14, 1.5),
-            // and small, in the round button at a note's corner, in the x's place: Delete, and Delete now; as the history's
+            // and small, in the round button at a note's corner, in the x's place: Delete, and Delete permanently; as the history's
             BIN_SMALL = binIcon(10, 1.7),
             // an arrow back round to the left, as Undo's: Restore
             RESTORE = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
@@ -62,8 +62,12 @@
             // the bullet of each step of a list in another, as other editors have them: •, then ◦, then ▪, then • again
             BULLETS = ['•', '◦', '▪'],
             // what the buttons and keys of the styles give, bold, italic and struck through; and the class each is drawn with
-            STYLE = { bold: 'b', italic: 'i', strike: 's' },
-            DRAWN = { b: 'calc-note-b', i: 'calc-note-i', s: 'calc-note-s', h: 'calc-note-h' },
+            STYLE = { bold: 'b', italic: 'i', strike: 's', code: 'c' },
+            DRAWN = { b: 'calc-note-b', i: 'calc-note-i', s: 'calc-note-s', c: 'calc-note-c', h: 'calc-note-h', k: 'calc-note-cb' },
+            LINE_KINDS = { h: true, k: true }, // the styles of a whole line: a heading, and a line of a block of code
+            FENCE = /^[ \t]*```[\w+#.-]*[ \t]*$/, // a line of ``` alone, as Markdown begins a block of code, js after it as well
+            CLOSE_FENCE = /^[ \t]*```[ \t]*$/, // and as it ends one
+            codeMemo = new Map(), // each block of code as it is drawn, coloured, by its text (blockCode)
             // a line of each kind the list buttons give it: a checklist, bullets, numbers
             KINDS = { check: BOX, bullet: /^[\s\u200e\u200f]*[•◦▪] /, number: /^[\s\u200e\u200f]*\d+[.)] / },
             // A box not ticked is written with an en space, [\u2002], as wide as the x of a ticked one, [x]: so the text after
@@ -86,6 +90,7 @@
             pulled = false, // sync read once: the notes left unsent when the calculator last closed sent by the first pull
             openId = null, // the note being written in
             memo = { key: null, r: null }, // the results of the note open, worked out once for its text
+            mathMemo = { text: null, code: null, lines: [] }, // its lines as its maths reads them (mathLines)
             lineMemo = new Map(), // the result of each line, by its text and the values of the names above it: read once
             lineMemoKey = null, // how numbers are shown, and what reads them, for the results in lineMemo
             drawnFmt = '', // the styles of the note open as the box has them drawn (fmtText)
@@ -97,6 +102,7 @@
             undoTimer = 0,
             pullTimer = 0,
             pending = null, // styles turned on or off at the caret with no word there, { at, set: { b: true … } }: for what is typed next
+            fenced = null, // a ``` just typed that closed a block: { text, at } as it left the note, for the Enter after it (enterKey)
             cur = '', // the text of the note open, as its box has it
             sel = { start: 0, end: 0 }, // what was selected in the box last, kept while the selection is elsewhere
             composing = false, // a keyboard composing in the box, an accent or a word of Japanese: not drawn again till it is done
@@ -496,11 +502,25 @@
 
         // Each line's value, and its answer as shown, '' where it shows none: a line that ends in = has its answer;
         // name = 12 gives name a value for the lines below it, and shows it too where it ends in =. A line of maths
-        // alone, 1200 × 12, has a value, for Insert in the calculator, but shows none
+        // alone, 1200 × 12, has a value, for Insert in the calculator, but shows none. Total = adds up the values of the
+        // lines above it, back to an empty line or the total before (run), with their $ where they all have the same
+        // one; and gives Total that value for the lines below it, Total × 12 =
         function results(lines) {
-            var vars = Object.create(null), given = ''; // given: the values named so far, as lineMemo has them in its key
+            var vars = Object.create(null), given = '', // given: the values named so far, as lineMemo has them in its key
+                run = { sum: 0, any: false, sign: '' };
             return lines.map(function (line) {
-                var key = line + '\u0000' + given, r = lineMemo.get(key);
+                var key = line + '\u0000' + given, r = lineMemo.get(key), t = totalOf(line), out;
+                // Total = 1,500, its answer written in, a total still; Total = 5 + 3 a name given a value, as rent = 1200
+                if (t && t.rest && (!run.any || t.rest.replace(/\s/g, '') !== shownValue(run.sum, run.sign).replace(/\s/g, ''))) t = null;
+                if (t) {
+                    out = { v: run.any ? run.sum : null, shown: run.any && t.want ? shownValue(run.sum, run.sign) : '' };
+                    if (run.any) {
+                        vars[t.name] = run.sum;
+                        given += '\u0001' + t.name + '=' + run.sum;
+                    }
+                    run = { sum: 0, any: false, sign: '' };
+                    return out;
+                }
                 if (!r) {
                     if (lineMemo.size > 2000) lineMemo.clear();
                     lineMemo.set(key, r = lineResult(line, vars));
@@ -509,13 +529,27 @@
                     vars[r.name] = r.v;
                     given += '\u0001' + r.name + '=' + r.v;
                 }
+                if (!seen(line).replace(PREFIX_ANY, '').trim()) run = { sum: 0, any: false, sign: '' };
+                else if (r.v !== null) run = { sum: run.sum + r.v, any: true, sign: run.any ? (run.sign === r.sign ? run.sign : '') : r.sign };
                 return { v: r.v, shown: r.shown };
             });
         }
 
+        // The word of a total, Total in English and in the language in use, the line nothing else, its box or dash
+        // before it, and : or = after it, Total =. { name, want, rest }: the word as written, whether its answer shows,
+        // where it ends in =, and what is after its =, its answer written in, Total = 1,500 (results); null where it is
+        // no total
+        function totalOf(line) {
+            var s = seen(line).replace(PREFIX_ANY, '').trim(), m = /^([\p{L}\p{M}]+)\s*:?\s*(=?)\s*([^=]*)$/u.exec(s), word;
+            if (!m || (!m[2] && m[3])) return null;
+            word = m[1].toLowerCase();
+            if (word !== 'total' && word !== tr('Total').toLowerCase()) return null;
+            return { name: m[1], want: !!m[2] && !m[3], rest: m[3] };
+        }
+
         // a line's result, of the names given values above it, vars; name: the one it gives a value, rent of rent = 1200
         function lineResult(line, vars) {
-            var none = { v: null, shown: '' }, s, want, m, expr, v;
+            var none = { v: null, shown: '' }, s, want, m, expr, v, sign;
             s = seen(line).replace(PREFIX_ANY, '').trim();
             if (!s) return none;
             want = /=$/.test(s);
@@ -527,20 +561,39 @@
             else return none;
             v = valueOf(expr, vars);
             if (v === null) return want ? { v: null, shown: featureAnswer(line) } : none; // 10 kg to lb =, H2O =
-            return { v: v, shown: want ? shownValue(v, (expr.match(CURRENCY) || [''])[0]) : '', name: m ? m[1] : '' };
+            sign = (expr.match(CURRENCY) || [''])[0];
+            return { v: v, shown: want ? shownValue(v, sign) : '', name: m ? m[1] : '', sign: sign };
         }
 
         // the results of the note open: worked out again only where its text, or how numbers are shown, changed, and then
         // only the lines that changed, or whose names above them did; none while the answers are off, the note plain text
         function noteResults() {
             var how = JSON.stringify(c.fmt) + c.deg + c.engine.comma + featuresOn() + !!window.CalcPageReader,
-                key = text.value + '\u0000' + how + live, lines = text.value.split('\n');
+                lines = mathLines(), key = lines.join('\n') + '\u0000' + how + live;
             if (lineMemoKey !== how) {
                 lineMemo.clear();
                 lineMemoKey = how;
             }
             if (memo.key !== key) memo = { key: key, r: live ? results(lines) : lines.map(function () { return { v: null, shown: '' }; }) };
             return memo.r;
+        }
+
+        // The lines of the note open as its maths reads them: what is styled as code, and a block of code, a space for each
+        // of its letters, so 2 + 3 = in it has no answer, H2O in it is not underlined, and the rest stays where it is. Made
+        // again only as the text or its code changes
+        function mathLines() {
+            var n = openId && find(openId), code = ((n && n.fmt) || []).filter(function (r) { return r[2] === 'c' || r[2] === 'k'; }), key = JSON.stringify(code), out;
+            if (mathMemo.text === cur && mathMemo.code === key) return mathMemo.lines;
+            out = cur;
+            if (code.length) {
+                out = cur.split('');
+                code.forEach(function (r) {
+                    for (var k = r[0]; k < r[1] && k < out.length; k++) if (out[k] !== '\n') out[k] = ' ';
+                });
+                out = out.join('');
+            }
+            mathMemo = { text: cur, code: key, lines: out.split('\n') };
+            return mathMemo.lines;
         }
 
         // the answers of every note turned on or off, kept for the next time
@@ -835,7 +888,7 @@
 
         // the tip of what is underlined at el shown over it: what it says once its feature has worked it out
         function showCard(el) {
-            var x = finds(text.value.split('\n')[+el.dataset.i] || '')[+el.dataset.k];
+            var x = finds(mathLines()[+el.dataset.i] || '')[+el.dataset.k];
             clearTimeout(cardTimer);
             if (!x || (cardFor && cardFor.x === x && !card.hidden)) return;
             if (!card) makeCard();
@@ -843,7 +896,7 @@
             Promise.resolve(tipOf(x)).then(function (said) {
                 if (!cardFor || cardFor.x !== x || !said) return;
                 window.CalcPageReader.fillTip(card, x, said, c.deg, null, tipWords()); // what a click does, its buttons do
-                card.acts.querySelector('[data-a="add"]').hidden = !added(x, text.value.split('\n')[cardFor.i] || '');
+                card.acts.querySelector('[data-a="add"]').hidden = !added(x, mathLines()[cardFor.i] || '');
                 card.appendChild(card.acts);
                 card.hidden = false;
                 window.CalcPageReader.placeTip(card, el.getBoundingClientRect(), document.documentElement.clientWidth, 0, 0);
@@ -907,7 +960,7 @@
         // g/mol, its = not twice. The caret stays where it was, after it where it was after the answer, and the note
         // scrolled where it was
         function addAnswer(at) {
-            var lines = text.value.split('\n'), start = lines.slice(0, at.i).join('\n').length + (at.i ? 1 : 0), put = added(at.x, lines[at.i] || ''),
+            var lines = text.value.split('\n'), start = lines.slice(0, at.i).join('\n').length + (at.i ? 1 : 0), put = added(at.x, mathLines()[at.i] || ''),
                 from = text.selectionStart, to = text.selectionEnd, top = text.scrollTop, k;
             if (!put) return;
             k = start + put.at;
@@ -936,10 +989,13 @@
                 '<span class="calc-note-btn calc-note-turn" role="button" data-act="undo-typing"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3L2.5 6l3 3" /><path d="M2.5 6H10a3.5 3.5 0 0 1 0 7H7" /></svg></span>' +
                 '<span class="calc-note-btn calc-note-turn" role="button" data-act="redo-typing"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3l3 3-3 3" /><path d="M13.5 6H6a3.5 3.5 0 0 0 0 7h3" /></svg></span>' +
                 '<span class="calc-note-sep"></span>' +
-                // the styles, as other editors have them: Bold, Italic, Strikethrough and Heading
+                // the styles, as other editors have them: Bold, Italic, Strikethrough, Code and Heading
                 '<span class="calc-note-btn" role="button" data-act="bold"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 2.5h4.3a2.7 2.7 0 0 1 0 5.4H4.5zM4.5 7.9h5a2.8 2.8 0 0 1 0 5.6h-5z" stroke-width="1.8" /></svg></span>' +
                 '<span class="calc-note-btn" role="button" data-act="italic"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2.5h5M4 13.5h5M10 2.5l-4 11" /></svg></span>' +
-                '<span class="calc-note-btn" role="button" data-act="strike"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.3 4.2C10.8 3.2 9.6 2.5 8 2.5c-1.9 0-3.3 1-3.3 2.5 0 .9.5 1.6 1.4 2" /><path d="M2.5 8h11" /><path d="M10.9 10.2c.3.4.4.8.4 1.3 0 1.2-1.4 2-3.3 2-1.6 0-2.9-.6-3.5-1.7" /></svg></span>' +
+                '<span class="calc-note-btn calc-note-big-only" role="button" data-act="strike"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.3 4.2C10.8 3.2 9.6 2.5 8 2.5c-1.9 0-3.3 1-3.3 2.5 0 .9.5 1.6 1.4 2" /><path d="M2.5 8h11" /><path d="M10.9 10.2c.3.4.4.8.4 1.3 0 1.2-1.4 2-3.3 2-1.6 0-2.9-.6-3.5-1.7" /></svg></span>' +
+                // code, as Markdown's `code`, Ctrl+E: in the bar over the keys in Strikethrough's place, which is there only popped
+                // out and in Advanced mode, where the bar has the room for both (style.css); Ctrl+Shift+X everywhere
+                '<span class="calc-note-btn" role="button" data-act="code"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4.5L2 8l3.5 3.5M10.5 4.5L14 8l-3.5 3.5" /></svg></span>' +
                 '<span class="calc-note-btn" role="button" data-act="heading"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3v10M12.5 3v10M3.5 8h9" /></svg></span>' +
                 '<span class="calc-note-sep"></span>' +
                 '<span class="calc-note-btn" role="button" data-act="check"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="12" height="12" rx="2.5" /><path d="M5 8.2l2.1 2.1L11 6" /></svg></span>' +
@@ -948,7 +1004,10 @@
                 '<span class="calc-note-sep"></span>' +
                 '<span class="calc-note-btn" role="button" data-act="live">' + LIVE + '</span>' +
                 '<span class="calc-note-btn" role="button" data-act="answers"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6.5h5M1.5 10h5" /><path d="M8.5 13.5l3.6-3.6" stroke-width="1.6" /><path d="M13 3.6l.75 1.55 1.7.22-1.25 1.18.32 1.7L13 7.45l-1.52.8.32-1.7-1.25-1.18 1.7-.22z" fill="currentColor" stroke-width="0.8" /></svg></span>' +
+                // popped out, and in Advanced mode, where the bar has the room (style.css): a Total = line, a Σ, and Print
+                '<span class="calc-note-btn calc-note-big-only" role="button" data-act="total"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3H4l4.5 5L4 13h8" /></svg></span>' +
                 '<span class="calc-note-sep"></span>' +
+                '<span class="calc-note-btn calc-note-big-only" role="button" data-act="print"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 6V2.5h7V6" /><path d="M4.5 11.5h-1A1.5 1.5 0 0 1 2 10V7.5A1.5 1.5 0 0 1 3.5 6h9A1.5 1.5 0 0 1 14 7.5V10a1.5 1.5 0 0 1-1.5 1.5h-1" /><path d="M4.5 9.5h7v4h-7z" /></svg></span>' +
                 '<span class="calc-note-btn" role="button" data-act="save"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v8.5M4.8 7.3L8 10.5l3.2-3.2" /><path d="M2.5 11v1.5A1.5 1.5 0 0 0 4 14h8a1.5 1.5 0 0 0 1.5-1.5V11" /></svg></span>' +
                 '<span class="calc-note-btn" role="button" data-act="delete"><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" /></svg></span>' +
                 '</div>' +
@@ -969,7 +1028,7 @@
             undoBar.querySelector('.calc-notes-undo-x').setAttribute('aria-label', tr('Close'));
             edit = box.querySelector('.calc-note-edit');
             text = box.querySelector('.calc-note-text');
-            // a note of Recently deleted, read only, as the note open is shown: Restore and Delete now on its bar
+            // a note of Recently deleted, read only, as the note open is shown: Restore and Delete permanently on its bar
             view = box.appendChild(document.createElement('div'));
             view.className = 'calc-note-edit calc-note-view';
             view.hidden = true;
@@ -978,7 +1037,7 @@
                 '<span class="calc-note-btn calc-note-word" role="button" data-act="purge">' + BIN + '<span></span></span></div>' +
                 '<div class="calc-note-sheet"><div class="calc-note-text calc-note-read" translate="no"></div></div>';
             view.querySelector('[data-act="restore"] > span').textContent = tr('Restore');
-            view.querySelector('[data-act="purge"] > span').textContent = tr('Delete now');
+            view.querySelector('[data-act="purge"] > span').textContent = tr('Delete permanently');
             asTextarea();
             searchBox.placeholder = tr('Search notes');
             searchBox.setAttribute('aria-label', tr('Search notes'));
@@ -994,9 +1053,12 @@
             box.querySelector('[data-act="bold"]').setAttribute('aria-label', tr('Bold'));
             box.querySelector('[data-act="italic"]').setAttribute('aria-label', tr('Italic'));
             box.querySelector('[data-act="strike"]').setAttribute('aria-label', tr('Strikethrough'));
+            box.querySelector('[data-act="code"]').setAttribute('aria-label', tr('Code'));
             box.querySelector('[data-act="heading"]').setAttribute('aria-label', tr('Heading'));
             box.querySelector('[data-act="live"]').setAttribute('aria-label', tr('Answers'));
             box.querySelector('[data-act="answers"]').setAttribute('aria-label', tr('Write the answers in'));
+            box.querySelector('[data-act="total"]').setAttribute('aria-label', tr('Total'));
+            box.querySelector('[data-act="print"]').setAttribute('aria-label', tr('Print'));
             box.querySelector('[data-act="save"]').setAttribute('aria-label', tr('Save'));
             box.querySelector('[data-act="delete"]').setAttribute('aria-label', tr('Delete note'));
             text.setAttribute('data-placeholder', tr('Write a note. End a line with = for its answer, and point at anything underlined, like H2O or 10 kg to lb, to see more.'));
@@ -1075,7 +1137,7 @@
         }
 
         // Recently deleted in the list's place: how long they are kept, with Delete all, then each, the last deleted first,
-        // with the days it has left, Restore and Delete now. Beside them, the one shown marked; with none left, the notes
+        // with the days it has left, Restore and Delete permanently. Beside them, the one shown marked; with none left, the notes
         function renderTrash() {
             var all = trashed(), html;
             if (!all.length) return closeTrash();
@@ -1095,7 +1157,7 @@
                     '<div class="calc-note-title">' + esc(two[0] || tr('New note')) + '</div>' +
                     '<div class="calc-note-meta"><span class="calc-note-peek">' + esc(two[1] || '') + '</span><span class="calc-note-when"><span>' + esc(daysLeft(g)) + '</span></span></div>' +
                     '<span class="calc-note-pinbtn calc-note-restore" role="button" aria-label="' + esc(tr('Restore')) + '">' + RESTORE + '</span>' +
-                    '<span class="calc-past-del" role="button" aria-label="' + esc(tr('Delete now')) + '">' + BIN_SMALL + '</span></div>';
+                    '<span class="calc-past-del" role="button" aria-label="' + esc(tr('Delete permanently')) + '">' + BIN_SMALL + '</span></div>';
             });
             list.innerHTML = html;
             search.querySelector('.calc-search').hidden = true;
@@ -1108,7 +1170,7 @@
         // the deleted note shown, read only: its lines as the note open has them, its headings, styles and boxes, but
         // nothing underlined, nothing to tick
         function showPeek() {
-            var g = peekId && trashedNote(peekId), lines, per, key;
+            var g = peekId && trashedNote(peekId), lines, per, key, code;
             if (!g) return;
             view.querySelector('.calc-note-view-left').textContent = daysLeft(g);
             key = g.id + '\n' + g.text + '\n' + fmtText(g.fmt || []);
@@ -1116,10 +1178,11 @@
             peekDrawn = key;
             lines = g.text.split('\n');
             per = lineStyles(lines, g.fmt || []);
+            code = blockCode(lines, per);
             view.querySelector('.calc-note-read').innerHTML = lines.map(function (line, i) {
-                var head = per[i].some(function (st) { return st.cls === 'calc-note-h'; }),
-                    html = lineHtml(line, i, per[i].filter(function (st) { return st.cls !== 'calc-note-h'; }), true);
-                return '<div class="calc-note-line' + (head ? ' calc-note-h' : '') + '">' + (html || '<br>') + '</div>';
+                var head = per[i].some(function (st) { return st.cls === 'calc-note-h'; }), block = per[i].some(function (st) { return st.cls === 'calc-note-cb'; }),
+                    html = block ? code[i] : lineHtml(line, i, per[i].filter(function (st) { return st.cls !== 'calc-note-h'; }), true);
+                return '<div class="calc-note-line' + (block ? ' calc-note-cb' : head ? ' calc-note-h' : '') + '">' + (html || '<br>') + '</div>';
             }).join('');
             view.querySelector('.calc-note-read').scrollTop = 0;
         }
@@ -1291,8 +1354,8 @@
         // the class of one, a line with an answer with it after it; what the browser put in it that is no line of it
         // gone. The caret, or what was selected, where it was in the text, unless keep is false: the caller places it
         function draw(keep) {
-            var lines = cur.split('\n'), ans = answers(), per = lineStyles(lines), at = keep !== false && document.activeElement === text ? selection() : null,
-                kids = text.children, i, el, html, head, styles, n = find(openId);
+            var lines = cur.split('\n'), ans = answers(), per = lineStyles(lines), code = blockCode(lines, per), at = keep !== false && document.activeElement === text ? selection() : null,
+                kids = text.children, i, el, html, head, block, styles, n = find(openId);
             if (composing) return;
             drawnFmt = fmtText(n && n.fmt);
             [].slice.call(text.childNodes).forEach(function (node) {
@@ -1300,17 +1363,18 @@
             });
             for (i = 0; i < lines.length; i++) {
                 head = per[i].some(function (st) { return st.cls === 'calc-note-h'; });
+                block = per[i].some(function (st) { return st.cls === 'calc-note-cb'; }); // a line of a block of code: its colours alone
                 styles = per[i].filter(function (st) { return st.cls !== 'calc-note-h'; }).concat(linksOf(lines[i]).map(function (l) {
                     return { from: l.from, to: l.to, cls: 'calc-note-link' };
                 }), hitsOf(lines[i]));
-                html = lineHtml(lines[i], i, styles);
+                html = block ? code[i] : lineHtml(lines[i], i, styles);
                 el = kids[i] || text.appendChild(document.createElement('div'));
-                if (el.drawn === html + head + ans[i]) continue;
-                el.className = 'calc-note-line' + (head ? ' calc-note-h' : '');
+                if (el.drawn === html + head + block + ans[i]) continue;
+                el.className = 'calc-note-line' + (block ? ' calc-note-cb' : head ? ' calc-note-h' : '');
                 if (ans[i]) el.setAttribute('data-a', ans[i]);
                 else el.removeAttribute('data-a');
                 el.innerHTML = html || '<br>';
-                el.drawn = html + head + ans[i];
+                el.drawn = html + head + block + ans[i];
             }
             while (kids.length > lines.length) text.removeChild(text.lastChild);
             text.classList.toggle('calc-note-empty', !cur);
@@ -1320,11 +1384,135 @@
             c.exportShown();
         }
 
+        // ---------------- the colours of a block of code ---------------- //
+        // Each block of code coloured as Monokai colours it, as one of the languages most written, read from the block
+        // itself: Python, or one written as C is, JavaScript, C, PHP; its keywords, types, strings, numbers and comments, a
+        // comment or a string of more than a line coloured on each of its lines. A rule: re, sticky, at the place reached;
+        // cls, the colour of what it reads, k keyword, t type, s string, n number, f function, c comment, or a function of
+        // it; open and close for what may run on to the next lines
+
+        function words(s) {
+            return new Set(s.split(' '));
+        }
+
+        var STR2 = { re: /"(?:[^"\\]|\\.)*"?/y, cls: 's' },
+            STR1 = { re: /'(?:[^'\\]|\\.)*'?/y, cls: 's' },
+            NUM = { re: /(?:0[xX][\da-fA-F_]+|0[bB][01_]+|\d[\d_]*(?:\.\d+)?(?:[eE][+-]?\d+)?)[a-zA-Z]*(?![\w$])/y, cls: 'n' },
+            C_WORDS = words('abstract as async await break case catch class const continue default defer delete do else enum export extends ' +
+                'false final finally for fn func function go goto if impl implements import in instanceof interface internal is let loop match mod ' +
+                'mut namespace new nil null override package private protected pub public readonly return sealed static struct super switch this ' +
+                'throw throws trait true try type typeof undefined union unsafe use using val var virtual where while with yield fun when object ' +
+                'echo require include lambda operator template typename constexpr extern register sizeof inline friend'),
+            C_TYPES = words('int long short float double char bool boolean byte string String void auto unsigned signed u8 u16 u32 u64 usize ' +
+                'i8 i16 i32 i64 isize f32 f64 str any number object never unknown Vec Option Result Some None Ok Err self Self Integer Boolean ' +
+                'List Map Set Array Object Promise Error Exception Int Long Double Float Char Unit Any size_t'),
+            PY_WORDS = words('and as assert async await break class continue def del elif else except False finally for from global if import ' +
+                'in is lambda None nonlocal not or pass raise return True try while with yield match case'),
+            PY_TYPES = words('self cls print len range int str float list dict set tuple bool open type isinstance enumerate zip map filter sum ' +
+                'min max abs sorted reversed input super object Exception ValueError TypeError KeyError'),
+            CODE_LANGS = {
+                // JavaScript and TypeScript, Java, C and C++, C#, Go, Rust, Swift, Kotlin, PHP, Dart
+                c: [{ re: /\/\*/y, open: '/*', close: '*/', cls: 'c' }, { re: /\/\/.*/y, cls: 'c' }, { re: /#\s*[a-z]+\b.*/y, cls: 'k', start: true },
+                    STR2, STR1, { re: /`(?:[^`\\]|\\.)*`?/y, cls: 's' }, { re: /@[A-Za-z_][\w.]*/y, cls: 'f' }, { re: /\$[A-Za-z_]\w*/y, cls: 't' }, NUM,
+                    { re: /[A-Za-z_$][\w$]*/y, cls: wordOf(C_WORDS, C_TYPES) }],
+                py: [{ re: /[rRbBuUfF]{0,2}"""/y, open: '"""', close: '"""', cls: 's' }, { re: /[rRbBuUfF]{0,2}'''/y, open: "'''", close: "'''", cls: 's' },
+                    { re: /#.*/y, cls: 'c' }, { re: /@[A-Za-z_][\w.]*/y, cls: 'f' }, { re: /[rRbBuUfF]{0,2}"(?:[^"\\]|\\.)*"?/y, cls: 's' },
+                    { re: /[rRbBuUfF]{0,2}'(?:[^'\\]|\\.)*'?/y, cls: 's' }, NUM, { re: /[A-Za-z_]\w*/y, cls: wordOf(PY_WORDS, PY_TYPES) }]
+            };
+
+        // a word coloured as its language has it: a keyword, a type or what is built in, a function before (, else as it is
+        function wordOf(keys, types) {
+            return function (w, line, end) {
+                if (keys.has(w)) return 'k';
+                if (types.has(w)) return 't';
+                return /^\s*\(/.test(line.slice(end)) ? 'f' : '';
+            };
+        }
+
+        function span(cls, s) {
+            return '<span class="calc-cb-' + cls + '">' + esc(s) + '</span>';
+        }
+
+        // The language of a block of code, from what is in it: Python, with def, import, elif and no { } or ; at the ends of
+        // its lines; else one written as C is, JavaScript, C, PHP, Java and the rest
+        function codeLang(lines) {
+            var t = lines.join('\n');
+            return !/[;{]\s*$/m.test(t) && /^\s*(?:def |class \w+.*:\s*$|import \w|from [\w.]+ import|elif |print\(|if __name__|async def |@\w)/m.test(t) ? 'py' : 'c';
+        }
+
+        // The lines of a block of code drawn, coloured: each read with the rules of its language, the first that reads
+        // something where it has got to; what runs on, a comment of /* */, a """ string, carried to the next line
+        function colourBlock(lines) {
+            var rules = CODE_LANGS[codeLang(lines)], open = null;
+            return lines.map(function (line) {
+                var out = '', at = 0, k, r, m, end, cls;
+                if (open) {
+                    end = line.indexOf(open.close);
+                    if (end < 0) return span(open.cls, line);
+                    out = span(open.cls, line.slice(0, end + open.close.length));
+                    at = end + open.close.length;
+                    open = null;
+                }
+                while (at < line.length) {
+                    for (k = 0, m = null; k < rules.length && !m; k++) {
+                        r = rules[k];
+                        if (r.start && line.slice(0, at).trim()) continue; // at the start of its line only, # of C
+                        r.re.lastIndex = at;
+                        m = r.re.exec(line);
+                        if (m && !m[0]) m = null;
+                    }
+                    if (!m) {
+                        out += esc(line[at]);
+                        at++;
+                        continue;
+                    }
+                    if (r.open) {
+                        end = line.indexOf(r.close, at + m[0].length);
+                        if (end < 0) {
+                            out += span(r.cls, line.slice(at));
+                            open = r;
+                            break;
+                        }
+                        out += span(r.cls, line.slice(at, end + r.close.length));
+                        at = end + r.close.length;
+                        continue;
+                    }
+                    cls = typeof r.cls === 'function' ? r.cls(m[0], line, at + m[0].length) : r.cls;
+                    out += cls ? span(cls, m[0]) : esc(m[0]);
+                    at += m[0].length;
+                }
+                return out;
+            });
+        }
+
+        // The lines of the note that are of blocks of code, drawn: by their place, each block coloured as one, as its
+        // text was last time where it is the same
+        function blockCode(lines, per) {
+            var out = {}, i = 0, j, text, html;
+            function inBlock(k) {
+                return per[k].some(function (st) { return st.cls === 'calc-note-cb'; });
+            }
+            while (i < lines.length) {
+                if (!inBlock(i)) {
+                    i++;
+                    continue;
+                }
+                for (j = i; j < lines.length && inBlock(j); j++);
+                text = lines.slice(i, j).join('\n');
+                html = codeMemo.get(text) || colourBlock(lines.slice(i, j));
+                if (codeMemo.size > 200) codeMemo.clear();
+                codeMemo.set(text, html);
+                html.forEach(function (h, k) { out[i + k] = h; });
+                i = j;
+            }
+            return out;
+        }
+
         // a line as its block has it: its box drawn over its [ ], ticked or not, the rest struck through where it is
         // ticked; what the features read underlined, but in a web address, and its styles
         function lineHtml(line, i, styles, bare) {
             var m = BOX.exec(line), links = linksOf(line), rest, done,
-                list = bare ? [] : finds(line).map(function (x, k) { return { from: x.from, to: x.to, k: k }; }).filter(function (x) {
+                list = bare ? [] : finds(mathLines()[i] || '').map(function (x, k) { return { from: x.from, to: x.to, k: k }; }).filter(function (x) {
                     return !links.some(function (l) { return x.from < l.to && l.from < x.to; }); // a web address underlined as one
                 });
             if (!m) return underlined(line, 0, line.length, list, i, styles);
@@ -1353,7 +1541,7 @@
         function change(p, del, put) {
             var n = find(openId), old = cur;
             cur = old.slice(0, p) + put + old.slice(p + del);
-            if (n) n.fmt = shifted(n.fmt || [], p, del, put, cur);
+            if (n) n.fmt = shifted(n.fmt || [], p, del, put, cur, del > 0 && (!p || old[p - 1] === '\n') && old[p + del - 1] === '\n');
         }
 
         // The text from from to to made s with as little changed as can be, so the styles of what stays stay: line by line
@@ -1454,7 +1642,7 @@
         function typedMark(at) {
             var line = lineAt(at), m = /^([\s\u200e\u200f]*)(?:([-*])|(#)|(?:[•◦▪] )?\[ ?\]) $/.exec(line.text.slice(0, at - line.start)),
                 n = find(openId), lead, to;
-            if (!m || !n) return;
+            if (!m || !n || isBlock(n.fmt || [], line.start)) return; // in a block of code, as typed
             lead = m[1];
             keep('put', at, at, at);
             if (m[3]) { // the # gone, the line a heading
@@ -1469,11 +1657,95 @@
             setSelection(to, to);
         }
 
-        // What the HTML of a paste styles: each letter of its text but spaces, in order, and its styles, b, i, s, h. A page,
-        // Docs or Word: their bold, italic, struck through and headings. null where it has none
+        // ``` typed as a line of its own, as Markdown has it, with its third backtick or with Enter (enter). In a block of code,
+        // where it is the whole line: the block ends there, the line plain and empty. Else, with a ``` above it, or below it,
+        // and lines between: those lines a block of code, both ``` gone, the closing one's line plain and empty. With Enter
+        // and none to pair with: an empty line of a block to write in, but over a line with words, a ``` left as typed, for
+        // the one that closes it below them. True where it did something
+        function fenceTyped(line, enter) {
+            var n = find(openId), f = (n && n.fmt) || [], up, down, next;
+            if (!n) return false;
+            if (isBlock(f, line.start)) {
+                if (!CLOSE_FENCE.test(line.text)) return false;
+                keep('put', line.start, line.end, line.start);
+                change(line.start, line.end - line.start, '');
+                n.fmt = tidy(n.fmt.filter(function (r) { return !(r[2] === 'k' && r[0] === line.start); }), cur);
+                changedText(false);
+                setSelection(line.start, line.start);
+                return true;
+            }
+            if (!FENCE.test(line.text)) return false;
+            up = CLOSE_FENCE.test(line.text) && fenceNear(line, -1);
+            if (up && up.between) return wrapFences(up.line, line, false), true;
+            down = fenceNear(line, 1);
+            if (down && down.between && CLOSE_FENCE.test(down.line.text)) return wrapFences(line, down.line, true), true;
+            if (!enter) return false;
+            next = line.end < cur.length ? lineAt(line.end + 1) : null;
+            if (next && next.text.trim() && !isBlock(f, next.start)) return false; // Enter as ever: words below to close round
+            replace(line.start, line.end, '', 'put', [[0, 0, 'k']]);
+            return true;
+        }
+
+        // The ``` nearest line, above it (dir -1) or below it (1), with only lines of text between, no block of code:
+        // { line, between: how many lines between }; null where there is none
+        function fenceNear(line, dir) {
+            var f = (find(openId) || {}).fmt || [], l = line, between = 0;
+            for (;;) {
+                if (dir < 0 ? l.start === 0 : l.end >= cur.length) return null;
+                l = dir < 0 ? lineAt(l.start - 1) : lineAt(l.end + 1);
+                if (isBlock(f, l.start)) return null;
+                if (FENCE.test(l.text)) return { line: l, between: between };
+                between++;
+            }
+        }
+
+        // The lines between the ``` line a and the ``` line b below it a block of code, their headings and styles gone; a
+        // gone, b's line plain and empty after the block. The caret at the start of the block (atTop), or after it
+        function wrapFences(a, b, atTop) {
+            var n = find(openId), lenA = a.end - a.start + 1, starts = [], s, e, at;
+            keep('put', a.start, b.end, a.start);
+            change(b.start, b.end - b.start, '');
+            change(a.start, lenA, '');
+            s = a.start;
+            e = b.start - lenA - 1; // the end of the last line between, before the closing one's empty line
+            at = s;
+            cur.slice(s, e).split('\n').forEach(function (l) {
+                starts.push(at);
+                at += l.length + 1;
+            });
+            n.fmt = tidy(asBlock(n.fmt, starts, s, e), cur);
+            changedText(false);
+            setSelection(atTop ? s : e + 1, atTop ? s : e + 1);
+        }
+
+        // `code` typed, as Notion and Slack take it: with its closing backtick, the text between it and the one before it in
+        // the line code, both backticks gone, and what is typed next text again. Undo leaves them as typed. Not round
+        // nothing, nor of `` or ```, which start a block of code with Enter, nor in a block of code
+        function typedCode(at) {
+            var line = lineAt(at), before = line.text.slice(0, at - line.start - 1), k = before.lastIndexOf('`'), n = find(openId), inner, from;
+            if (at === line.end && CLOSE_FENCE.test(line.text) && fenceTyped(line, false)) { // ``` made by this backtick
+                fenced = { text: cur, at: text.selectionStart }; // the Enter typed out of habit after it taken (enterKey)
+                return;
+            }
+            if (!n || k < 0 || isBlock(n.fmt || [], line.start)) return;
+            inner = before.slice(k + 1);
+            if (!inner.trim() || (k > 0 && before[k - 1] === '`') || line.text[at - line.start] === '`') return;
+            from = line.start + k;
+            keep('put', at, at, at);
+            change(at - 1, 1, ''); // the closing backtick, then the opening one, before it
+            change(from, 1, '');
+            n.fmt = tidy(cut(n.fmt, 'c', from, from + inner.length).concat([[from, from + inner.length, 'c']]), cur);
+            changedText(false);
+            setSelection(from + inner.length, from + inner.length);
+            pending = { at: from + inner.length, set: { c: false } };
+            buttonsShown();
+        }
+
+        // What the HTML of a paste styles: each letter of its text but spaces, in order, and its styles, b, i, s, c, h. A page,
+        // Docs or Word: their bold, italic, struck through, code and headings. null where it has none
         function htmlStyles(html) {
             var doc, out = [];
-            if (!html || !/<(b|strong|i|em|s|strike|del|h[1-6])[\s>]|font-weight|font-style|line-through/i.test(html)) return null;
+            if (!html || !/<(b|strong|i|em|s|strike|del|code|kbd|samp|tt|pre|h[1-6])[\s>]|font-weight|font-style|line-through|white-space:\s*pre/i.test(html)) return null;
             try {
                 doc = new DOMParser().parseFromString(html, 'text/html');
             } catch (e) {
@@ -1488,11 +1760,13 @@
                     }
                     if (el.nodeType !== 1 || /^(SCRIPT|STYLE|HEAD|TITLE|META|LINK|TEMPLATE)$/.test(el.nodeName)) return;
                     css = el.getAttribute('style') || '';
-                    s = { b: st.b, i: st.i, s: st.s, h: st.h };
+                    s = { b: st.b, i: st.i, s: st.s, c: st.c, h: st.h, k: st.k };
                     if (/^(B|STRONG)$/.test(el.nodeName) || /font-weight:\s*(bold|[6-9]00)/i.test(css)) s.b = true;
                     if (/font-weight:\s*(normal|[1-5]00)/i.test(css)) s.b = false; // Docs wraps all it copies in a <b> of normal weight
                     if (/^(I|EM)$/.test(el.nodeName) || /font-style:\s*italic/i.test(css)) s.i = true;
                     if (/^(S|STRIKE|DEL)$/.test(el.nodeName) || /line-through/i.test(css)) s.s = true;
+                    if (/^(CODE|KBD|SAMP|TT)$/.test(el.nodeName)) s.c = true;
+                    if (isCodeEl(el)) s.k = true; // a block of code: a <pre>, or an editor's
                     if (/^H[1-6]$/.test(el.nodeName)) s.h = true;
                     walk(el, s);
                 });
@@ -1514,20 +1788,115 @@
                 if (j >= Math.min(seq.length, k + 4)) continue; // a bullet or box of the note's: not in the HTML
                 st = seq[j].s;
                 k = j + 1;
-                ['b', 'i', 's'].forEach(function (kind) {
-                    if (!st[kind] || (kind === 'b' && st.h)) return;
+                ['b', 'i', 's', 'c'].forEach(function (kind) {
+                    if (!st[kind] || st.k || (kind === 'b' && st.h)) return; // in a block of code, none
                     if (last[kind] && /^[ \t]*$/.test(s.slice(last[kind][1], i))) last[kind][1] = i + 1; // the spaces between its words in it too
                     else f.push(last[kind] = [i, i + 1, kind]);
                 });
-                if (st.h) f.push([i, i, 'h']);
+                if (st.k) f.push([i, i, 'k']);
+                else if (st.h) f.push([i, i, 'h']);
             }
             return f;
         }
 
         // what is pasted or dropped put in from from to to: its lists made the note's own, its styles kept
         function pasteIn(from, to, plain, html) {
-            var s = shapePaste(plain, html);
-            replace(from, to, s, 'put', pastedStyles(s, html));
+            var n = find(openId), inBlock = !!n && isBlock(n.fmt || [], lineStart(cur, from)), code = pastedCode(plain, html, inBlock), s;
+            if (code) {
+                // code of its own pasted in a line with words: on lines of its own, the words kept before and after it
+                if (!inBlock && code.whole && cur.slice(lineStart(cur, from), from).trim()) {
+                    code.text = '\n' + code.text;
+                    code.styles = code.styles.map(function (r) { return [r[0] + 1, r[1] + 1, r[2]]; });
+                }
+                if (!inBlock && code.whole && cur.slice(to, lineAt(to).end).trim()) code.text += '\n';
+                return replace(from, to, code.text, 'put', code.styles);
+            }
+            s = shapePaste(plain, html);
+            replace(from, to, s, 'put', blockGaps(s, pastedStyles(s, html)));
+        }
+
+        // Code in a paste kept as it is, its spaces and empty lines, in a block of code: pasted into a block; all of it code,
+        // a <pre> or what an editor copies, in a font of fixed width with its spaces kept (htmlIsCode); Markdown's ``` round
+        // it, as a chatbot's answer is copied, the ``` lines gone and the rest as any paste; or, with no HTML, plain text
+        // that reads as code, as a Copy button gives it (looksLikeCode). { text, styles, whole }, or null
+        function pastedCode(plain, html, inBlock) {
+            var raw = String(plain || '').replace(/\r\n?/g, '\n').replace(/\u00a0/g, ' ').replace(/\n+$/, ''), out = [], styles = [], inFence = false, at = 0,
+                fences = /^[ \t]*```/m.test(raw);
+            if (!raw.trim() || !(inBlock || htmlIsCode(html) || fences || (!html && looksLikeCode(raw)))) return null;
+            if (inBlock || !fences) { // all of it code, as it is
+                raw.split('\n').forEach(function (l) {
+                    styles.push([at, at, 'k']);
+                    at += l.length + 1;
+                });
+                return { text: raw, styles: styles, whole: true };
+            }
+            raw.split('\n').forEach(function (l) {
+                if (/^[ \t]*```/.test(l)) return void (inFence = !inFence);
+                if (inFence) styles.push([at, at, 'k']);
+                else l = shapeLine(l);
+                out.push(l);
+                at += l.length + 1;
+            });
+            return { text: out.join('\n'), styles: styles, whole: false };
+        }
+
+        // whether all of a paste's HTML is code: in a <pre>, or in what has a font of fixed width with its spaces kept, as
+        // VS Code and other editors copy it
+        function htmlIsCode(html) {
+            var doc, all, code = 0;
+            if (!html || !/<pre[\s>]|white-space:\s*pre/i.test(html)) return false;
+            try {
+                doc = new DOMParser().parseFromString(html, 'text/html');
+            } catch (e) {
+                return false;
+            }
+            all = doc.body.textContent.replace(/\s+/g, '').length;
+            [].forEach.call(doc.body.querySelectorAll('*'), function (el) {
+                for (var p = el.parentElement; p && !isCodeEl(p); p = p.parentElement);
+                if (isCodeEl(el) && !p) code += el.textContent.replace(/\s+/g, '').length; // counted once, at its outermost
+            });
+            return all > 0 && code >= all * 0.9;
+        }
+
+        function isCodeEl(el) {
+            var css = el.getAttribute('style') || '';
+            return el.nodeName === 'PRE' || (/white-space:\s*pre/i.test(css) && /font-family:[^;]*(mono|consolas|menlo|courier|monaco)/i.test(css));
+        }
+
+        // Plain text that reads as code: two lines or more, with a sign of code on as many as there are lines, and one of
+        // them strong: a keyword of code at the start of a line, { } ; or a closing bracket, => :: -> === && ||. Indents and
+        // a : at the end only weak, as notes have them too; a list or the sums of a note none
+        function looksLikeCode(t) {
+            var lines = t.split('\n').filter(function (l) { return l.trim(); }), score = 0, strong = 0;
+            if (lines.length < 2) return false;
+            lines.forEach(function (l) {
+                var hard = (/[{};]\s*$|^\s*[}\])]/.test(l) ? 1 : 0) +
+                    (/^\s*(def|class|function|const|let|var|import|from|return|if|elif|for|while|public|private|protected|static|package|fn|func|#include|using|namespace|SELECT|INSERT|UPDATE|CREATE|<\/?[a-z][\w-]*[\s>])\b/.test(l) ? 1 : 0) +
+                    (/=>|::|->|===|!==|&&|\|\||\(\)\s*\{/.test(l) ? 1 : 0);
+                strong += hard;
+                score += hard + (/^(\t| {2,})\S/.test(l) && !/^\s*([-*+•]|\d+[.)])\s/.test(l) ? 1 : 0) + (/:\s*$/.test(l) ? 1 : 0);
+            });
+            return strong > 0 && score >= Math.max(3, lines.length);
+        }
+
+        // The empty lines between lines of a block of code in a paste, in the block as well, as they were in its <pre>
+        function blockGaps(s, f) {
+            var starts = [0], isK = {}, k, i, j;
+            for (k = 0; k < s.length; k++) if (s[k] === '\n') starts.push(k + 1);
+            function lineOf(p) {
+                for (var a = 0; a + 1 < starts.length && starts[a + 1] <= p; a++);
+                return a;
+            }
+            function empty(i) {
+                return !s.slice(starts[i], i + 1 < starts.length ? starts[i + 1] - 1 : s.length);
+            }
+            f.forEach(function (r) { if (r[2] === 'k') isK[lineOf(r[0])] = true; });
+            for (i = 0; i < starts.length; i++) {
+                if (!isK[i]) continue;
+                for (j = i + 1; j < starts.length && !isK[j] && empty(j); j++);
+                if (j < starts.length && isK[j]) for (k = i + 1; k < j; k++) f.push([starts[k], starts[k], 'k']);
+            }
+            return f;
         }
 
         function linksOf(line) {
@@ -1554,17 +1923,20 @@
         // A note as Markdown, to save: a heading #, bold **, italic _, struck through ~~, its bullets -, its boxes - [ ] and
         // - [x]; a line that goes on after another two spaces at its end, as Markdown breaks a line
         function markdownOf(n) {
-            var f = tidy(n.fmt || [], n.text), at = 0, lines = n.text.split('\n'), MARK = { b: '**', i: '_', s: '~~' };
+            var f = tidy(n.fmt || [], n.text), at = 0, lines = n.text.split('\n'), MARK = { b: '**', i: '_', s: '~~', c: '`' }, inBlock = false;
             return lines.map(function (line, k) {
-                var start = at, cuts = [start, start + line.length], stack = [], out = '', i, want, keepTo, m, lead;
+                var start = at, cuts = [start, start + line.length], stack = [], out = '', i, want, keepTo, m, lead, block = isBlock(f, start),
+                    fence = block !== inBlock ? '```\n' : ''; // a block of code between two ```, as Markdown writes it
                 at += line.length + 1;
+                inBlock = block;
+                if (block) return fence + line;
                 f.forEach(function (r) {
-                    if (r[2] === 'h' || r[1] <= start || r[0] >= start + line.length) return;
+                    if (LINE_KINDS[r[2]] || r[1] <= start || r[0] >= start + line.length) return;
                     cuts.push(Math.max(r[0], start), Math.min(r[1], start + line.length));
                 });
                 cuts = cuts.filter(function (x, j, all) { return all.indexOf(x) === j; }).sort(function (p, q) { return p - q; });
                 for (i = 0; i < cuts.length; i++) {
-                    want = i < cuts.length - 1 ? f.filter(function (r) { return r[2] !== 'h' && r[0] <= cuts[i] && r[1] >= cuts[i + 1]; })
+                    want = i < cuts.length - 1 ? f.filter(function (r) { return !LINE_KINDS[r[2]] && r[0] <= cuts[i] && r[1] >= cuts[i + 1]; })
                         .map(function (r) { return r[2]; }) : [];
                     // closed down to the first that does not go on, as marks inside one another close first
                     for (keepTo = 0; keepTo < stack.length && want.indexOf(stack[keepTo]) > -1; keepTo++);
@@ -1582,9 +1954,9 @@
                     lead = m[1].replace(MARKS, '');
                     out = lead + (m[3] ? m[2] : /\[[ \u2002]\]/.test(m[2]) ? '- [ ] ' : /\[[xX]\]/.test(m[2]) ? '- [x] ' : '- ') + out.slice(m[0].length);
                 }
-                if (isHead(f, start) && line.trim()) return '# ' + out;
-                return out + (!m && out.trim() && lines[k + 1] && lines[k + 1].trim() ? '  ' : '');
-            }).join('\n').replace(/\s*$/, '\n');
+                if (isHead(f, start) && line.trim()) return fence + '# ' + out;
+                return fence + out + (!m && out.trim() && lines[k + 1] && lines[k + 1].trim() && !isBlock(f, at) ? '  ' : '');
+            }).join('\n').replace(/\s*$/, '') + (inBlock ? '\n```' : '') + '\n';
         }
 
         // Save on the bar: the note open as a text file, or as Markdown with its styles, named by its title
@@ -1621,12 +1993,19 @@
         // the text of the note from a to b as HTML, for what it is copied into: its lines, headings, bold, italic and
         // struck through as they are here
         function htmlOf(a, b) {
-            var n = find(openId), f = (n && n.fmt) || [], v = cur, at = a, out = '';
+            var n = find(openId), f = (n && n.fmt) || [], v = cur, at = a, out = '', inBlock = false;
             v.slice(a, b).split('\n').forEach(function (line) {
                 var start = at, end = at + line.length, cuts = [start, end], inner = '', i, x, y, tags;
                 at = end + 1;
+                if (isBlock(f, lineStart(v, start))) { // the lines of a block of code in one <pre>, as they are
+                    out += (inBlock ? '\n' : '<pre><code>') + esc(line);
+                    inBlock = true;
+                    return;
+                }
+                if (inBlock) out += '</code></pre>';
+                inBlock = false;
                 f.forEach(function (r) {
-                    if (r[2] === 'h') return;
+                    if (LINE_KINDS[r[2]]) return;
                     if (r[0] > start && r[0] < end) cuts.push(r[0]);
                     if (r[1] > start && r[1] < end) cuts.push(r[1]);
                 });
@@ -1635,13 +2014,13 @@
                     x = cuts[i];
                     y = cuts[i + 1];
                     if (x === y) continue;
-                    tags = f.filter(function (r) { return r[2] !== 'h' && r[0] <= x && r[1] >= y; }).map(function (r) { return { b: 'b', i: 'i', s: 's' }[r[2]]; });
+                    tags = f.filter(function (r) { return !LINE_KINDS[r[2]] && r[0] <= x && r[1] >= y; }).map(function (r) { return { b: 'b', i: 'i', s: 's', c: 'code' }[r[2]]; });
                     inner += tags.map(function (t) { return '<' + t + '>'; }).join('') + esc(plainText(v.slice(x, y))) +
                         tags.reverse().map(function (t) { return '</' + t + '>'; }).join('');
                 }
                 out += isHead(f, lineStart(v, start)) ? '<h3>' + inner + '</h3>' : '<div>' + (inner || '<br>') + '</div>';
             });
-            return out;
+            return out + (inBlock ? '</code></pre>' : '');
         }
 
         // the line of the caret: its number, and what the lines up to it give
@@ -1654,7 +2033,8 @@
         // (an empty note is not kept as it is left, so Delete would do nothing); and, as other editors light theirs, the
         // styles of the caret's words and the list or heading of its line lit
         function buttonsShown() {
-            var off = { 'undo-typing': !undoList.length, 'redo-typing': !redoList.length, save: !text.value.trim(), answers: !answers().some(Boolean), delete: !text.value.trim() },
+            var off = { 'undo-typing': !undoList.length, 'redo-typing': !redoList.length, save: !text.value.trim(), answers: !answers().some(Boolean), delete: !text.value.trim(),
+                    total: !live, print: !text.value.trim() }, // a total shows nothing with the answers off
                 from = text.selectionStart, to = text.selectionEnd,
                 line = lineAt(from), n = find(openId), f = (n && n.fmt) || [], on = {};
             Object.keys(off).forEach(function (act) {
@@ -1669,11 +2049,58 @@
             });
             Object.keys(KINDS).forEach(function (kind) { on[kind] = KINDS[kind].test(line.text); });
             on.heading = isHead(f, line.start);
+            on.code = on.code || isBlock(f, line.start);
             Object.keys(on).forEach(function (act) {
                 var b = edit.querySelector('[data-act="' + act + '"]');
                 b.classList.toggle('calc-pressed', on[act]);
                 b.setAttribute('aria-pressed', String(on[act]));
             });
+        }
+
+        // A line Total = after the caret's, which adds up the lines above it (results); in the caret's line where it is
+        // empty. The caret after its =, as typing it would leave it, and Ctrl+Z takes it back
+        function addTotal() {
+            var line = lineAt(text.selectionEnd), s = tr('Total') + ' =';
+            text.focus({ preventScroll: true });
+            if (line.text.trim()) replace(line.end, line.end, '\n' + s); // a new line: the styles of the caret's do not run on to it
+            else replace(line.start, line.end, s);
+        }
+
+        // The note printed as it is shown: its headings, bold, italic and struck through, a box of a line [ ] as written,
+        // and each answer after its =; the page of the print the note alone, in a frame of its own, named as its file is
+        function printNote() {
+            var n = openId && find(openId), ans = answers(), at = 0, frame, doc, body, done;
+            if (!n || !n.text.trim()) return;
+            body = cur.split('\n').map(function (line, i) {
+                var html = htmlOf(at, at + line.length), a = ans[i];
+                at += line.length + 1;
+                return a ? html.replace(/<\/(div|h3)>$/, ' <span class="a">' + esc(a) + '</span></$1>') : html;
+            }).join('').replace(/<\/code><\/pre><pre><code>/g, '\n'); // a block of code one box
+            frame = document.body.appendChild(document.createElement('iframe'));
+            frame.setAttribute('aria-hidden', 'true');
+            frame.style.cssText = 'position: fixed; right: 0; bottom: 0; width: 0; height: 0; border: 0;'; // not hidden: a browser prints a hidden one blank
+            doc = frame.contentDocument;
+            doc.open();
+            // no margins to the page, so the browser has no room for its own lines in them, the address of the page, its
+            // title and the date; the room round the note the frame's instead: at the sides its own, above and below a row
+            // that comes again on each page
+            doc.write('<!doctype html><html><head><meta charset="utf-8"><title>' + esc(fileName(n)) + '</title><style>' +
+                '@page { margin: 0; } body { margin: 0; padding: 0 18mm; font: 12pt/1.5 sans-serif; color: #000; } ' +
+                'table { width: 100%; border-collapse: collapse; } td { padding: 0; } .room { height: 16mm; } ' +
+                'div, h3 { unicode-bidi: plaintext; text-align: start; white-space: pre-wrap; overflow-wrap: anywhere; } ' +
+                'h3 { margin: 0.6em 0 0.2em; font-size: 14pt; } .a { color: #2a5d84; font-weight: bold; } ' +
+                'code { padding: 0 2px; border-radius: 3px; background: #eef0f3; font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; } ' +
+                'pre { margin: 0.4em 0; padding: 8px 10px; border-radius: 6px; background: #eef0f3; white-space: pre-wrap; overflow-wrap: anywhere; } pre code { padding: 0; background: none; }</style></head><body>' +
+                '<table><thead><tr><td class="room"></td></tr></thead><tfoot><tr><td class="room"></td></tr></tfoot><tbody><tr><td>' + body +
+                '</td></tr></tbody></table></body></html>');
+            doc.close();
+            done = function () {
+                if (frame.parentNode) frame.remove();
+            };
+            frame.contentWindow.addEventListener('afterprint', function () { setTimeout(done, 0); }, false);
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+            setTimeout(done, 60000); // a browser that never says the print is done
         }
 
         // the answers shown, written into the note after their =, as Tab writes the one of its line; the caret
@@ -1693,9 +2120,16 @@
         // but Tab at its end, with an answer to add, adds it. Tab on a line with its answer shown writes it in; at what is
         // underlined, or just after it, adds its answer after it, H2O = 18.015 g/mol; anywhere else, Tab moves on, as it does
         function tabKey(e) {
-            var line, m, r, col, x;
+            var line, m, r, col, x, read;
             if (e.ctrlKey || e.metaKey || e.altKey) return;
             line = lineAt(text.selectionStart);
+            if (isBlock((find(openId) || {}).fmt || [], line.start)) { // in a block of code, four spaces in; Shift+Tab, out
+                e.preventDefault();
+                m = /^ {1,4}/.exec(line.text);
+                if (!e.shiftKey) replace(text.selectionStart, text.selectionEnd, '    ');
+                else if (m) replace(line.start, line.start + m[0].length, '');
+                return;
+            }
             m = LIST.exec(line.text);
             col = text.selectionStart - line.start;
             if (e.shiftKey || text.selectionStart !== text.selectionEnd || (m && col <= m[0].length)) {
@@ -1708,7 +2142,8 @@
                 replace(line.start, line.end, line.text.replace(/\s*$/, ' ') + r.shown);
                 return;
             }
-            x = finds(line.text).filter(function (f) { return f.from <= col && col <= f.to && added(f, line.text); })[0];
+            read = mathLines()[caretLine().i] || ''; // as its maths reads it, its code left out
+            x = finds(read).filter(function (f) { return f.from <= col && col <= f.to && added(f, read); })[0];
             if (x) {
                 e.preventDefault();
                 hideCard();
@@ -1777,11 +2212,11 @@
             var out = [], heads = {}, merged = [];
             f.forEach(function (r) {
                 var a = Math.max(0, Math.min(r[0], v.length)), b = Math.min(r[1], v.length), e, s;
-                if (r[2] === 'h') {
+                if (LINE_KINDS[r[2]]) { // a heading, a line of code: the whole of its line, once
                     s = lineStart(v, a);
                     e = v.indexOf('\n', s);
-                    if (!heads[s]) out.push([s, e < 0 ? v.length : e, 'h']);
-                    heads[s] = true;
+                    if (!heads[r[2] + s]) out.push([s, e < 0 ? v.length : e, r[2]]);
+                    heads[r[2] + s] = true;
                     return;
                 }
                 while (a < b) {
@@ -1793,7 +2228,7 @@
             });
             out.sort(function (p, q) { return p[0] - q[0] || (p[2] < q[2] ? -1 : p[2] > q[2] ? 1 : 0); });
             out.forEach(function (r) {
-                var same = r[2] !== 'h' && merged.filter(function (m) { return m[2] === r[2] && r[0] <= m[1]; })[0];
+                var same = !LINE_KINDS[r[2]] && merged.filter(function (m) { return m[2] === r[2] && r[0] <= m[1]; })[0];
                 if (same) same[1] = Math.max(same[1], r[1]);
                 else merged.push(r);
             });
@@ -1804,13 +2239,20 @@
         // with it; what is typed at the end of a style, or in place of its start, in it, as other editors do; a heading
         // whose line was joined to the one before gone; and the styles turned on or off at the caret for what is typed
         // next given to it
-        function shifted(f, p, del, put, now) {
+        function shifted(f, p, del, put, now, whole) {
             var ins = put.length, grow = ins > 0 && put.indexOf('\n') < 0, out = [], set;
             f.forEach(function (r) {
                 var a = r[0], b = r[1];
-                if (r[2] === 'h') {
+                // whole lines taken away, from the start of one to the start of another (whole): their headings and blocks
+                // gone with them, the line after them keeping its own, not taking theirs
+                if (LINE_KINDS[r[2]] && whole) {
+                    if (a < p) return out.push(r);
+                    if (a < p + del) return;
+                    return out.push([a - del + ins, 0, r[2]]);
+                }
+                if (LINE_KINDS[r[2]]) {
                     if (a > p && a <= p + del) return;
-                    return out.push([a < p ? a : a === p ? p + ins : a - del + ins, 0, 'h']);
+                    return out.push([a < p ? a : a === p ? p + ins : a - del + ins, 0, r[2]]);
                 }
                 a = a < p ? a : a === p && del && grow ? p : a < p + del ? p + ins : a - del + ins;
                 b = b < p ? b : b <= p + del ? (grow && r[0] <= p ? p + ins : p) : b - del + ins;
@@ -1856,6 +2298,11 @@
             return f.some(function (r) { return r[2] === 'h' && r[0] === start; });
         }
 
+        // whether the line that starts at start is a line of a block of code
+        function isBlock(f, start) {
+            return f.some(function (r) { return r[2] === 'k' && r[0] === start; });
+        }
+
         // the styles of each line of the note open, [{ from, to, cls }] of each, as they are drawn
         function lineStyles(lines, f) {
             var n = find(openId), out = lines.map(function () { return []; }), i = 0, at = 0;
@@ -1864,7 +2311,7 @@
                     at += lines[i].length + 1;
                     i++;
                 }
-                out[i].push({ from: r[0] - at, to: r[2] === 'h' ? lines[i].length : Math.min(r[1] - at, lines[i].length), cls: DRAWN[r[2]] });
+                out[i].push({ from: r[0] - at, to: LINE_KINDS[r[2]] ? lines[i].length : Math.min(r[1] - at, lines[i].length), cls: DRAWN[r[2]] });
             });
             return out;
         }
@@ -1898,6 +2345,45 @@
             setFmt(covered(f, kind, a, b) ? cut(f, kind, a, b) : tidy(f.concat([[a, b, kind]]), v));
         }
 
+        // Code, its button and Ctrl+E, as GitHub's editor has it: in a line, the words selected or the caret's, as code; lines
+        // selected, an empty line, or the caret in a block of code, a block of code (toggleBlock)
+        function toggleCode() {
+            var v = text.value, from = text.selectionStart, to = text.selectionEnd, a = lineAt(from),
+                b = lineAt(to > from && v[to - 1] === '\n' ? to - 1 : to), n = find(openId), f = (n && n.fmt) || [];
+            if (isBlock(f, a.start) || a.start !== b.start || !a.text.trim()) return toggleBlock();
+            toggleStyle('code');
+        }
+
+        // A block of code, as Markdown's ``` and a chatbot's answers have it: the line of the caret, or each line selected,
+        // in a font of fixed width on a dark box, coloured as code, its headings, styles and maths gone; or text again, where
+        // all of them are. The caret in a block, nothing selected: all of that block text again
+        function toggleBlock() {
+            var n = find(openId), v = text.value, from = text.selectionStart, to = text.selectionEnd, starts = [], f, s, e, at, out;
+            if (!n) return;
+            f = n.fmt || [];
+            s = lineAt(from).start;
+            e = lineAt(to > from && v[to - 1] === '\n' ? to - 1 : to).end; // selected to the start of a line: not that line
+            if (from === to && isBlock(f, s)) {
+                while (s > 0 && isBlock(f, lineStart(v, s - 1))) s = lineStart(v, s - 1);
+                while (e < v.length && isBlock(f, e + 1)) e = lineAt(e + 1).end;
+            }
+            at = s;
+            v.slice(s, e).split('\n').forEach(function (l) {
+                starts.push(at);
+                at += l.length + 1;
+            });
+            if (starts.every(function (st) { return isBlock(f, st); })) out = f.filter(function (r) { return !(r[2] === 'k' && starts.indexOf(r[0]) > -1); });
+            else out = asBlock(f, starts, s, e);
+            setFmt(tidy(out, v));
+        }
+
+        // f with the lines that start at starts, from s to e, a block of code: their headings and styles gone
+        function asBlock(f, starts, s, e) {
+            var out = f.filter(function (r) { return !(r[2] === 'h' && starts.indexOf(r[0]) > -1); });
+            ['b', 'i', 's', 'c'].forEach(function (kind) { out = cut(out, kind, s, e); });
+            return out.concat(starts.map(function (st) { return [st, st, 'k']; }));
+        }
+
         // Heading: the line of the caret, or each line selected with something on it, a heading; or plain text again,
         // where all of them are
         function toggleHeading() {
@@ -1917,17 +2403,29 @@
 
         // The styles of a note as sync keeps them, b0.5 i7.2 h1a.0: each its kind, where it starts and how long, in base
         // 36; as many as fit in what the item of its text leaves
+        // A run of lines of a block of code one of them, k0.2s from its first line to the end of its last, so a long block
+        // takes no more room than a word in bold
         function fmtText(f) {
-            var s = (f || []).map(function (r) { return r[2] + r[0].toString(36) + '.' + (r[1] - r[0]).toString(36); }).join(' ');
+            var runs = [], s;
+            (f || []).forEach(function (r) {
+                var last = runs[runs.length - 1];
+                if (r[2] === 'k' && last && last[2] === 'k' && r[0] === last[1] + 1) last[1] = r[1];
+                else runs.push(r[2] === 'k' ? [r[0], r[1], 'k'] : r);
+            });
+            s = runs.map(function (r) { return r[2] + r[0].toString(36) + '.' + (r[1] - r[0]).toString(36); }).join(' ');
             return s.length <= 1800 ? s : s.slice(0, Math.max(0, s.lastIndexOf(' ', 1800)));
         }
 
         function fmtOf(s, t) {
             var out = [];
             String(s || '').split(' ').forEach(function (x) {
-                var m = /^([bish])([0-9a-z]+)\.([0-9a-z]+)$/.exec(x), a;
+                var m = /^([bischk])([0-9a-z]+)\.([0-9a-z]+)$/.exec(x), a, end;
                 if (!m) return;
                 a = parseInt(m[2], 36);
+                if (m[1] === 'k') { // a block of code: each of its lines
+                    for (end = a + parseInt(m[3], 36); a <= end && a <= t.length; a = t.indexOf('\n', a) < 0 ? t.length + 1 : t.indexOf('\n', a) + 1) out.push([a, a, 'k']);
+                    return;
+                }
                 out.push([a, a + parseInt(m[3], 36), m[1]]);
             });
             return tidy(out, t);
@@ -1997,6 +2495,28 @@
             e.preventDefault();
             if (depthOf(m[1])) indentLines(true);
             else replace(line.start, at, m[1].replace(MARKS, ''), 'put');
+            return true;
+        }
+
+        // Backspace on an empty line, as other editors have it: its formatting goes first, the line itself with the next one.
+        // A style turned on at the caret with nothing typed in it yet, Bold or Code, off; then a heading, or a block of code,
+        // its first line, plain text again. An empty line inside a block taken away as any line is, the block kept whole
+        function formatKey(e) {
+            var at = text.selectionStart, n = find(openId), f, line, on;
+            if (e.which !== 8 || at !== text.selectionEnd || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || !n) return false;
+            f = n.fmt || [];
+            line = lineAt(at);
+            if (line.text.length) return false;
+            on = pending && pending.at === at && Object.keys(pending.set).filter(function (k) { return pending.set[k]; });
+            if (on && on.length) {
+                e.preventDefault();
+                pending = null;
+                buttonsShown();
+                return true;
+            }
+            if (!isHead(f, line.start) && !(isBlock(f, line.start) && !(line.start > 0 && isBlock(f, lineStart(text.value, line.start - 1))))) return false;
+            e.preventDefault();
+            setFmt(f.filter(function (r) { return !(LINE_KINDS[r[2]] && r[0] === line.start); }));
             return true;
         }
 
@@ -2247,7 +2767,7 @@
         // number for each of a numbered list, a bullet for the rest; a tab of indent for each list inside another. Read
         // in a document of its own, which runs nothing in it and loads nothing; null where it has no list
         function fromHtml(html) {
-            var doc, lines = [''], BLOCK = /^(P|DIV|UL|OL|H[1-6]|TR|BLOCKQUOTE|PRE|SECTION|ARTICLE|TABLE|HEADER|FOOTER)$/;
+            var doc, lines = [''], pre = {}, BLOCK = /^(P|DIV|UL|OL|H[1-6]|TR|BLOCKQUOTE|PRE|SECTION|ARTICLE|TABLE|HEADER|FOOTER)$/;
             if (!html || !/<li[\s>]/i.test(html)) return null;
             try {
                 doc = new DOMParser().parseFromString(html, 'text/html');
@@ -2282,6 +2802,15 @@
                     }
                     if (n.nodeType !== 1 || /^(SCRIPT|STYLE|HEAD|TITLE|META|LINK|TEMPLATE|INPUT)$/.test(tag)) return;
                     if (tag === 'BR') return lines.push('');
+                    if (tag === 'PRE') { // code as it is: its spaces and its empty lines
+                        end();
+                        n.textContent.replace(/\r\n?/g, '\n').replace(/\n+$/, '').split('\n').forEach(function (l, k) {
+                            if (k) lines.push('');
+                            lines[lines.length - 1] = l;
+                            pre[lines.length - 1] = true;
+                        });
+                        return lines.push('');
+                    }
                     if (tag === 'LI') {
                         end();
                         tick = ticked(n);
@@ -2299,8 +2828,8 @@
                 });
             }
             walk(doc.body, 0);
-            return lines.map(function (l) { return l.replace(/^(\t*) +/, '$1').replace(/\s+$/, ''); })
-                .join('\n').replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n') || null;
+            return lines.map(function (l, i) { return pre[i] ? l.replace(/\s+$/, '') || '\u0001' : l.replace(/^(\t*) +/, '$1').replace(/\s+$/, ''); })
+                .join('\n').replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n').replace(/\u0001/g, '') || null; // a <pre>'s empty lines kept
         }
 
         // the text of a paste, its lists made the note's own
@@ -2312,7 +2841,42 @@
         // Enter in a list goes on with it: a new box, dash or next number; on an item left empty, a step out, or at the
         // first step ends the list
         function enterKey(e) {
-            var at = text.selectionStart, line = lineAt(at), m = LIST.exec(line.text), next;
+            var at = text.selectionStart, line = lineAt(at), m = LIST.exec(line.text), next, n = find(openId), f = (n && n.fmt) || [], prev;
+            // Shift+Enter in a block of code: a plain line after it, out of the block, the line it was on kept in it, empty
+            // or not
+            if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing && isBlock(f, line.start)) {
+                e.preventDefault();
+                keep('put', at, text.selectionEnd, at + 1);
+                change(at, text.selectionEnd - at, '\n');
+                n.fmt = tidy(n.fmt.filter(function (r) { return !(r[2] === 'k' && r[0] === at + 1); }).concat([[line.start, line.start, 'k']]), cur);
+                changedText(false);
+                return setSelection(at + 1, at + 1);
+            }
+            if (!e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && !e.isComposing) {
+                // ``` and Enter, as Markdown has it, js after it as well: a block begun, closed, or the lines round made one;
+                // the Enter of habit just after a ``` that closed one with its third backtick taken, nothing more
+                if (fenced && fenced.text === cur && fenced.at === at && at === text.selectionEnd) {
+                    fenced = null;
+                    return e.preventDefault();
+                }
+                fenced = null;
+                if (at === line.end && text.selectionEnd === at && fenceTyped(line, true)) return e.preventDefault();
+                // in a block of code, the next line of it, empty as well, as code has them; on its last two lines, both empty, out
+                // of it, the one before gone, as other editors have it
+                if (isBlock(f, line.start)) {
+                    e.preventDefault();
+                    prev = line.start > 0 ? lineAt(line.start - 1) : null;
+                    if (!line.text.trim() && text.selectionEnd === at && !(line.end < cur.length && isBlock(f, line.end + 1)) &&
+                        prev && isBlock(f, prev.start) && !prev.text.trim()) {
+                        keep('put', prev.start, line.end, prev.start);
+                        change(prev.start, line.start - prev.start, '');
+                        n.fmt = tidy(n.fmt.filter(function (r) { return !(r[2] === 'k' && r[0] === prev.start); }), cur);
+                        changedText(false);
+                        return setSelection(prev.start, prev.start);
+                    }
+                    return replace(at, text.selectionEnd, '\n', 'put', [[0, 0, 'k'], [1, 1, 'k']]);
+                }
+            }
             if (!m || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey || e.isComposing || at < line.start + m[0].length) return;
             e.preventDefault();
             if (!line.text.slice(m[0].length).replace(MARKS, '').trim()) { // empty: a step out, as in other editors; at the first step, the list ends
@@ -2337,10 +2901,11 @@
             }
             if (e.altKey) act = !e.shiftKey && e.code === 'Digit1' ? 'heading' : null;
             else if (e.shiftKey) act = { KeyX: 'strike', Digit7: 'number', Digit8: 'bullet', Digit9: 'check' }[e.code];
-            else act = e.which === 13 ? 'tick' : { KeyB: 'bold', KeyI: 'italic' }[e.code];
+            else act = e.which === 13 ? 'tick' : { KeyB: 'bold', KeyI: 'italic', KeyE: 'code' }[e.code];
             if (!act) return false;
             e.preventDefault();
             if (act === 'tick') tickLines();
+            else if (act === 'code') toggleCode();
             else if (STYLE[act]) toggleStyle(act);
             else if (act === 'heading') toggleHeading();
             else toggleLines(act);
@@ -2521,7 +3086,7 @@
                     [tr('Open'), function () { peek(id); }],
                     [tr('Restore'), function () { restoreFrom(id); }],
                     null,
-                    [tr('Delete now'), function () { purge(id); }]
+                    [tr('Delete permanently'), function () { purge(id); }]
                 ];
             }
             if (!n) return [[tr('New note'), newNote]];
@@ -2627,10 +3192,13 @@
             if (!act) return;
             if (act.classList.contains('calc-off')) return;
             else if (KINDS[act.dataset.act]) toggleLines(act.dataset.act);
+            else if (act.dataset.act === 'code') toggleCode();
             else if (STYLE[act.dataset.act]) toggleStyle(act.dataset.act);
             else if (act.dataset.act === 'heading') toggleHeading();
             else if (act.dataset.act === 'live') toggleLive();
             else if (act.dataset.act === 'answers') writeAnswers();
+            else if (act.dataset.act === 'total') addTotal();
+            else if (act.dataset.act === 'print') printNote();
             else if (act.dataset.act === 'save') saveMenu(act);
             else if (act.dataset.act === 'undo-typing' || act.dataset.act === 'redo-typing') {
                 // as Ctrl+Z and Ctrl+Shift+Z
@@ -2647,7 +3215,7 @@
 
         box.addEventListener('keydown', function (e) {
             var row;
-            if (inText(e.target) && (listKey(e) || boxKey(e) || shortcut(e))) return;
+            if (inText(e.target) && (listKey(e) || boxKey(e) || formatKey(e) || shortcut(e))) return;
             if (inText(e.target) && e.which === 13) return enterKey(e);
             if (inText(e.target) && e.which === 9) return tabKey(e);
             if (e.target === searchBox && e.which === 13) { // the first note found
@@ -2687,6 +3255,7 @@
             if (e.dataTransfer && /^insertFrom/.test(t)) return pasteIn(r.from, r.to, e.dataTransfer.getData('text/plain'), e.dataTransfer.getData('text/html'));
             replace(r.from, r.to, data, data.length <= 1 && /^(insertText|deleteContent(Backward|Forward))$/.test(t) ? 'type' : 'put');
             if (data === ' ' && t === 'insertText') typedMark(r.from + 1); // - and a space a bullet, as other editors have it
+            if (data === '`' && t === 'insertText') typedCode(r.from + 1); // `code`, as Markdown writes it
         }, false);
 
         box.addEventListener('compositionstart', function (e) {

@@ -1358,6 +1358,21 @@
             d: 'Each answer shown after an =, written into the note as its text. Tab writes the one of its line.',
             k: ''
         },
+        'notes code': {
+            t: 'Code',
+            d: 'In a line, what is selected, or the word the caret is in, as code; lines selected, or an empty line, a block of code, as ``` in Markdown, coloured as code, Enter going on in it. Again, and it is text again. Its maths is not worked out: no answer, nothing underlined. Shift+Enter, or Enter on two empty lines at its end, goes out of a block.',
+            k: 'Ctrl+E'
+        },
+        'notes total': {
+            t: 'Total',
+            d: 'A line Total = after this one: it adds up the answers of the lines above it, back to an empty line or the total before, and Total can be used in the lines below it.',
+            k: ''
+        },
+        'notes print': {
+            t: 'Print',
+            d: 'The note printed, or saved as a PDF, with its headings, styles and answers.',
+            k: ''
+        },
         'notes undo-typing': {
             t: 'Undo',
             d: 'What was last typed or put into the note taken back, an answer added as well.',
@@ -1424,7 +1439,7 @@
             k: ''
         },
         'notes purge': {
-            t: 'Delete now',
+            t: 'Delete permanently',
             d: 'The note gone for good, without waiting out its {days}.',
             k: ''
         },
