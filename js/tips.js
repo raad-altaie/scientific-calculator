@@ -1405,12 +1405,12 @@
         },
         'notes delete': {
             t: 'Delete note',
-            d: 'Takes the note away, from every browser it syncs to. Undo, above the list, brings it back for a few seconds, and Recently deleted, at the end of the list, keeps it on this device for 7 days.',
+            d: 'Takes the note away, from every browser it syncs to. Undo, above the list, brings it back for a few seconds, and Recently deleted, at the end of the list, keeps it on this device for {days}.',
             k: ''
         },
         'notes trash': {
             t: 'Recently deleted',
-            d: 'The notes deleted in the last 7 days, kept on this device. Open one to read it, restore it, or delete it for good.',
+            d: 'The notes deleted in the last {days}, kept on this device. Open one to read it, restore it, or delete it for good.',
             k: ''
         },
         'notes back trash': {
@@ -1425,7 +1425,7 @@
         },
         'notes purge': {
             t: 'Delete now',
-            d: 'The note gone for good, without waiting for its 7 days.',
+            d: 'The note gone for good, without waiting out its {days}.',
             k: ''
         },
         'notes purge all': {

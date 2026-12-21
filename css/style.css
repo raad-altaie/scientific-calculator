@@ -5475,6 +5475,12 @@
 
 #calculator .calc-notes-list > .calc-notes-trash-row {
     margin-top: auto;
+    margin-bottom: 2px;
+}
+
+/* popped out, as low: the list's room under it for the last note's corner not needed under the row */
+#calculator .calc-notes-side .calc-notes-list:has(> .calc-notes-trash-row) {
+    padding-bottom: 4px;
 }
 
 #calculator .calc-notes-trash-row:hover {
@@ -5512,7 +5518,21 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    margin: 0 2px 10px;
+    margin: 0 2px 14px;
+}
+
+/* the notes deleted a little further apart than the notes: 9px, and 11px popped out (the one shown 1px over and
+   under, 10px) */
+#calculator .calc-note.calc-note-gone {
+    margin-bottom: 9px;
+}
+
+#calculator .calc-notes-side .calc-note.calc-note-gone {
+    margin-bottom: 11px;
+}
+
+#calculator .calc-notes-side .calc-note.calc-note-gone.calc-on {
+    margin-bottom: 10px;
 }
 
 #calculator .calc-notes-trash-badge {

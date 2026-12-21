@@ -3,6 +3,9 @@
     // the words of the calculator in the language in use (lang.js): tr('Clear'), tr('{n} of {all}', { n: 3, all: 10 }),
     // trn(n, '{n} day', '{n} days'). The words of the page translated first, before anything here reads them
     var tr = CalcLang.t, trn = CalcLang.n, trc = CalcLang.c;
+    // what this page saved last of each key, for store() below: here, set before anything can keep something, the notes
+    // as they start as well
+    var ownSaves = {};
     CalcLang.dom(document.body);
     let root = document.getElementById('calculator'), // the calculator: the page can hold more than it, as the website does
         Calc = root.querySelector('.calc-main'),
@@ -6110,8 +6113,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
             pastButtons(res, 'result');
             del = row.appendChild(document.createElement('span'));
             del.className = 'calc-past-del';
-            del.innerHTML = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.7" ' + // a bin, as a note's
-                'stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" /></svg>';
+            del.innerHTML = CalcNotes.binIcon(10, 1.7); // a bin, as a note's (notes.js)
             pastList.appendChild(row);
         }
         if (!n) pastList.innerHTML = '<div class="calc-fx-none">' + tr('No calculations yet') + '</div>'; // the letters are on the other tab
@@ -7474,14 +7476,17 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         }
     }
 
-    // what this page saved last of each key: the website hears its own saves as changes too
-    var ownSaves = {};
+    // what this page saved last of each key (ownSaves, at the top): the website hears its own saves as changes too
 
+    // false where it could not be kept, localStorage full or blocked: the notes make room then (notes.js)
     function store(key, value) {
         try {
             ownSaves[key] = JSON.stringify(value);
             localStorage.setItem(key, ownSaves[key]);
-        } catch (e) { }
+            return true;
+        } catch (e) {
+            return false;
+        }
     }
 
     // The format is not saved here: the options page keeps it, and saving it could undo a change made there.
