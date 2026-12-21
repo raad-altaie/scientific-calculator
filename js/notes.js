@@ -1026,9 +1026,11 @@
                     '<span>' + esc(when(n.at)) + '</span>' +
                     (!SYNC ? '' : n.local ? '<span class="calc-note-local">' + LOCAL_ICON + esc(tr('On this device only')) + '</span>' :
                         !n.dirty ? '<span class="calc-note-synced">' + CLOUD_ICON + '</span>' : '') + '</span></div>' +
-                    // its pin, left of its x, as the x shows on the pointer; lit on a pinned one
-                    '<span class="calc-note-pinbtn' + (n.pin ? ' calc-on' : '') + '" role="button" aria-label="' + esc(n.pin ? tr('Unpin') : tr('Pin')) + '">' + PIN + '</span>' +
-                    '<span class="calc-past-del" role="button" aria-label="' + esc(tr('Delete note')) + '">' + BIN_SMALL + '</span></div>';
+                    // its pin, left of its bin, as the bin shows on the pointer; lit on a pinned one. Neither on a new note
+                    // still empty, which is not kept as it is left: nothing to pin or delete yet
+                    (!n.text.trim() ? '' :
+                        '<span class="calc-note-pinbtn' + (n.pin ? ' calc-on' : '') + '" role="button" aria-label="' + esc(n.pin ? tr('Unpin') : tr('Pin')) + '">' + PIN + '</span>' +
+                        '<span class="calc-past-del" role="button" aria-label="' + esc(tr('Delete note')) + '">' + BIN_SMALL + '</span>') + '</div>';
             });
             if (!all.length) {
                 html = '<div class="calc-fx-none">' + esc(q ? tr('No notes found') : tr('No notes yet')) +
@@ -2497,6 +2499,7 @@
                 ];
             }
             if (!n) return [[tr('New note'), newNote]];
+            if (!n.text.trim()) return [[tr('Open'), function () { openNote(n.id, true); }]]; // new, empty: nothing to pin, copy or delete
             return [
                 [tr('Open'), function () { openNote(n.id, true); }],
                 [tr(n.pin ? 'Unpin' : 'Pin'), function () { togglePin(n.id); }],
