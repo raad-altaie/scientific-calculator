@@ -1377,7 +1377,7 @@
                 el.drawn = html + head + block + ans[i];
             }
             while (kids.length > lines.length) text.removeChild(text.lastChild);
-            text.classList.toggle('calc-note-empty', !cur);
+            text.classList.toggle('calc-note-empty', !cur && !per[0].some(function (st) { return st.cls === 'calc-note-cb' || st.cls === 'calc-note-h'; })); // not over a block of code or a heading begun on it
             place(); // New note and the arrow back, as the note is empty or not
             if (at) setSelection(at.start, at.end);
             buttonsShown();
