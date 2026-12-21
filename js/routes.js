@@ -17,7 +17,9 @@
         { go: 'chem', path: 'chemistry', t: 'Chemistry', tabs: [['table', 'periodic-table', 'Periodic table'], ['mass', 'mass', 'Mass'], ['reactions', 'reactions', 'Reactions'], ['solutions', 'solutions', 'Solutions'], ['ions', 'ions', 'Ions'], ['gases', 'gases', 'Gases']] },
         { go: 'phys', path: 'physics', t: 'Physics', tabs: [['circuits', 'electronics', 'Electronics'], ['motion', 'motion', 'Motion'], ['forces', 'forces', 'Forces'], ['waves', 'waves', 'Waves'], ['matter', 'matter', 'Matter'], ['modern', 'modern', 'Modern']] },
         { go: 'bio', path: 'biology', t: 'Biology', tabs: [['genetics', 'genetics', 'Genetics'], ['dna', 'dna', 'DNA'], ['protein', 'protein', 'Protein'], ['lab', 'lab', 'Lab'], ['cells', 'cells', 'Cells'], ['health', 'health', 'Health'], ['ecology', 'ecology', 'Ecology']] },
-        { go: 'stats', path: 'statistics', t: 'Statistics', tabs: [['list', 'list', 'List'], ['pairs', 'pairs', 'Pairs'], ['tests', 'tests', 'Tests']] }
+        { go: 'stats', path: 'statistics', t: 'Statistics', tabs: [['list', 'list', 'List'], ['pairs', 'pairs', 'Pairs'], ['tests', 'tests', 'Tests']] },
+        // the notes: the tool's own address alone, as it has no tabs, nor one for each note, which is the browser's own
+        { go: 'notes', path: 'notes', t: 'Notes', tabs: [] }
     ];
 
     // the periodic table opens on iron: the element of the table's own address, and of the tool's
@@ -61,7 +63,7 @@
         }
         TOOLS.forEach(function (tool) {
             tools[tool.go] = tool;
-            add({ path: tool.path, go: tool.go, kind: 'tool', tab: tool.tabs[0][0], t: tool.t, up: '' });
+            add({ path: tool.path, go: tool.go, kind: 'tool', tab: tool.tabs.length ? tool.tabs[0][0] : '', t: tool.t, up: '' });
             tool.tabs.forEach(function (tab) {
                 var at = tool.path + '/' + tab[1], of = (cards[tool.go] || {})[tab[0]] || [];
                 add({ path: at, go: tool.go, kind: 'tab', tab: tab[0], t: tab[2], up: tool.path });
@@ -119,6 +121,7 @@
     function pathOf(table, state) {
         var tool = state && table.tools[state.go], tab, at, by, r;
         if (!tool) return '';
+        if (!tool.tabs.length) return tool.path;
         tab = tool.tabs.filter(function (t) { return t[0] === state.tab; })[0] || tool.tabs[0];
         at = tool.path + '/' + tab[1];
         if (tool.go === 'chem' && tab[0] === 'table') {

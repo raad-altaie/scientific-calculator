@@ -1,0 +1,2315 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <!-- where the files are: the calculator's folder, at the address of a tool as well, physics/motion, and after the
+         address changes to another (app.js). Each page of an address has its own, ../ for each folder it is in (scripts/pages.js) -->
+    <base href="../">
+    <meta name="google" content="notranslate">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#a8a8a8">
+    <link rel="icon" href="imgs/icon.png" type="image/png">
+    <link rel="apple-touch-icon" href="imgs/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="application-name" content="Calculator">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Calculator">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="msapplication-TileColor" content="#39576f">
+    <!-- the font of the keys, fetched at once and not only once the CSS asks for it: till it is in, their labels are not drawn -->
+    <link rel="preload" href="fonts/Play-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/options.css">
+    <link rel="stylesheet" href="css/site.css">
+    <title>Calculator Notes | Scientific Calculator</title>
+    <meta name="description" content="Notes that answer as you type: a line ending in = shows its answer, rent = 1200 is a variable for the lines below, with totals, tick boxes, formatting and code, kept in your browser.">
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+    <meta name="author" content="Raad Altaie">
+    <meta name="keywords" content="calculator notes, scientific calculator, online calculator">
+    <link rel="canonical" href="https://raad.dev/calculator/notes/">
+    <link rel="alternate" type="text/plain" href="https://raad.dev/calculator/llms.txt" title="Summary for AI agents">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Scientific Calculator">
+    <meta property="og:url" content="https://raad.dev/calculator/notes/">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:title" content="Calculator Notes">
+    <meta property="og:description" content="Notes that answer as you type: a line ending in = shows its answer, rent = 1200 is a variable for the lines below, with totals, tick boxes, formatting and code, kept in your browser.">
+    <meta property="og:image" content="https://raad.dev/calculator/imgs/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Scientific Calculator with a fraction calculation">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Calculator Notes">
+    <meta name="twitter:description" content="Notes that answer as you type: a line ending in = shows its answer, rent = 1200 is a variable for the lines below, with totals, tick boxes, formatting and code, kept in your browser.">
+    <meta name="twitter:image" content="https://raad.dev/calculator/imgs/og-image.png">
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@graph": [
+        {
+            "@type": "WebSite",
+            "@id": "https://raad.dev/calculator/#website",
+            "url": "https://raad.dev/calculator/",
+            "name": "Scientific Calculator",
+            "alternateName": "Calculator",
+            "inLanguage": "en",
+            "author": {
+                "@type": "Person",
+                "name": "Raad Altaie"
+            }
+        },
+        {
+            "@type": "WebApplication",
+            "@id": "https://raad.dev/calculator/#app",
+            "url": "https://raad.dev/calculator/",
+            "name": "Scientific Calculator",
+            "alternateName": "Calculator",
+            "description": "A free scientific calculator with real fractions, a graph, an equation solver, matrices, statistics, finance, 100+ formulas and a unit converter. Works offline, and nothing leaves your browser.",
+            "applicationCategory": "UtilitiesApplication",
+            "applicationSubCategory": "Calculator",
+            "operatingSystem": "Any",
+            "browserRequirements": "Requires JavaScript",
+            "isAccessibleForFree": true,
+            "image": "https://raad.dev/calculator/imgs/og-image.png",
+            "screenshot": "https://raad.dev/calculator/imgs/og-image.png",
+            "inLanguage": "en",
+            "softwareVersion": "2.5.6",
+            "author": {
+                "@type": "Person",
+                "name": "Raad Altaie"
+            },
+            "offers": {
+                "@type": "Offer",
+                "price": "0",
+                "priceCurrency": "USD"
+            },
+            "featureList": [
+                "Order of operations (PEMDAS) with nested parentheses",
+                "Equations shown as written, editable with the arrow keys",
+                "Real fractions while you type, with exact fraction results",
+                "Trigonometry in degrees, radians and gradians, inverse and hyperbolic functions",
+                "Logarithms, powers, roots, factorials, nCr, nPr, mod, gcd and lcm",
+                "Degrees, minutes and seconds",
+                "Fix, Sci and Eng number formats with thousands separators",
+                "History of 50 calculations, exported as text or CSV",
+                "Variables A to J, memory keys, Ans, undo and redo",
+                "Graph of up to 25 functions with roots, extremes, crossings, slope and tangent",
+                "Sliders, areas, derivatives, inequalities, polar and parametric curves, sequences and best fits",
+                "Equation solver with exact roots, inequalities, polynomials and linear systems",
+                "Calculus: integrals, derivatives, limits, sums, Taylor series and differential equations",
+                "Finance: loans, savings, time value of money, NPV, IRR, APR, bonds and depreciation",
+                "Statistics: mean, median, standard deviation, quartiles, histogram, box plot and regression",
+                "Probability distributions with p-values and confidence intervals",
+                "Matrices up to 10 x 10: determinant, inverse, eigenvalues, LU and QR",
+                "Vectors and complex numbers",
+                "Bases, bits, Gray code, truth tables, Base64, hashes, UUIDs and IP subnets",
+                "Prime factors, exact big numbers and repeating decimals",
+                "142 formulas and 78 constants (CODATA 2022)",
+                "Unit converter, date calculations and Unix timestamps",
+                "Works offline as an installable app"
+            ]
+        }
+    ]
+}
+    </script>
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+        {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Scientific Calculator",
+            "item": "https://raad.dev/calculator/"
+        },
+        {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Notes",
+            "item": "https://raad.dev/calculator/notes/"
+        }
+    ]
+}
+    </script>
+    <script>
+        // the options hidden with the ? stay hidden: set before the page is drawn, so they do not flash
+        try {
+            if (localStorage.getItem('optionsHidden') === 'true') document.documentElement.classList.add('options-hidden');
+        } catch (e) { }
+        // and Advanced mode, the calculator beside the rail of the tools (app.js): from the first, without the options flashing.
+        // ?mode=standard or ?mode=advanced, as a link copied from the address has it (app.js): this visit in that mode, the one
+        // chosen in the options kept; a graph's link of before, #g= with no mode, Advanced (main.js takeLink). An address of
+        // a tool without one, physics/motion (js/routes.js), opens in Advanced the first time, the tool popped out, and that is kept
+        (function () {
+            var mode = /[?&]mode=(standard|advanced)\b/.exec(location.search),
+                route = !!location.pathname.slice(new URL(document.baseURI).pathname.length).replace(/^index(\.html)?$/, '');
+            if (!mode && /^#g=/.test(location.hash)) mode = [0, 'advanced'];
+            if (mode) document.documentElement.classList.toggle('home', mode[1] === 'advanced');
+            try {
+                if (!mode && route && !localStorage.getItem('openMode')) localStorage.setItem('openMode', 'advanced');
+                if (!mode && localStorage.getItem('openMode') === 'advanced') document.documentElement.classList.add('home');
+            } catch (e) {
+                if (route && !mode) document.documentElement.classList.add('home'); // where storage is refused
+            }
+        })();
+    </script>
+    <script src="js/lang.js"></script>
+</head>
+
+<body>
+    <noscript>
+        <h1>Calculator Notes</h1>
+        <p>Notes that answer as you type: a line ending in = shows its answer, rent = 1200 is a variable for the lines below, with totals, tick boxes, formatting and code, kept in your browser.</p>
+        <p><a href="https://raad.dev/calculator/">Scientific Calculator</a>. It needs JavaScript to run; nothing you type leaves your browser.</p>
+    </noscript>
+    <div class="app">
+        <!-- left: the calculator, scaled to fit its pane -->
+        <main class="calc-pane" id="calc-pane">
+            <div class="stage" id="stage">
+    <!-- calculator: scripts/sync-web.sh copies it here from popup.html; it is not edited here -->
+    <div id="calculator" class="text-center">
+        <div class="calc-head">
+            <span class="logo">Scientific Calculator</span>
+            <!-- the extension's detached window only (popup.js), just before the ?: the calculator in a big window of its own -->
+            <span class="calc-open-big" role="button" aria-label="Open big" hidden><svg viewBox="1 1 14 14" width="12.36" height="12.36" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path d="M10 2h4v4M6.5 9.5L14 2" /></svg></span>
+            <span class="calc-help">?</span>
+
+        </div>
+        <form class="form-control">
+            <div class="calc-main">
+                <div id="display-box" class="calc-display">
+                    <span id="box">0</span>
+                    <div class="calc-rad" translate="no">Rad<span class="sign">2<span class="sign-pi">π</span></span></div>
+                    <div class="calc-mem"></div>
+                    <div class="notification"></div>
+                    <div class="calc-log"></div>
+                    <div class="calc-hold"></div>
+                    <div class="calc-sto"></div>
+                    <div class="calc-fmt"></div>
+                    <div class="calc-frac"></div>
+                    <!-- at the top left: the history and its variables, always, and the panels turned on in the options, in their order there -->
+                    <div class="calc-tools">
+                        <div class="calc-hist">
+                            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 8a6 6 0 1 0 6-6 6.5 6.5 0 0 0-4.5 1.83L2 5.33" />
+                                <path d="M2 2v3.33h3.33" transform="rotate(2 2 5.33)" />
+                                <path d="M8 5.2v3l2 1.3" />
+                            </svg>
+                        </div>
+                        <!-- formulas and constants -->
+                        <div class="calc-fx-btn" hidden>
+                            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M8.5 2.3c-1.5-.4-2.6.3-2.9 1.9L4.3 11.8c-.3 1.6-1.2 2.2-2.6 1.9" />
+                                <path d="M3.3 6.3h4.2" />
+                                <path d="M9.6 8l4.4 5.2M14 8l-4.4 5.2" />
+                            </svg>
+                        </div>
+                        <!-- the converter of units -->
+                        <div class="calc-conv-btn" hidden>
+                            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3.5 5h9.5M10.5 2.5l2.5 2.5-2.5 2.5" />
+                                <path d="M12.5 11H3M5.5 8.5L3 11l2.5 2.5" />
+                            </svg>
+                        </div>
+                        <!-- the graph of a function of x -->
+                        <div class="calc-graph-btn" hidden>
+                            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2.5 2v11.5H14" />
+                                <path d="M4.5 11c1.6-6 3.2-6 4.6-3s2.6 2.5 4.4-3.5" />
+                            </svg>
+                        </div>
+                        <!-- matrices, complex numbers and bases -->
+                        <div class="calc-numbers-btn" hidden>
+                            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4.2 2.5H2.2v11h2M11.8 2.5h2v11h-2" stroke-width="1.4" />
+                                <path d="M6.19 7.42C6.34 6.82 7.2 6.07 8.28 5.83C8.85 5.7 9.18 6 9.11 6.54L7.96 11.06C7.81 11.53 8.1 11.69 8.5 11.38C8.85 11.1 9.18 10.75 9.34 10.52C9.43 10.38 9.61 10.46 9.54 10.66C9.18 11.45 8.35 12.35 7.49 12.35C6.85 12.35 6.56 11.84 6.74 11.14L7.71 7.32C7.81 6.85 7.56 6.54 7.2 6.66C6.85 6.78 6.52 7.17 6.42 7.52C6.36 7.7 6.14 7.63 6.19 7.42ZM9.62 3.87a0.82 0.82 0 1 0-1.64 0a0.82 0.82 0 1 0 1.64 0Z" fill="currentColor" stroke-width=".35" />
+                            </svg>
+                        </div>
+                        <!-- equations solved, calculus and probability -->
+                        <div class="calc-solve-btn" hidden>
+                            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 4.5l5 7M7 4.5l-5 7" />
+                                <path d="M9.5 6.5H14M9.5 9.5H14" />
+                            </svg>
+                        </div>
+                        <!-- chemistry: the periodic table and its tools. Iron's tile, its symbol alone -->
+                        <div class="calc-chem-btn" hidden>
+                            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="1.8" y="1.8" width="12.4" height="12.4" rx="2" fill="none" stroke-width="1.3" />
+                                <text transform="translate(8 11.24) scale(0.88 1)" fill="currentColor" stroke="currentColor" stroke-width="0.1" font-size="9" font-weight="700" font-family="Play, sans-serif" text-anchor="middle">Fe</text>
+                            </svg>
+                        </div>
+                        <!-- physics: electronics, motion, forces, waves, matter and modern physics. A resistor -->
+                        <div class="calc-phys-btn" hidden>
+                            <svg viewBox="0.6 0.6 14.8 14.8" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 8h3l1-3 2 6 2-6 2 6 1-3h3" stroke-width="1.35" />
+                            </svg>
+                        </div>
+                        <!-- biology: genetics, DNA, proteins, the lab, cells and ecology. A microscope -->
+                        <div class="calc-bio-btn" hidden>
+                            <svg viewBox="-0.8 0 17.6 17.6" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5.6 1.6l2.4 1.1-2.6 5.6-2.4-1.1z" stroke-width="1.4" />
+                                <path d="M3.6 8.8l-.5 1.1" stroke-width="1.4" />
+                                <path d="M7.2 5.5c3.1.5 5 2.6 5 5.3 0 1.3-.5 2.4-1.3 3.2" />
+                                <path d="M2.6 11.3h5.4" stroke-width="1.4" />
+                                <path d="M2.5 14.2h11" />
+                            </svg>
+                        </div>
+                        <!-- statistics of a list of numbers -->
+                        <div class="calc-stat-btn" hidden>
+                            <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.8" stroke-linecap="round">
+                                <path d="M3.5 12.9V8.8M8 12.9V3.4M12.5 12.9V6.6" />
+                            </svg>
+                        </div>
+                        <!-- notes of your own: a spiral notepad, its rings across the top, with lines written on it -->
+                        <div class="calc-notes-btn" hidden>
+                            <svg viewBox="-0.8 -0.8 17.6 17.6" width="15" height="15" fill="none" stroke="currentColor"
+                                stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M4.3 3.2h7.4a1.3 1.3 0 0 1 1.3 1.3v8.4a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 12.9V4.5a1.3 1.3 0 0 1 1.3-1.3z" />
+                                <path d="M5.3 1.6v3.2M8 1.6v3.2M10.7 1.6v3.2" />
+                                <path d="M5.6 8.4h4.8M5.6 11.2h3" />
+                            </svg>
+                        </div>
+                        <!-- the search of all the tools, as the rail's (main.js) -->
+                        <div class="calc-find-btn" role="button" aria-label="Search" aria-haspopup="dialog">
+                            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="7" cy="7" r="4.6" />
+                                <path d="M10.4 10.4L14 14" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+
+                <div class="calc-left calc-top" translate="no">
+                    <!-- modes, the display of results, and brackets -->
+                    <div class="trigo-keys">
+                        <div>2nd</div>
+                    </div>
+                    <div class="trigo-keys" id="rad">
+                        <div>Deg</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>a/b</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>°′″</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>(</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>)</div>
+                    </div>
+                    <div class="trigo-keys calc-mode">
+                        <div>MODE</div>
+                    </div>
+
+                    <!-- powers and roots -->
+                    <div class="trigo-keys">
+                        <div>x<sup>2</sup></div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>x<sup>3</sup></div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>y<sup>x</sup></div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div><span class="calc-sq">√</span></div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div><span class="calc-cbrt"><span class="calc-sq">∛</span></span></div><!-- its 3 drawn, so the key is named ∛; 2nd turns it into ˣ√y -->
+                    </div>
+                    <div class="trigo-keys">
+                        <div>1/x</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>EE</div>
+                    </div>
+
+                    <!-- trigonometry, and logarithms and powers; 2nd turns them into their inverses, and into their kin; then the constants e and π, side by side -->
+                    <div class="trigo-keys">
+                        <div>sin</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>cos</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>tan</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>log</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>ln</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>e</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>&pi;</div>
+                    </div>
+
+                    <!-- the hyperbolic functions under sin, cos and tan, then functions -->
+                    <div class="trigo-keys">
+                        <div>sinh</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>cosh</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>tanh</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>abs</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>x!</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div class="calc-ncr"><i>n</i>C<i>r</i></div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div class="calc-ncr"><i>n</i>P<i>r</i></div>
+                    </div>
+
+                    <!-- numbers and the memory -->
+                    <div class="trigo-keys">
+                        <div>%</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>Rand</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>Ans</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>mc</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>m+</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>m-</div>
+                    </div>
+                    <div class="trigo-keys">
+                        <div>mr</div>
+                    </div>
+                </div>
+                <div class="calc-right " translate="no">
+
+                    <div class="calc-black keys ">
+                        <div>7</div>
+                    </div>
+                    <div class="calc-black keys">
+                        <div>8</div>
+                    </div>
+                    <div class="calc-black keys">
+                        <div>9</div>
+                    </div>
+                    <div id="del" class="calc-brown keys del-ac">
+                        <div>DEL</div>
+                    </div>
+                    <div class="calc-brown keys del-ac">
+                        <div>AC</div>
+                    </div>
+                    <div class="calc-black keys">
+                        <div>4</div>
+                    </div>
+                    <div class="calc-black keys">
+                        <div>5</div>
+                    </div>
+                    <div class="calc-black keys">
+                        <div>6</div>
+                    </div>
+                    <div class="calc-brown calc-f21 keys keys2">
+                        <div>&times;</div>
+                    </div>
+                    <div class="calc-brown calc-f19 keys keys2">
+                        <div>&divide;</div>
+                    </div>
+                    <div class="calc-black keys">
+                        <div>1</div>
+                    </div>
+                    <div class="calc-black keys">
+                        <div>2</div>
+                    </div>
+                    <div class="calc-black keys">
+                        <div>3</div>
+                    </div>
+                    <div class="calc-brown calc-f18 keys keys2 ">
+                        <div>+</div>
+                    </div>
+                    <div class="calc-brown calc-f18 keys keys2">
+                        <div>&#8211;</div>
+                    </div>
+                    <div class="calc-black calc-zero keys">
+                        <div>
+                            <span>0</span>
+                        </div>
+                    </div>
+                    <div class="calc-black calc-f21 keys">
+                        <div>.</div>
+                    </div>
+                    <div class="calc-brown keys  ">
+                        <div>+/&#8211;</div>
+                    </div>
+
+                    <div class="calc-down equal keys calc-orange calc-eq calc-f17 keys2">=</div>
+                    <span class="raad"> raad.dev </span>
+                    <textarea class="calc-blank" tabindex="-1" aria-hidden="true" readonly></textarea>
+
+                </div>
+            </div>
+        </form>
+
+        <!-- the menu of a right click; main.js fills it for where it opens -->
+        <div class="calc-menu-box" hidden></div>
+
+        <!-- statistics of a list of numbers, or of pairs of them, over the keys like the history -->
+        <div class="calc-past calc-stats">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <span class="calc-solve-tab" data-tab="list">List</span>
+                    <span class="calc-solve-tab" data-tab="pairs">Pairs</span>
+                    <span class="calc-solve-tab" data-tab="tests">Tests</span>
+                </span>
+                <!-- what is between the numbers: found by itself, or the one chosen -->
+                <span class="calc-stats-by-label">Separator</span>
+                <div class="calc-conv-pick calc-stats-by" tabindex="0" role="combobox" aria-haspopup="listbox"
+                    aria-expanded="false" aria-label="Between the numbers" title="What is between the numbers">
+                    <span class="calc-conv-chosen"></span>
+                    <div class="calc-conv-menu" role="listbox" hidden></div>
+                </div>
+                <span class="calc-past-clear">Clear</span>
+                <!-- pop out: the panel as big as the page, or in a window of its own; pop in: back in the calculator -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <textarea class="calc-stats-input" spellcheck="false" maxlength="20000"
+                placeholder="Type or paste numbers: 4 8 15 16 23 42"></textarea>
+            <div class="calc-stats-note"></div>
+            <!-- the pairs only: the kind of curve fitted to them, and its equation; popped out on a wide page, the
+                 kind is chosen in the head (statsFitPlace) -->
+            <div class="calc-stats-fitrow">
+                <span class="calc-stats-by-label calc-stats-fitlabel">Fit</span>
+                <div class="calc-conv-pick calc-stats-fitpick" tabindex="0" role="combobox" aria-haspopup="listbox"
+                    aria-expanded="false" aria-label="Fit" title="The curve fitted to the pairs">
+                    <span class="calc-conv-chosen"></span>
+                    <div class="calc-conv-menu" role="listbox" hidden></div>
+                </div>
+                <span class="calc-stats-eq"></span>
+            </div>
+            <!-- a chart of the numbers, and the results under it -->
+            <div class="calc-stats-out">
+                <div class="calc-stats-chart"></div>
+                <div class="calc-stats-grid"></div>
+            </div>
+            <!-- the Tests tab: a card for each test, as the solver has, in place of the list and its results -->
+            <div class="calc-sv-list calc-stats-tests"></div>
+        </div>
+
+        <!-- the graph of y = a function of x, over the keys like the history -->
+        <div class="calc-past calc-graph">
+            <div class="calc-past-head">
+                <!-- the curves drawn, or their values in a table -->
+                <span class="calc-graph-tabs">
+                    <span class="calc-graph-tab" data-tab="graph">Graph</span>
+                    <span class="calc-graph-tab" data-tab="table">Table</span>
+                    <span class="calc-graph-tab" data-tab="examples">Examples</span>
+                </span>
+                <!-- a box for another curve, up to twenty-five -->
+                <span class="calc-graph-add"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10" /></svg></span>
+                <span class="calc-past-clear">Clear</span>
+                <!-- a change of the graph taken back, and done again -->
+                <span class="calc-graph-undo calc-off" role="button" aria-label="Undo"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3L2.5 6l3 3" /><path d="M2.5 6H10a3.5 3.5 0 0 1 0 7H7" /></svg></span>
+                <span class="calc-graph-redo calc-off" role="button" aria-label="Redo"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3l3 3-3 3" /><path d="M13.5 6H6a3.5 3.5 0 0 0 0 7h3" /></svg></span>
+                <!-- pop out: the graph as big as the page, or in a window of its own; pop in: back in the calculator -->
+                <span class="calc-graph-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-graph-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-graph-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <!-- big on a wide page, the line between the two columns: dragged, the left one is wider or narrower -->
+            <div class="calc-graph-split"></div>
+            <!-- a box for each curve, in its color, with its × to remove it; main.js makes the other six from this one -->
+            <div class="calc-graph-fns">
+                <label class="calc-graph-fn">
+                    <b class="calc-graph-swatch"></b>
+                    <!-- its menu, as a right click on the dot: its line, and to label points -->
+                    <span class="calc-graph-style" role="button" aria-label="Color and line"><svg viewBox="0 0 8 8" width="8" height="8" fill="currentColor"><path d="M1 2.5h6L4 6z" /></svg></span>
+                    <span>y =</span>
+                    <input class="calc-graph-input" type="text" spellcheck="false" autocomplete="off" maxlength="200"
+                        placeholder="x^2 – 3, 2sin(x), 1/x" aria-label="y = , curve 1">
+                    <span class="calc-graph-diff">y′</span>
+                    <!-- the points as a table of x and y, to type in -->
+                    <span class="calc-graph-points"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="12" height="11" rx="1.5" /><path d="M8 2.5v11M2 6.2h12M2 9.9h12" /></svg></span>
+                    <span class="calc-graph-del"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+                </label>
+            </div>
+            <!-- the points of a box as a table while it is open; main.js puts it right under its box and fills it -->
+            <div class="calc-graph-cells" hidden></div>
+            <!-- a slider for each letter of the functions but x: a and b of a x² + b; main.js makes them -->
+            <div class="calc-graph-sliders" hidden></div>
+            <!-- of each model fitted to points, y ~ a x² + b: its values, to insert, and r² -->
+            <div class="calc-graph-fits" hidden></div>
+            <!-- big and wide, undo and redo here, before the line about the point, and not in the head -->
+            <span class="calc-graph-undos"><span class="calc-graph-undo calc-off" role="button" aria-label="Undo"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3L2.5 6l3 3" /><path d="M2.5 6H10a3.5 3.5 0 0 1 0 7H7" /></svg></span><span class="calc-graph-redo calc-off" role="button" aria-label="Redo"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 3l3 3-3 3" /><path d="M13.5 6H6a3.5 3.5 0 0 0 0 7h3" /></svg></span></span>
+            <div class="calc-graph-note"></div>
+            <div class="calc-graph-say" aria-live="polite"></div>
+            <div class="calc-graph-plot" tabindex="0" role="application" aria-label="Graph: the arrow keys trace its curves">
+                <canvas></canvas>
+                <!-- the point clicked: what it is, and its x and y, each to insert -->
+                <div class="calc-graph-pop" hidden></div>
+                <!-- a graph opened from a link: kept, or back to one's own -->
+                <!-- the graph's settings: the view typed, x from and to, y from and to; a switch for each way it is drawn; the names of the axes -->
+                <div class="calc-graph-window" hidden>
+                    <div class="calc-graph-set-head">Graph settings<span class="calc-graph-reset" role="button" tabindex="0">Reset</span></div>
+                    <label><i>x</i><input class="calc-graph-x0" type="text" spellcheck="false" autocomplete="off" maxlength="20" aria-label="x from"><span>to</span><input class="calc-graph-x1" type="text" spellcheck="false" autocomplete="off" maxlength="20" aria-label="x to"><span>by</span><input class="calc-graph-xstep" type="text" spellcheck="false" autocomplete="off" maxlength="12" placeholder="auto" aria-label="x step"></label>
+                    <label><i>y</i><input class="calc-graph-y0" type="text" spellcheck="false" autocomplete="off" maxlength="20" aria-label="y from"><span>to</span><input class="calc-graph-y1" type="text" spellcheck="false" autocomplete="off" maxlength="20" aria-label="y to"><span>by</span><input class="calc-graph-ystep" type="text" spellcheck="false" autocomplete="off" maxlength="12" placeholder="auto" aria-label="y step"></label>
+                    <div class="calc-graph-looks">
+                        <div class="calc-graph-two"><span>Arrows</span><span class="calc-graph-seg" role="radiogroup" aria-label="Arrows"><span data-arrows="0" class="calc-on" role="radio" tabindex="0" aria-checked="true">None</span><span data-arrows="1" role="radio" tabindex="0" aria-checked="false">One end</span><span data-arrows="2" role="radio" tabindex="0" aria-checked="false">Both</span></span></div>
+                        <span data-look="square" role="switch" tabindex="0" aria-checked="false">Same scale<b></b></span>
+                        <span data-look="grid" class="calc-on" role="switch" tabindex="0" aria-checked="true">Grid<b></b></span>
+                        <span data-look="minor" class="calc-on" role="switch" tabindex="0" aria-checked="true">Minor grid<b></b></span>
+                        <span data-look="polar" role="switch" tabindex="0" aria-checked="false">Polar grid<b></b></span>
+                        <div class="calc-graph-two"><span>Log scale</span><span data-look="logx" role="switch" tabindex="0" aria-checked="false" aria-label="x on a log scale"><i>x</i><b></b></span><span data-look="logy" role="switch" tabindex="0" aria-checked="false" aria-label="y on a log scale"><i>y</i><b></b></span></div>                        <div class="calc-graph-two"><span>Axes</span><span data-look="xaxis" class="calc-on" role="switch" tabindex="0" aria-checked="true" aria-label="x axis"><i>x</i><b></b></span><span data-look="yaxis" class="calc-on" role="switch" tabindex="0" aria-checked="true" aria-label="y axis"><i>y</i><b></b></span></div>
+                        <div class="calc-graph-two"><span>Axis numbers</span><span data-look="xnum" class="calc-on" role="switch" tabindex="0" aria-checked="true" aria-label="x axis numbers"><i>x</i><b></b></span><span data-look="ynum" class="calc-on" role="switch" tabindex="0" aria-checked="true" aria-label="y axis numbers"><i>y</i><b></b></span></div>
+                        <span data-look="lock" role="switch" tabindex="0" aria-checked="false">Lock view<b></b></span>
+                    </div>
+                    <label class="calc-graph-axisnames"><i>x</i><input class="calc-graph-xname" type="text" spellcheck="false" autocomplete="off" maxlength="16" placeholder="name" aria-label="Name of the x axis"><i>y</i><input class="calc-graph-yname" type="text" spellcheck="false" autocomplete="off" maxlength="16" placeholder="name" aria-label="Name of the y axis"></label>
+                </div>
+                <!-- the settings, with the view typed, first; then the view: closer, farther, back to the start; and the area under a curve -->
+                <div class="calc-graph-zoom">
+                    <span data-zoom="window"><svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M6.9 3.1L7 1.3L9 1.3L9.1 3.1L10.7 3.8L12 2.5L13.5 4.0L12.2 5.3L12.9 6.9L14.7 7.0L14.7 9.0L12.9 9.1L12.2 10.7L13.5 12.0L12 13.5L10.7 12.2L9.1 12.9L9 14.7L7 14.7L6.9 12.9L5.3 12.2L4 13.5L2.5 12.0L3.8 10.7L3.1 9.1L1.3 9.0L1.3 7.0L3.1 6.9L3.8 5.3L2.5 4.0L4 2.5L5.3 3.8Z" /><circle cx="8" cy="8" r="2" /></svg></span>
+                    <span data-zoom="in"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10" /></svg></span>
+                    <span data-zoom="out"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 8h10" /></svg></span>
+                    <span data-zoom="home"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="8" cy="8" r="4.2" /><path d="M8 1.5v3M8 11.5v3M1.5 8h3M11.5 8h3" /></svg></span>
+                    <span data-zoom="area"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9.5C4 5 6 3.5 8 5.5s4 3.5 6 2.5V14z" fill="currentColor" fill-opacity="0.35" stroke="none" /><path d="M2 9.5C4 5 6 3.5 8 5.5s4 3.5 6 2.5M1.5 14h13" /></svg></span>
+                </div>
+                <!-- the graph shared and saved, by a menu, in the corner below -->
+                <div class="calc-graph-zoom calc-graph-export">
+                    <span data-zoom="save"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 10.5V2M5 4.8L8 2l3 2.8M5.5 7H4a1 1 0 0 0-1 1v5.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-1.5" /></svg></span>
+                </div>
+            </div>
+            <!-- the table: x from a start by a step, and y of each curve; empty boxes follow the view of the graph -->
+            <div class="calc-graph-table" hidden>
+                <div class="calc-graph-step">
+                    <label><span>Start</span><input class="calc-graph-from" type="text" spellcheck="false"
+                        autocomplete="off" maxlength="20" aria-label="The first x"></label>
+                    <label><span>Step</span><input class="calc-graph-by" type="text" spellcheck="false"
+                        autocomplete="off" maxlength="20" aria-label="From one x to the next"></label>
+                </div>
+                <div class="calc-graph-list"></div>
+            </div>
+            <!-- examples to draw, by group, as the constants are, with a search of them -->
+            <div class="calc-graph-examples" hidden>
+                <!-- the search, its × at the right while something is typed, as the periodic table's -->
+                <span class="calc-search">
+                    <input class="calc-gx-search calc-graph-search" type="text" spellcheck="false" autocomplete="off" maxlength="60"
+                        placeholder="Search examples" aria-label="Search examples">
+                    <span class="calc-search-clear" role="button" aria-label="Clear the search"></span>
+                </span>
+                <div class="calc-gx-list calc-graph-ex-list"></div>
+            </div>
+        </div>
+
+        <!-- equations solved, calculus, money and probability, over the keys like the history: a card for each tool -->
+        <div class="calc-past calc-solve">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <span class="calc-solve-tab" data-tab="solve">Solve</span>
+                    <span class="calc-solve-tab" data-tab="calculus">Calculus</span>
+                    <span class="calc-solve-tab" data-tab="geometry">Geometry</span>
+                    <span class="calc-solve-tab" data-tab="chance">Probability</span>
+                    <span class="calc-solve-tab" data-tab="finance">Finance</span>
+                </span>
+                <!-- pop out: the panel as big as the page, or in a window of its own; pop in: back in the calculator -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <div class="calc-sv-list"></div>
+        </div>
+
+        <!-- matrices, complex numbers, bases and whole numbers, over the keys like the history: a card for each tool, as the solver has -->
+        <div class="calc-past calc-numbers">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <span class="calc-solve-tab" data-tab="matrix">Matrix</span>
+                    <span class="calc-solve-tab" data-tab="complex">Complex</span>
+                    <span class="calc-solve-tab" data-tab="whole">Integer</span>
+                    <span class="calc-solve-tab" data-tab="computer">Computer</span>
+                </span>
+                <!-- pop out: the panel as big as the page, or in a window of its own; pop in: back in the calculator -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <div class="calc-sv-list"></div>
+        </div>
+
+        <!-- physics, over the keys like the history: a card for each tool, as the solver has -->
+        <div class="calc-past calc-phys">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <span class="calc-solve-tab" data-tab="circuits">Electronics</span>
+                    <span class="calc-solve-tab" data-tab="motion">Motion</span>
+                    <span class="calc-solve-tab" data-tab="forces">Forces</span>
+                    <span class="calc-solve-tab" data-tab="waves">Waves</span>
+                    <span class="calc-solve-tab" data-tab="matter">Matter</span>
+                    <span class="calc-solve-tab" data-tab="modern">Modern</span>
+                </span>
+                <!-- pop out: the panel as big as the page, or in a window of its own; pop in: back in the calculator -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <div class="calc-sv-list"></div>
+        </div>
+
+        <!-- biology, over the keys like the history: a card for each tool, as the physics has -->
+        <div class="calc-past calc-bio">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <span class="calc-solve-tab" data-tab="genetics">Genetics</span>
+                    <span class="calc-solve-tab" data-tab="dna">DNA</span>
+                    <span class="calc-solve-tab" data-tab="protein">Protein</span>
+                    <span class="calc-solve-tab" data-tab="lab">Lab</span>
+                    <span class="calc-solve-tab" data-tab="cells">Cells</span>
+                    <span class="calc-solve-tab" data-tab="health">Health</span>
+                    <span class="calc-solve-tab" data-tab="ecology">Ecology</span>
+                </span>
+                <!-- pop out: the panel as big as the page, or in a window of its own; pop in: back in the calculator -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <div class="calc-sv-list"></div>
+        </div>
+
+        <!-- chemistry, over the keys like the history: the periodic table, and a card for each tool, as the solver has -->
+        <div class="calc-past calc-chem">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <!-- its name in full where there is room: popped out on a wide page -->
+                    <span class="calc-solve-tab" data-tab="table"><span class="calc-tab-long">Periodic table</span><span class="calc-tab-short">Table</span></span>
+                    <span class="calc-solve-tab" data-tab="mass">Mass</span>
+                    <span class="calc-solve-tab" data-tab="reactions">Reactions</span>
+                    <span class="calc-solve-tab" data-tab="solutions">Solutions</span>
+                    <span class="calc-solve-tab" data-tab="ions">Ions</span>
+                    <span class="calc-solve-tab" data-tab="gases">Gases</span>
+                </span>
+                <!-- pop out: the table as big as the page, or in a window of its own; pop in: back in the calculator -->
+                <span class="calc-chem-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-chem-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-chem-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <!-- the periodic table: a search and what its colours show, the key of the colours, the elements, and all of the one chosen; main.js fills it -->
+            <div class="calc-pt">
+                <div class="calc-pt-bar">
+                    <span class="calc-pt-find">
+                        <input class="calc-pt-search" type="text" spellcheck="false" autocomplete="off" maxlength="20"
+                            placeholder="Search: Fe, iron, 26" aria-label="Search the elements">
+                        <!-- the search emptied: every element bright again -->
+                        <span class="calc-search-clear" role="button" aria-label="Clear the search"></span>
+                    </span>
+                    <span class="calc-pt-modes" role="radiogroup" aria-label="Colours">
+                        <span class="calc-pt-mode" data-by="cat" role="radio">Kind</span>
+                        <span class="calc-pt-mode" data-by="en" role="radio">Electronegativity</span>
+                        <span class="calc-pt-mode" data-by="block" role="radio">Block</span>
+                        <span class="calc-pt-mode" data-by="ie" role="radio">Ionization energy</span>
+                        <span class="calc-pt-mode" data-by="affinity" role="radio">Electron affinity</span>
+                        <span class="calc-pt-mode" data-by="radius" role="radio">Atomic radius</span>
+                        <span class="calc-pt-mode" data-by="state" role="radio">State</span>
+                        <span class="calc-pt-mode" data-by="mp" role="radio">Melts</span>
+                        <span class="calc-pt-mode" data-by="bp" role="radio">Boils</span>
+                        <span class="calc-pt-mode" data-by="density" role="radio">Density</span>
+                        <span class="calc-pt-mode" data-by="mass" role="radio">Mass</span>
+                        <span class="calc-pt-mode" data-by="year" role="radio">Discovered</span>
+                    </span>
+                </div>
+                <div class="calc-pt-legend"></div>
+                <div class="calc-pt-grid" tabindex="0" aria-label="Periodic table: the arrow keys go from element to element"></div>
+                <div class="calc-pt-info"></div>
+            </div>
+            <div class="calc-sv-list" hidden></div>
+        </div>
+
+        <!-- formulas and constants, over the keys like the history -->
+        <div class="calc-past calc-fx">
+            <div class="calc-past-head">
+                <span class="calc-fx-tabs">
+                    <span class="calc-fx-tab" data-tab="formulas">Formulas</span>
+                    <span class="calc-fx-tab" data-tab="constants">Constants</span>
+                </span>
+                <!-- pop out: the panel as big as the page, or in a window of its own; pop in: back in the calculator -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <span class="calc-search">
+                <input class="calc-fx-search" type="text" spellcheck="false" autocomplete="off" maxlength="60" placeholder="Search">
+                <span class="calc-search-clear" role="button" aria-label="Clear the search"></span>
+            </span>
+            <div class="calc-fx-list"></div>
+        </div>
+
+        <!-- the converter: a card for each group of units, and for each tool of the dates, as the solver has, over the keys like the history -->
+        <div class="calc-past calc-conv">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <span class="calc-solve-tab" data-tab="units">Units</span>
+                    <span class="calc-solve-tab" data-tab="dates">Dates</span>
+                </span>
+                <!-- pop out: the panel as big as the page, or in a window of its own; pop in: back in the calculator -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <!-- the search of the units, and a card for each group of them; the dates' cards on their tab, as the solver has -->
+            <span class="calc-search">
+                <input class="calc-fx-search calc-conv-search" type="text" spellcheck="false" autocomplete="off" maxlength="40"
+                    placeholder="Search units" aria-label="Search units">
+                <span class="calc-search-clear" role="button" aria-label="Clear the search"></span>
+            </span>
+            <div class="calc-sv-list calc-conv-units"></div>
+            <div class="calc-sv-list calc-conv-datelist" hidden></div>
+        </div>
+
+        <!-- what a key above the digits does, while the pointer rests on it -->
+        <div class="calc-tip" hidden></div>
+
+
+        <!-- the calculations done so far, over the keys; the letters A to J on their tab -->
+        <div class="calc-past">
+            <div class="calc-past-head">
+                <span class="calc-past-tabs">
+                    <span class="calc-past-tab" data-tab="history">History</span>
+                    <span class="calc-past-tab" data-tab="vars">Variables</span>
+                </span>
+                <!-- the history copied, or saved as a file: a menu of how, as the right click's -->
+                <span class="calc-past-export" role="button" aria-label="Export the history" aria-haspopup="menu"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M7 1.5h2v6.4l2.1-2.1 1.4 1.4L8 11.7 3.5 7.2l1.4-1.4L7 7.9z" fill="currentColor" /><path d="M1.5 10.5h2v2h9v-2h2V13a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13z" fill="currentColor" /></svg></span>
+                <span class="calc-past-clear">Clear</span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <div class="calc-past-list"></div>
+            <div class="calc-fx-list calc-past-vars" hidden></div>
+        </div>
+
+        <!-- the notes, over the keys like the history: their list with a search, and the one open (notes.js) -->
+        <div class="calc-past calc-notes-panel">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <span class="calc-solve-tab calc-notes-tab calc-on">Notes</span>
+                </span>
+                <!-- a new note: its + as the graph's for another curve -->
+                <span class="calc-past-new" role="button" aria-label="New note" hidden><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10" /></svg></span>
+                <!-- every note copied, saved as one file, or each as a file of its own in a .zip: a menu of how, as the history's -->
+                <span class="calc-past-export" role="button" aria-label="Export the notes" aria-haspopup="menu"><svg viewBox="0 0 16 16" width="14" height="14"><path d="M7 1.5h2v6.4l2.1-2.1 1.4 1.4L8 11.7 3.5 7.2l1.4-1.4L7 7.9z" fill="currentColor" /><path d="M1.5 10.5h2v2h9v-2h2V13a1.5 1.5 0 0 1-1.5 1.5H3A1.5 1.5 0 0 1 1.5 13z" fill="currentColor" /></svg></span>
+                <!-- pop out: the notes as big as the page, or in a window of their own; pop in: back in the calculator -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+            <div class="calc-notes" hidden></div>
+        </div>
+
+        <!-- the search, over the keys like the history: its box and list are the rail's (.calc-find), moved in (main.js) -->
+        <div class="calc-past calc-find-panel" role="dialog" aria-label="Search">
+            <div class="calc-past-head">
+                <span class="calc-solve-tabs">
+                    <span class="calc-solve-tab calc-on">Search</span>
+                </span>
+                <!-- pop out: the search in the big window, beside the rail of the tools -->
+                <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+                <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </div>
+        </div>
+    </div>
+    <!-- popped out, the bar above the panel's head, and above the calculator in a tool's own window: the calculator,
+         and each tool shown at the top left of the display, by its icon and name, to go to; main.js adds the tools,
+         the one shown marked. A rail down the left, each tool's name under its icon on a wide page, its icon
+         alone on a narrow one. Beside the calculator, not in it: there it would be scaled with it -->
+    <nav class="calc-go" aria-label="Tools">
+        <span class="calc-go-item" data-go="calc" role="button" tabindex="0" aria-label="Calculator" title="Calculator"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="1.8" width="10" height="12.4" rx="1.6" /><path d="M5.4 4.4h5.2v2.2H5.4z" /><path d="M5.6 9.2h.01M8 9.2h.01M10.4 9.2h.01M5.6 11.6h.01M8 11.6h.01M10.4 11.6h.01" stroke-width="1.9" /></svg><span>Calculator</span></span>
+        <!-- under it: the search of all the tools, and Ctrl+K (main.js) -->
+        <span class="calc-go-item calc-go-find" role="button" tabindex="0" aria-label="Search" aria-haspopup="dialog" title="Search"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.6" /><path d="M10.4 10.4L14 14" /></svg><span>Search</span></span>
+        <!-- at the bottom: the options, and the guide, on their tabs of the page the ? of the calculator opens -->
+        <span class="calc-go-item calc-go-opt" data-tab="options" role="button" tabindex="0" aria-label="Options" title="Options"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h3.2M8.4 4.5H14M2 11.5h7.2M12.4 11.5H14" /><circle cx="6.8" cy="4.5" r="1.6" /><circle cx="10.8" cy="11.5" r="1.6" /></svg><span>Options</span></span>
+        <span class="calc-go-item calc-go-opt" data-tab="guide" role="button" tabindex="0" aria-label="Guide" title="Guide"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6.2" /><path d="M6.2 6.3a1.85 1.85 0 0 1 3.6.55c0 1.25-1.8 1.6-1.8 2.75" /><path d="M8 11.7h.01" stroke-width="1.9" /></svg><span>Guide</span></span>
+    </nav>
+    <!-- Search of the rail, over all of the window: a box, and what it finds, the best first; main.js fills it -->
+    <div class="calc-find" hidden>
+        <div class="calc-find-box" role="dialog" aria-label="Search">
+            <label class="calc-find-bar">
+                <svg viewBox="0 0 16 16" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="4.6" /><path d="M10.4 10.4L14 14" /></svg>
+                <input class="calc-find-input" type="text" spellcheck="false" autocomplete="off" maxlength="60" role="combobox" aria-expanded="true" aria-controls="calc-find-list"
+                    aria-autocomplete="list" placeholder="Search cards, formulas, constants, elements, units" aria-label="Search">
+                <kbd>Esc</kbd>
+                <span class="calc-find-clear" role="button" aria-label="Clear" hidden><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+            </label>
+            <div class="calc-find-list" id="calc-find-list" role="listbox" aria-label="Found"></div>
+        </div>
+    </div>
+    <!-- a tool's own window on its Calculator tab only (main.js): pop in and close at the top right, where every
+         tool popped out has them, without a bar under them -->
+    <div class="calc-home-acts">
+        <span class="calc-home-in" role="button" tabindex="0" aria-label="Pop in" title="Pop in"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
+        <span class="calc-home-close" role="button" tabindex="0" aria-label="Close" title="Close"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
+    </div>
+    <!-- a tool's own window: the options and the guide over it, from the rail; popup.js opens the page in the frame -->
+    <div class="options-over" hidden>
+        <iframe title="Options"></iframe>
+    </div>
+    <!-- /calculator -->
+            </div>
+        </main>
+
+        <!-- right: the options; on a small screen it opens over the calculator with the ? button -->
+        <aside class="options-pane" id="options-pane" aria-label="Options" tabindex="-1">
+            <div class="options-bar">
+                <button type="button" class="close-options" id="close-options" aria-label="Close options">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" /></svg>
+                </button>
+            </div>
+
+            <div class="wrapper">
+
+        <div class="logo" role="heading" aria-level="1">Scientific Calculator <span class="v">v 2.5</span></div>
+
+        <div class="tabs" role="tablist" aria-label="Page">
+            <button type="button" class="tab" role="tab" data-tab-for="options">Options</button>
+            <button type="button" class="tab" role="tab" data-tab-for="guide">Guide</button>
+        </div>
+        <div class="options" data-tab="options">
+            <div class="option format-option">
+                <span class="option-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+                        <path d="M3 9h18M8 13h3M8 16h6"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Mode</h3>
+                    <p>How the calculator opens: Standard, with these options beside it, or Advanced, as the
+                        extension's Advanced mode, with every tool down its left side a click away, popped out as big as
+                        the page. Standard again here, and the calculator is as it was at once.</p>
+                    <div class="format-row">
+                        <fieldset class="choice" id="open-mode" title="Mode">
+                            <label><input type="radio" name="open-mode" value="standard"><span>Standard</span></label>
+                            <label><input type="radio" name="open-mode" value="advanced"><span>Advanced</span></label>
+                        </fieldset>
+                    </div>
+                </div>
+            </div>
+            <div class="option format-option" id="lang-option">
+                <span class="option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M3 12h18M12 3c2.4 2.6 3.6 5.6 3.6 9s-1.2 6.4-3.6 9c-2.4-2.6-3.6-5.6-3.6-9s1.2-6.4 3.6-9z"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Language</h3>
+                    <p>The language of the calculator's words: its menus, tips, cards and results. Auto follows the browser's language. Numbers, and the names on the keys, stay as they are.</p>
+                    <div class="format-row">
+                        <select id="lang" title="Language"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="option format-option">
+                <span class="option-icon format-icon" id="format-icon" aria-hidden="true">1500</span>
+                <div class="option-text">
+                    <h3>Number format</h3>
+                    <p>Choose how numbers look: results rounded to fixed decimals, scientific (1.23e+4) or engineering (12.3e+3), and how thousands and decimals are written. Auto places show as many digits as each result needs.</p>
+                    <div class="format-row">
+                        <select id="format-notation" title="Notation">
+                            <option value="norm">Normal</option>
+                            <option value="fix">Fix</option>
+                            <option value="sci">Sci</option>
+                            <option value="eng">Eng</option>
+                        </select>
+                        <select id="format-places" title="Decimal places"></select>
+                        <select id="format-group" title="Thousands separators and decimal mark">
+                            <option value="">No separators: 1234.5</option>
+                            <option value="comma">Comma: 1,234.5</option>
+                            <option value="space">Space: 1 234.5</option>
+                            <option value="dot">Dot, decimal comma: 1.234,5</option>
+                            <option value="spacecomma">Space, decimal comma: 1 234,5</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M8.5 2.3c-1.5-.4-2.6.3-2.9 1.9L4.3 11.8c-.3 1.6-1.2 2.2-2.6 1.9" stroke-width="1.6"></path>
+                        <path d="M3.3 6.3h4.2" stroke-width="1.6"></path>
+                        <path d="M9.6 8l4.4 5.2M14 8l-4.4 5.2" stroke-width="1.6"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Formulas and constants</h3>
+                    <p>A button at the top left of the display. Well-known formulas of geometry, physics, money and more,
+                        and constants of math and science, all searchable; it opens on Formulas. Fill in a formula's letters to put it into the display,
+                        where you can still change it.</p>
+                </div>
+                <label class="switch" title="Formulas and constants">
+                    <input type="checkbox" id="panel-fx">
+                    <span></span>
+                </label>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3.5 5h9.5M10.5 2.5l2.5 2.5-2.5 2.5" stroke-width="1.6"></path>
+                        <path d="M12.5 11H3M5.5 8.5L3 11l2.5 2.5" stroke-width="1.6"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Converter</h3>
+                    <p>A button at the top left of the display that converts units of length, area, volume, mass,
+                        temperature, speed, time, data, pressure, energy, power, angles, fuel economy, force, torque,
+                        density, frequency, acceleration, flow rate, current, voltage, charge, resistance, capacitance,
+                        inductance, magnetic field, momentum and radioactivity. The result
+                        shown is the value to start from; click a converted value to put it into the display. Its
+                        Dates tab counts the days between two dates, moves a date on by years, months and days, and
+                        shows a time in other time zones.</p>
+                </div>
+                <label class="switch" title="Converter">
+                    <input type="checkbox" id="panel-conv">
+                    <span></span>
+                </label>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M2.5 2v11.5H14" stroke-width="1.6"></path>
+                        <path d="M4.5 11c1.6-6 3.2-6 4.6-3s2.6 2.5 4.4-3.5" stroke-width="1.6"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Graph</h3>
+                    <p>A button at the top left of the display that draws up to 25 functions of x, such as
+                        x^2 – 3 or 2sin(x), on x and y axes, with their roots, highs, lows and crossings marked. Drag to
+                        move it, scroll or pinch to zoom, and point at a curve or a dot for its values; the Table tab lists
+                        them.</p>
+                </div>
+                <label class="switch" title="Graph">
+                    <input type="checkbox" id="panel-graph">
+                    <span></span>
+                </label>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M4.2 2.5H2.2v11h2M11.8 2.5h2v11h-2" stroke-width="1.4"></path>
+                        <path d="M6.19 7.42C6.34 6.82 7.2 6.07 8.28 5.83C8.85 5.7 9.18 6 9.11 6.54L7.96 11.06C7.81 11.53 8.1 11.69 8.5 11.38C8.85 11.1 9.18 10.75 9.34 10.52C9.43 10.38 9.61 10.46 9.54 10.66C9.18 11.45 8.35 12.35 7.49 12.35C6.85 12.35 6.56 11.84 6.74 11.14L7.71 7.32C7.81 6.85 7.56 6.54 7.2 6.66C6.85 6.78 6.52 7.17 6.42 7.52C6.36 7.7 6.14 7.63 6.19 7.42ZM9.62 3.87a0.82 0.82 0 1 0-1.64 0a0.82 0.82 0 1 0 1.64 0Z" fill="currentColor" stroke-width=".35"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Numbers</h3>
+                    <p>A button at the top left of the display for matrices: their determinant, inverse, powers,
+                        sums, products, eigenvalues, rows reduced, LU and QR, and A x = b, up to 10 × 10, and vectors; complex
+                        numbers, such as (2 + 3i)(1 – i), and the roots of polynomials of them; whole numbers in bits
+                        with their hexadecimal, octal and binary, numbers in any base, text as its codes, and numbers
+                        as doubles and floats; and whole numbers' prime factors, GCD and LCM, modular arithmetic,
+                        primes, numbers to every digit, fractions and their decimals, and rounding.</p>
+                </div>
+                <label class="switch" title="Numbers">
+                    <input type="checkbox" id="panel-numbers">
+                    <span></span>
+                </label>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M2 4.5l5 7M7 4.5l-5 7" stroke-width="1.6"></path>
+                        <path d="M9.5 6.5H14M9.5 9.5H14" stroke-width="1.6"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Solve</h3>
+                    <p>A button at the top left of the display that solves an equation or an inequality for x, a
+                        polynomial, two or three linear equations or two curves, finds turning points, integrals,
+                        slopes, sums and products to ∞, limits, Taylor series, areas between curves, arc lengths and
+                        differential equations, the chances of the normal, t, χ², F, binomial, Poisson and other
+                        distributions, confidence intervals, and money over time, NPV and IRR, loans and savings, APR and APY, bonds, depreciation, break-even, inflation and percentage change;
+                        and geometry: a triangle of any three of its sides and angles, shapes, solids, points and lines, and polygons.</p>
+                </div>
+                <label class="switch" title="Solve">
+                    <input type="checkbox" id="panel-solve">
+                    <span></span>
+                </label>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <g stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="1.8" y="1.8" width="12.4" height="12.4" rx="2" fill="none" stroke-width="1.3" />
+                        <text transform="translate(8 11.24) scale(0.88 1)" fill="currentColor" stroke="currentColor" stroke-width="0.1" font-size="9" font-weight="700" font-family="Play, sans-serif" text-anchor="middle">Fe</text>
+                        </g>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Chemistry</h3>
+                    <p>A button at the top left of the display for the periodic table: all 118 elements in light colours by
+                        kind, state, block or electronegativity, and a click on one for its mass, electron configuration,
+                        melting and boiling points, density, oxidation states and its atom drawn with its shells, popped out as
+                        big as the page. And the molar mass of a formula, equations balanced, the amounts of a reaction and its
+                        limiting reactant, empirical formulas, molarity, dilution, pH and buffers, the gas laws, heat and half-life.</p>
+                </div>
+                <label class="switch" title="Chemistry">
+                    <input type="checkbox" id="panel-chem">
+                    <span></span>
+                </label>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M1 8h3l1-3 2 6 2-6 2 6 1-3h3" stroke-width="1.35"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Physics</h3>
+                    <p>A button at the top left of the display for electronics, from the resistor colour code and Ohm's law to LED
+                        resistors, wires, batteries, capacitors, transistors, op-amps, the 555, filters, SMD codes and decibels; motion at a steady acceleration,
+                        projectiles with their path drawn, circular motion, pendulums and rotation; forces, collisions, impulse,
+                        energy, torque and levers, gravitation, drag, charges, magnetic fields and induction; waves, standing waves,
+                        lenses, refraction, interference, polarisation, the Doppler effect and photons; heat, gas molecules, heat
+                        engines, stress and fluids; and E = mc², binding energy, the photoelectric effect, relativity, quantum
+                        physics from the uncertainty principle to tunnelling, hydrogen's spectrum and radioactive decay. Many
+                        cards draw what they work out.</p>
+                </div>
+                <label class="switch" title="Physics">
+                    <input type="checkbox" id="panel-phys">
+                    <span></span>
+                </label>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M5.6 1.6l2.4 1.1-2.6 5.6-2.4-1.1z" stroke-width="1.4"></path>
+                        <path d="M3.6 8.8l-.5 1.1" stroke-width="1.4"></path>
+                        <path d="M7.2 5.5c3.1.5 5 2.6 5 5.3 0 1.3-.5 2.4-1.3 3.2" stroke-width="1.6"></path>
+                        <path d="M2.6 11.3h5.4" stroke-width="1.4"></path>
+                        <path d="M2.5 14.2h11" stroke-width="1.6"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Biology</h3>
+                    <p>A button at the top left of the display for genetics, Punnett squares of up to six genes and of the X,
+                        Hardy–Weinberg, χ² of a cross, gene maps of three genes and heritability; DNA and RNA, translated in six
+                        frames with their open reading frames, the codon wheel, primer melting temperatures, A<sub>260</sub>,
+                        ligation and restriction digests run on a gel; proteins, their mass, pI and hydropathy, the amino acids,
+                        enzyme kinetics and binding; the lab, from dilutions, cell counts and CFU to PCR mixes, qPCR and error
+                        bars; cells, water potential, tonicity, membrane potentials and free energy; and ecology, population
+                        growth, predators and prey, diversity, life tables, selection and drift. Most cards draw what they work out.</p>
+                </div>
+                <label class="switch" title="Biology">
+                    <input type="checkbox" id="panel-bio">
+                    <span></span>
+                </label>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3.5 12.9V8.8M8 12.9V3.4M12.5 12.9V6.6" stroke-width="1.8"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Statistics</h3>
+                    <p>A button at the top left of the display: type or paste a list of numbers for its count, sum,
+                        mean, standard deviation, quartiles, median and more, with a histogram and a box plot; pairs
+                        of numbers for their correlation and a curve fitted to them, a line, quadratic, cubic, exponential,
+                        power, logarithmic or logistic; and tests of hypotheses: t and z, paired t, proportions, χ² of
+                        goodness of fit and of independence, ANOVA and correlation.</p>
+                </div>
+                <label class="switch" title="Statistics">
+                    <input type="checkbox" id="panel-stats">
+                    <span></span>
+                </label>
+            </div>
+            <div class="option">
+                <span class="option-icon screen-icon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M4.3 3.2h7.4a1.3 1.3 0 0 1 1.3 1.3v8.4a1.3 1.3 0 0 1-1.3 1.3H4.3A1.3 1.3 0 0 1 3 12.9V4.5a1.3 1.3 0 0 1 1.3-1.3z" stroke-width="1.5"></path>
+                        <path d="M5.3 1.6v3.2M8 1.6v3.2M10.7 1.6v3.2M5.6 8.4h4.8M5.6 11.2h3" stroke-width="1.5"></path>
+                    </svg>
+                </span>
+                <div class="option-text">
+                    <h3>Notes</h3>
+                    <p>A button at the top left of the display for notes of your own: a line that ends in = shows its
+                        answer, rent = 1200 lets the lines below use rent, and a line that starts with [ ] has a box to
+                        tick. On the website they stay in this browser.</p>
+                </div>
+                <label class="switch" title="Notes">
+                    <input type="checkbox" id="panel-notes">
+                    <span></span>
+                </label>
+            </div>
+        </div>
+
+        <div class="features" data-tab="guide">
+            <h2 class="logo title">Features</h2>
+            <ul>
+                <li>Light, super fast and nothing leaves your browser.</li>
+                <li>Equation line: the display shows the whole equation while you type it. After the equation sign
+                    it shows the result, with the finished equation on a small line above.</li>
+                <li>History: click the clock at the top left of the display to see your past calculations. Insert
+                    an equation or a result into the display again, copy it, or delete it. It is kept when you close the calculator. Export, the arrow beside Clear, copies it all as text or saves it as a CSV file for a spreadsheet, or as a text file. Its Variables tab holds the letters A to J; see below.</li>
+                <li>Notes: the folded page after Statistics, at the top left of the display, keeps notes of your own, and pops out as the other panels do. A line that ends in = shows its answer, rent = 1200 lets the lines below use rent, and a line that starts with [ ] has a box to tick. What the instant answers read, a chemical formula, a quantity to convert, a date or an equation, is underlined: its answer shows over it, to add to the note, copy or open in its tool, and Tab adds it. A line Total = adds up the answers above it, back to an empty line; popped out and in Advanced mode, the bar has Total and Print as well. Code on lines selected, on an empty line, or ``` and Enter makes a block of code, coloured as code, with no answers in it. Text typed between two backticks, `like this`, becomes code. The = button of the note turns the answers off, for plain text. In the extension they sync to each browser signed in to your account; on the website they stay in this browser. Each note has a bar of bold, italic, strikethrough, code and headings, checklists, bulleted and numbered lists (Tab moves an item in, Shift+Tab out), undo and redo, and Save, as text or Markdown. Export at the top copies every note or saves them, as one file or a .zip of a file for each. Pin a note to keep it at the top of the list; the search finds a word in any of them.</li>
+                <li><kbd class="k k-red">DEL</kbd> button (or Backspace) to take back the last key you pressed, one key at a time.</li>
+                <li>Cursor: click into the equation, or use the arrow keys, to fix a number or an
+                    operator in the middle of it. Back at the end, the calculator goes on as before.</li>
+                <li>Formulas and constants: some hundred formulas to fill in and eighty constants of math and
+                    science. See the "Formulas and Constants" section below.</li>
+                <li>Converter: units of length, area, volume, mass, temperature, force, density, current and more, dates and
+                    time zones. See the "Converter" section below.</li>
+                <li>Graph: functions, equations, inequalities, sequences, slope fields and points drawn, with their roots, highs, lows and
+                    crossings. See the "Graph" section below.</li>
+                <li>Numbers: matrices up to 10 × 10 and their eigenvalues, vectors, complex numbers, bases and bits, Gray code, truth tables, text and its
+                    codes, IEEE 754, prime factors, modular arithmetic, primes, exact numbers, fractions and rounding.
+                    See the "Numbers" section below.</li>
+                <li>Solve: every root of an equation, in exact form as well, inequalities, turning points,
+                    polynomials, linear systems, two curves, integrals, slopes, sums, limits, Taylor series,
+                    differential equations, probability, confidence intervals, money over time, NPV and IRR, loans and savings, bonds and depreciation, and geometry. See the "Solve" section below.</li>
+                <li>Statistics: count, sum, mean, standard deviation, quartiles, median and more of a list of numbers,
+                    the curve of best fit of pairs of them, and tests of hypotheses. See the "Statistics" section below.</li>
+                <li>Chemistry: the periodic table, each element's data and its atom drawn, popped out as big as the page; molar mass,
+                    equations balanced with redox, amounts and the limiting reactant, empirical formulas, names and formulas,
+                    oxidation numbers, ions, molarity, dilution, freezing and boiling points, pH, weak acids, buffers, solubility,
+                    the gas laws, heat and half-life.</li>
+                <li>Physics: circuits and electronics, transistors, the 555, filters and decibels; motion and rotation, forces, collisions, energy, torque, gravitation,
+                    charges, magnets and induction; waves, interference and light; heat, engines and fluids; and modern and quantum physics, E = mc²,
+                    binding energy, relativity, uncertainty, tunnelling and decay; many drawn. See the "Physics" section below.</li>
+                <li>Biology: genetics, Punnett squares, Hardy–Weinberg, χ², gene maps, epistasis, genetic risk and blood groups; DNA and RNA,
+                    translation, alignments, primers, CRISPR guides, digests and gels; proteins, enzymes and dose–response; the lab's dilutions,
+                    buffers, cell counts and qPCR; cells and membranes; health, from diagnostic tests to drug levels; and ecology and evolution,
+                    populations, diversity and trees; most drawn. See the "Biology" section below.</li>
+                <li><kbd class="k">mod</kbd>, <kbd class="k">gcd</kbd> and <kbd class="k">lcm</kbd> on the <kbd class="k">2nd</kbd> layer of <kbd class="k">%</kbd>, <kbd class="k"><sup>n</sup>C<sub>r</sub></kbd> and <kbd class="k"><sup>n</sup>P<sub>r</sub></kbd>.</li>
+                <li><kbd class="k">floor</kbd> and <kbd class="k">ceil</kbd> on the <kbd class="k">2nd</kbd> layer of <kbd class="k">abs</kbd> and <kbd class="k">x!</kbd>, side by side, and <kbd class="k">round</kbd> on that of <kbd class="k">Rand</kbd>: a number to the whole number below or above it, and to the nearest, half away from 0. They can be pasted too, with trunc, which goes toward 0: floor(7.5) = 7.</li>
+                <li data-t><kbd class="k">e</kbd> beside <kbd class="k">&pi;</kbd>; <kbd class="k">e<sup>x</sup></kbd>, <kbd class="k">2<sup>x</sup></kbd>, <kbd class="k">10<sup>x</sup></kbd>, <kbd class="k">log<sub>2</sub></kbd> and <kbd class="k">log<sub>y</sub></kbd> (the logarithm to any base: 8 log<sub>y</sub> 2 = 3) on the <kbd class="k">2nd</kbd> layer of <kbd class="k">ln</kbd>, <kbd class="k">e</kbd>, <kbd class="k">log</kbd>, <kbd class="k">&radic;</kbd> and <kbd class="k">y<sup>x</sup></kbd>; the cube root <kbd class="k"><sup>3</sup>&radic;</kbd> beside <kbd class="k">&radic;</kbd>, <sup>3</sup>&radic;27 = 3, and the root of any degree <kbd class="k"><sup>x</sup>&radic;y</kbd> on its <kbd class="k">2nd</kbd> layer.</li>
+                <li>Degrees, minutes and seconds: the <kbd class="k">°′″</kbd> key shows results as 36°52′11.63″, and DMS in the display shows it is on. Paste an angle written so, 12°30′15″, 12°30'15" or 51°30′26″N: alone it shows as written, and DMS turns on. In an equation it is a number of degrees, and sin, cos and tan of it are worked out in degrees whatever the unit in use: sin(30°) is 0.5 in Rad as well. The converter has degrees, minutes and seconds among its angles too.</li>
+                <li>Fraction mode: the <kbd class="k">a/b</kbd> key draws each division as a fraction while you type, and shows results like
+                    0.75 as 3/4.</li>
+                <li>Number format: Fix, Sci or Eng notation with Auto or 0 to 9 decimal places, and thousands separators: 1,234.5, 1 234.5, 1.234,5
+                    or 1 234,5. With the last two the decimal mark is a comma: the point key types it, and what you copy
+                    and paste is written so too. <kbd class="k">MODE</kbd> goes from one notation to the next; the places and the
+                    separators are on the Options tab.</li>
+                <li>Function keys before the number, √ 9, as most calculators do; x², x³, x!, 1/x and % go after
+                    it or before it, 5 x² or x² 5. A key of two numbers pressed first, as nCr, takes the last result.</li>
+                <li>Memorizes not only the display if turned off/on but also all other states.
+                    It's even possible to continue a calculation sequence after turning computer off/on.</li>
+                <li> Full Keyboard support: See "Keyboard Support" section below.</li>
+                <li>Click the <kbd class="k k-help">?</kbd> button at the top of the calculator to show or hide this page on a small screen.</li>
+                <li>Copy/Paste from/to display with Ctrl+C and Ctrl+V, or right-click the calculator and choose
+                    Copy or Paste.
+                    You can paste a whole equation, such as 2 + 3 × sin(30), not only a number.</li>
+                <li>Ctrl+Z (⌘Z on a Mac) undoes the last change to the equation: a key, DEL, a paste or a mode.
+                    Ctrl+Shift+Z redoes it.</li>
+                <li>Search, the magnifier beside the history at the top left of the display, and under the calculator on the rail
+                    of the tools, finds anything in them: a card, a formula, a constant, an example of the graph, an element or a
+                    group of units, by its name, what it does or its tips. Enter or a click goes there, with the card open: in its
+                    panel over the keys, or popped out beside the rail; the arrows go along the list. Ctrl+K (⌘K on a Mac) opens it.</li>
+                <li>Ten letters, A to J, each keep a value, as on a TI or a Casio. Alt+A (Option+A on a Mac) is
+                    STO→ A: type 5 + 3, press Alt+A, and 8 is kept in A; <kbd class="k">&gt;</kbd> then Shift+A does the same. Shift+A to Shift+J put a letter
+                    in the equation, 2A + B, worked out with what it holds. The Variables tab of the history has a card for each:
+                    type a value in its box, STO keeps the result of the line in it, and its arrow puts it in the equation; Clear
+                    sets every one back to 0. A
+                    right-click on the display, a value of a panel or the history has Store in Var; on the display, Insert Var puts one in. They work in pasted text,
+                    the graph, the solver, and every box that takes a number: a formula's, the converter's, the graph's and the
+                    numbers'; hover a box to see what its variables hold. EE shows as ᴇ, 5ᴇ3, so 2E is 2 × E.</li>
+                <li>Dynamic font-size in display to keep numbers as readable as possible. An equation that is still
+                    too long can be dragged left and right.</li>
+                <li>Real sci-calc-style calculations, so 1+2*3=7 (... not 9 like with others),<br>
+                    and 1*(2+3)=5=25 (... not 8 like with other calculators).</li>
+                <li>Parentheses can be nested up to 29 levels deep.</li>
+                <li>No need to close parentheses if equation sign follows anyhow.</li>
+            </ul>
+
+
+        </div>
+
+        <div class="features" data-tab="guide">
+            <h2 class="logo title sub">Formulas and Constants</h2>
+            <p>Click <i>f</i>x at the top left of the display. It has two tabs, Formulas and Constants. It
+                opens on Formulas the first time, then on the tab you used last; Reset all puts it back on Formulas. Formulas
+                and Constants each have a search: type a few words, area circle or interest, and only what has them
+                all is listed. Enter in the search opens the first one found.</p>
+            <ul>
+                <li>Some hundred formulas, by group: algebra, geometry, trigonometry, motion and forces, matter and
+                    energy, waves and light, electricity, chemistry, statistics, money and everyday ones. The
+                    quadratic formula, the volume of a sphere, the law of cosines, Newton's second law, Ohm's law,
+                    pH, compound interest, a loan payment, a price after discount, body mass index or a bill split
+                    among friends.</li>
+                <li>Rest the pointer on a formula to see what it gives, what each of its letters stands for and an
+                    example: a = 1, b = −3, c = −4 gives 4.</li>
+                <li>Click a formula for a box for each of its letters. A result in the display is already in the
+                    first box, to start from. Enter in a box goes on to the next empty one.</li>
+                <li>Insert, or Enter once all are filled, puts the formula into the display with its letters filled
+                    in, as an equation you can still change before =. Into an equation you are typing it goes in
+                    brackets, as one part of it.</li>
+                <li>Values with no answer stay in the boxes, and the formula says why in place of Error: "No real
+                    roots: b² − 4ac is below 0."</li>
+                <li>A formula with angles takes them in the unit in use, Deg, Rad or Grad, and says so under its
+                    boxes.</li>
+                <li>A formula of physics has In Physics beside Insert: its card in the Physics panel opens with what you
+                    typed, where any of its letters is worked out from the others.</li>
+                <li>A formula of money has In Finance beside Insert: Compound interest, Continuous compounding, Regular savings, Loan payment,
+                    Present value and Split a bill open their card in the Finance tab of Solve with what you typed, and what more it gives.</li>
+                <li>Some eighty constants, by group: math, universal, atoms and particles, heat and chemistry, and
+                    Earth and space. π, e and the golden ratio, the speed of light, the Planck, Avogadro and
+                    Boltzmann constants, the mass of the Earth, the Moon, Mars and the Sun, a light-year and more,
+                    those of physics from CODATA 2022. Each shows its symbol, its value and its unit; click one to
+                    put it into the equation as a number, in full and not only the 12 digits shown.</li>
+            </ul>
+        </div>
+
+        <div class="features" data-tab="guide">
+            <h2 class="logo title sub">Converter</h2>
+            <p>Click the arrows at the top left of the display. Each kind of unit has a card, as the tools of the
+                solver have: open one, type a value and pick its unit, and the card shows it in all the other units of
+                its kind at once, worked out as you type. The search above the cards finds a kind by its name, or by
+                the name or symbol of a unit: mile finds Length, and opens it from miles.</p>
+            <ul>
+                <li>Twenty-eight kinds: length, area, volume, mass, temperature, speed, time, data, pressure, energy,
+                    power, angles, fuel economy, force, torque, density, frequency, acceleration, flow rate, electric
+                    current, voltage, electric charge, resistance, capacitance, inductance, magnetic field, momentum
+                    and radioactivity. From nanometers to light-years, teaspoons to US and UK
+                    gallons, kilobytes to tebibytes, calories to kilowatt-hours, horsepower, knots, miles per
+                    gallon to liters per 100 km, pound-feet to newton meters, and mAh to coulombs.</li>
+                <li>The result in the display is the value to start from.</li>
+                <li>Click a converted value to put it into the equation. An empty value is 1.
+                    Right-click one to copy it, alone or with its unit.</li>
+                <li>Exact where a unit is defined exactly: an inch is 2.54 cm, a pound 0.45359237 kg. Very large and
+                    very small values are shown as powers of 10.</li>
+                <li>An angle can be typed and shown in degrees, minutes and seconds, 36°52′11″, as well as in
+                    degrees, radians, gradians and turns.</li>
+                <li>The card open, and the value and unit of each card, stay for the next time.</li>
+            </ul>
+            <p>The Dates tab beside Units has four cards, each opened with a click. Dates are written as your
+                region writes them, 14/10/2026 in the UK and France, 14.10.2026 in Germany, 10/14/2026 in the US,
+                and typed so, or as 14 Oct 2026 or 2026-10-14. A click in a box of a date, its button or the arrow
+                down opens its calendar, its weeks starting on your region's first day; an empty box is today. In
+                the calendar the arrows go a day or a week, Page Up and Page Down a month, and Enter chooses.</p>
+            <ul>
+                <li>Time between dates: first the years, months and days, 29 February 2000 to 14 October 2026 being
+                    26 years, 7 months, 15 days; then the whole of it in each unit, 26 years, 319 months, 1,389 weeks,
+                    9,724 days, the weekdays, Monday to Friday, both dates in, and the hours, each below 0 where the
+                    second date is before the first.</li>
+                <li>Add or subtract time: a date some years, months and days on, below 0 to go back, with its weekday,
+                    its day of the year and its week by ISO 8601. The years and months go first, and a month from
+                    31 January is the last day of February.</li>
+                <li>Unix time, one way or the other. Unix → Date: the date and time of a Unix timestamp, 1700000000
+                    being Tuesday 14 November 2023, 22:13:20 UTC, one of 13 digits being of milliseconds, in UTC, in the
+                    time here and in ISO 8601. Date → Unix: the timestamp of a date and a time, 14:30 or 2:30 pm, in
+                    UTC or the time here.</li>
+                <li>Time zones: the time now, to type over, and the same time in another place: pick From and To in
+                    their lists, which a letter jumps along. 9:00 in New York is 22:00 in Tokyo, with each offset from
+                    UTC and how far ahead or behind it is; summer time is as each place has it today.</li>
+                <li>Click a number among the results to put it into the equation. The tab and the dates stay for
+                    the next time.</li>
+            </ul>
+        </div>
+
+        <div class="features" data-tab="guide">
+            <h2 class="logo title sub">Graph</h2>
+            <ul>
+                <li>Click the curve at the top left of the display and type a function of x, as you would paste it:
+                    x^2 – 3, 2sin(x), 1/x or sqrt(x). The + at the top adds a box for another curve, up to 25,
+                    each in its own color, and the × in a box removes its curve.</li>
+                <li>Besides the functions of the keys, a box takes sec, csc and cot, sign(x), the least and the largest of a few,
+                    min(x, 2) and max(x, 0, -x), with ; between them where the decimal mark is a comma,
+                    and a logarithm of any base typed as log_5(x). In Rad, the grid of a curve of an angle goes by π: π/2, π, 2π.</li>
+                <li>A list in square brackets draws a curve for each of its numbers, in one color: [1, 2, 3]x is three lines, [-2...2] five, and
+                    two lists go side by side, [1, 2]x + [0, 5]. Click any of them, or go up and down to it with ↑ and ↓.</li>
+                <li>A sum, a product and an integral take what they are of, its letter, and where it goes from and to: sum(1/k^2, k, 1, x),
+                    prod(k, k, 1, 5) and integral(cos t, t, 0, x), or Σ, ∏ and ∫ in their place. Its letter gets no slider; a sum goes by whole numbers.</li>
+                <li>Any other letter than x gets a slider: in a x^2 + b, drag a and b to see the curve change, or
+                    type their values and the ends of the slider; ▶ plays a slider, its value going from one end to
+                    the other and back with the curve, until you pause it.</li>
+                <li>Dots mark where a curve is 0 (its roots), its highs and lows, where it bends the other way (its
+                    inflection points), where it meets the y axis, and where two curves cross.</li>
+                <li>Drag to move the graph, scroll, pinch or use + and – to zoom, and the crosshair to go back to
+                    the start.</li>
+                <li>Point at a curve or a dot for its x and y, a round number near it going to it, 2 and not 2.04;
+                    click it for a popup where a click on its x or y puts it into your calculation (the popup goes
+                    three and a half seconds after the mouse is off it, and at once as you zoom, the point and its tangent
+                    staying; click the point to see it again), and on a curve the slope there as well, its tangent
+                    dashed across the graph. The arrow keys then trace it: ← and → move it along its curve,
+                    stopping at a root or a crossing, Shift ten times as far, and ↑ and ↓ take it to the curve
+                    above or below. Without a mouse, Tab to the graph and the first arrow starts at its middle;
+                    a screen reader says each point as it goes, Root, x = 2, y = 0, and its curve.</li>
+                <li>The gear, at the top beside the graph, opens its settings: type where x and y go from and to,
+                    and by what step the grid goes, 0.5 or π/2, else it suits the view; and switch how it is drawn.
+                    Same scale makes a unit of x as long as one of y, so a circle is round, however you zoom; for a
+                    curve of an angle in Deg, a radian of x as long as 1 of y, and in Rad the grid of x by numbers, not π. Grid and Minor grid show the lines, the
+                    axes keeping a mark at each number without them, and Polar grid circles and rays in their place;
+                    Log scale puts x or y on a log scale, 0.01, 0.1, 1, 10 and 100 as far apart, its lines at 2 to 9 between
+                    them, for growth, decay, pH or decibels, as its examples show; only above 0, without same scale or the polar grid;
+                    Axes and Axis numbers each axis and its numbers, x and y apart; Arrows go at None, One end of each
+                    axis or Both; Lock view stops a drag, the wheel and a pinch from moving it; and the axes
+                    can be named, t and distance. Reset puts them all back as they start and closes them, as a click on the graph does. Off the curves, a click gives the x
+                    and y of that place.</li>
+                <li>For the area under a curve, press the button with a shaded curve, under the zoom buttons, and
+                    drag along the curve from one x to another: the area to the x axis is shaded, below the axis
+                    counted down; started between two curves, it is the area between them; an end near a root or a
+                    crossing goes to it, else to a round number, and its popup inserts the area; type in its From x
+                    and To x for ends of your own. The graph does not move as you drag, but held at its left or right
+                    side it slides on that way, the area growing with it. The button stays pressed for another
+                    area, until you press it again, double-click the graph, Esc, or zoom, home or the view.</li>
+                <li>Click a curve's y′ to draw its slope, the derivative, dashed in its color, or type d/dx before
+                    a function for its slope as a curve of its own: d/dx(x^2) is 2x.</li>
+                <li>An equation of x and y is drawn too, where its two sides are equal: x = 3, x^2 + y^2 = 25, x =
+                    y^2, its letters with sliders as well; point at it or click it as at a curve, for its x, y and
+                    slope, where it meets the axes and crosses a curve marked, and trace it with ← and →.</li>
+                <li>An inequality is shaded where it is true: y &lt; x^2, x^2 + y^2 &lt;= 9, x &gt; 2, its line
+                    dashed for &lt; and &gt;, as its edge is not in it; two at once, 1 &lt; x &lt; 3, where both
+                    are.</li>
+                <li>A polar curve, r = 2sin(3θ), and a parametric one, (cos t, sin t), go once round, or as far as
+                    {from, to} after them says, r = θ {0, 6π}; click one for its θ or t, and trace it.</li>
+                <li>A sequence is drawn as a dot at each whole n: a(n) = a(n – 1) × 1.05 {a(1) = 100}, each term of the ones before it, its first terms in braces after it as a polar curve has its range; a(n) = a(n – 1) + a(n – 2) {a(1) = 1, a(2) = 1}; or a(n) = 2n + 1, of n alone. n goes from the first term given, or 1, for 50 terms, or as two numbers in the braces say, {1, 100}, up to 10000 terms. Any lowercase letter but x, e and i names one, and the same letter alone is still a slider. Point at a dot or click it for n and a(n), and ← and → go from term to term; a term too large to draw stops it, and one of a term before the first given is said in the note.</li>
+                <li>A slope field is drawn from dy/dx = x – y, or y′ = x – y, its slope a function of x and y: a short line at each place of a grid, at the slope there. The places its solutions start go in braces after it, dy/dx = x – y {y(0) = 1, y(0) = -2}, and each solution is drawn through its start, by the steps of Runge and Kutta; a click off the curves adds the one through there to the braces, and taking it out of them takes it away. Point at a solution or click it for x, y and its slope, and ← and → go along it; where one stops, as -x/y does where it goes straight down, the note says why.</li>
+                <li>Type points, (1, 2), (2, 4.1), (3, 5.9), and their fit draws the line nearest them, with its
+                    r²; click fit again for a parabola, an exponential (a · bˣ), a power and a logarithm, or the
+                    table button beside it to type them in rows of x and y. Name a point with a capital letter, A = (2, 4)
+                    or P1 = (a, b), and its name is shown beside it, kept as it is dragged.</li>
+                <li>Fit a model of your own to points: type it in a box below them with ~ in place of =, y ~ a x^2 + b,
+                    y ~ a e^(k x) or y ~ a sin(b x + c), and its letters are found, the values that bring it nearest
+                    the points, as Desmos does; they are shown below the sliders with r², and a click on one puts it
+                    into your calculation. It fits again as the points change, dragged too.</li>
+                <li>Drag a point to move it: its numbers in the box follow, to round ones near where you let go,
+                    and the fit with it. A point of sliders, (a, b) or (a, 2), moves with them, and dragged it sets
+                    them: a letter alone is moved by the drag, so (a, 2) goes only across, and (2a, a^2) stays.</li>
+                <li>Name a function, f(x) = x^2, and other boxes can use it: f(x) + 1, f(2x), or its slope f'(x)
+                    and f''(x).</li>
+                <li>Inequalities in braces keep a curve to where they hold, x^2 {0 &lt; x &lt; 3}, sin(x) {y &gt;
+                    0}; with a colon a function goes in pieces, {x &lt; 0: -x, x^2}, the first that holds.</li>
+                <li>Where two equations cross is marked, and the area button finds the area inside an equation or
+                    an inequality too, as of x^2 + y^2 = 25.</li>
+                <li>Undo and redo, the arrows beside Clear, or Ctrl+Z and Ctrl+Shift+Z (⌘Z on a Mac), take back a
+                    change of the graph and do it again: what you typed, a curve removed, Clear, a slider, a setting or a
+                    point dragged; moving and zooming the view are not changes.</li>
+                <li>Click a curve's colored dot to hide it and again to show it; click the ▾ beside it, right-click it, or hold it on a touch
+                    screen, for its color, by its shade, hue or hex, or Auto for its own, and its line, solid, dashed or dotted, thin or thick, and to label points with their x and y. The share button at the lower right
+                    copies a link that opens the same graph, its curves, sliders, view and settings, for anyone to
+                    open on the website, nothing sent anywhere; copies it as a picture, or saves it as PNG or SVG, with
+                    its functions; or saves its table as CSV. Right-click the graph for the same.
+                    Pop out, the arrow out of a box beside Clear, makes the graph big: all of the window
+                    on the website, where pop in or Esc makes it small again, and in a window of its own beside the
+                    calculator in the extension.</li>
+                <li>The Table tab lists x and the y of each curve, and of a sequence its terms, n by 1 where there are only sequences, from a start by a step; left empty, they follow
+                    the view of the graph. Click a value to put it into your calculation.</li>
+                <li>The Examples tab has graphs to try, by group as the constants are: functions, sliders,
+                    equations, inequalities, polar and parametric curves, sequences, slope fields, pieces, functions named and points, then, last,
+                    fun pictures that move. Click
+                    one, or search and press Enter, and it is drawn in place of your curves.</li>
+                <li>Functions of an angle follow Deg, Rad or Grad.</li>
+            </ul>
+        </div>
+
+        <div class="features" data-tab="guide">
+            <h2 class="logo title sub">Numbers</h2>
+            <p>Click the brackets with an i at the top left of the display. It has cards as the solver has, on four
+                tabs. Click a result, or a number of a matrix, to put it into your calculation; rest the pointer on a result
+                to see it in full, with Insert and Copy. Each card's Example types one in to start from, and where it is
+                drawn, its drawing comes first: two vectors as arrows, complex numbers on the plane, a number rounded on its line.</p>
+            <ul>
+                <li>Matrix has a matrix of up to 10 × 10, its determinant, rank, inverse, transpose and power n, and
+                    the sum and products of two; its eigenvalues, real or complex, drawn on the plane, its characteristic polynomial and
+                    its eigenvectors; A x = b, linear equations of up to ten unknowns, all of their answers where
+                    there are many, x = p + t v, and the nearest by least squares where there are none; its rows
+                    reduced, its rank and null space; P A = L U and A = Q R. From 6 columns on its boxes and its results are smaller, to fit the card, each number of a result to as many digits as fit, the whole of it shown as you point at it; the eigenvalues of a matrix larger than 4 × 4 are found by the QR algorithm, and where a matrix is badly conditioned, as the 10 × 10 Hilbert matrix is, the note says how few digits of its inverse, determinant or answers can be trusted. A whole matrix pastes into a box of one, from there right and down: a block of cells copied from a spreadsheet, lines of numbers, or [1 2; 3 4] and [[1, 2], [3, 4]], the matrix made as big as it needs to be; and Copy on a matrix of results copies it, to paste into a spreadsheet or back into a box for the next step. And of two vectors, 1, 2, 3, their dot
+                    and cross products, lengths, the angle between them and the projection of one on the
+                    other.</li>
+                <li>Complex works out a complex number, (2 + 3i)(1 – i), sqrt(-4) or 2∠30 in polar form, for its
+                    real and imaginary parts, length, angle and conjugate and as r e^(iθ), and the n-th roots of one,
+                    each drawn on the plane; the roots of a polynomial of complex coefficients, x^2 + (1 + i)x + 2i;
+                    and the AC impedance of a resistor, a coil and a capacitor in series or side by side at a
+                    frequency, its size and phase, their reactances and the frequency of resonance, a value typed
+                    with a prefix as well, 4.7k, 10m or 100µ.</li>
+                <li>Integer has the prime factors of a whole number of up to 20 digits, 360 = 2³ × 3² × 5, its factor tree drawn, whether
+                    it is prime, and its divisors; the GCD and LCM of two numbers or more; a mod m, a^b mod m, the
+                    inverse of a and every x of a x ≡ b (mod m), and the Chinese remainder theorem, 2 mod 3, 3 mod 5;
+                    a calculation to every digit, 100!, 2^200, 50 nCr 25, fib(300); the primes before and after a
+                    number, π(n), the n-th prime and the primes from a to b; a fraction, a decimal or 0.1(6) as a
+                    fraction, drawn as pies, a decimal with the part that comes again in brackets and a continued fraction; and a
+                    number rounded to d places, half away from 0, down, up and toward 0, and to d significant
+                    figures.</li>
+                <li>Computer works out whole numbers as they are kept in 8, 16, 32, 64 or 128 bits: decimal, 0xFF,
+                    0b1010 or 0o17, with + – × ÷, mod, AND, OR, XOR, NOT, shifts and ROL and ROR, shown in decimal,
+                    hexadecimal, octal and binary, and its bytes big-endian, little-endian and swapped. Bits shows each bit of a number, to turn over with a click, and
+                    how many are 1; IEEE 754 shows a number as a double and a float, 0.1 = 0x3FB999999999999A, what
+                    it is to its last digit, its bits drawn, and the number of the bits of one. Truth table works out a function of logic of up to
+                    8 variables, AB + A'C or Σm(1, 3, 5) + d(7): its truth table, minterms and maxterms, and it made as small as it can be as a sum of
+                    products and a product of sums, its Karnaugh map drawn with each product ringed; Gray code gives a number's Gray code and back,
+                    the codes about it drawn. Any base writes a number of any base
+                    from 2 to 36 in another, the digits after its point as well, 0.1 as 0.0(0011) in base 2; Text and
+                    codes gives the code points, UTF-8 and UTF-16 of a text, é = U+00E9 = C3 A9, and a text of
+                    them; IP subnet gives the network of an IPv4 address, 192.168.1.10/24 or with its mask, its bits drawn: its
+                    network and broadcast addresses, mask, first and last host and how many hosts; or of an IPv6
+                    address, 2001:db8::1/48: the address in full and written short, its first and last address, how
+                    many addresses and /64 networks, its kind and its name for reverse DNS; UUID makes five new
+                    UUIDs of version 4, random, or of version 7, in order by time, each to copy, and reads one for
+                    its version, variant and the time it was made; Base32, 58, 64 and 85 writes a text in Base32, as
+                    the keys of two-step sign-in are, in Base58, as Bitcoin addresses are, in Base64, and in that of
+                    web addresses, or in Ascii85, and reads one back; and Hashes gives the MD5, SHA-1, SHA-256,
+                    SHA-512 and CRC-32 of a text, and checks a hash pasted against them.</li>
+            </ul>
+        </div>
+        <div class="features" data-tab="guide">
+            <h2 class="logo title sub">Solve</h2>
+            <p>Click x= at the top left of the display. Each tool is a card: open it, type in its boxes, and it is
+                worked out as you type. Click a result to put it into your calculation, or rest the pointer on it to see it
+                in full, with Insert and Copy. Example types one in to start from. A graph comes first in the results: an
+                equation's two sides and its roots, where an inequality holds shaded, two curves crossing, the area of an
+                integral, the tangent, a limit, a series against its function, each term of a sum; a distribution with its chance
+                shaded, the bars of a count; and a loan, savings, a bond or an asset over the years.</p>
+            <ul>
+                <li>Solve finds every root of an equation of x, x^3 = 2x + 1 or sin(x) = 0.5 (From and To say where
+                    to look), where an inequality holds, x^2 – 4 &gt; 0 as x &lt; –2 or x &gt; 2 and in intervals,
+                    the real and complex roots of a quadratic,
+                    a cubic, a quartic or a polynomial of any power up to 30, typed as (x – 1)(x + 2)^2 or as its
+                    coefficients, x, y and z of two or three linear equations, and x and y where two curves meet,
+                    x^2 + y^2 = 25 and x + y = 7. A root that has an exact form shows it as well: √2, (1 + √5)/2,
+                    π/6, ln 2.</li>
+                <li>Calculus has the derivative of a function written out, x^3 sin(x) as 3x² sin(x) + x³ cos(x),
+                    and the derivative of that, its value and slopes at x and the tangent line there; the turning
+                    points of a function, its highs and lows; where it rises and falls, where it bends up and down,
+                    and its inflection points; the integral of a function from a to b, an end of inf going on without
+                    end, its exact form, √π or 1/3, and the function's average there; sums and products for n from a to b, b inf as well, 1/n^2 from 1 on as
+                    π²/6; the limit of a function as x comes to a, from below and above, sin(x)/x at 0 or
+                    (1 + 1/x)^x at inf; its Taylor series about a, sin x as x – x³/6 + x⁵/120 – …; the area between
+                    two curves and the length of one from a to b; and y at x of a differential equation, y′ = x + y
+                    with y(0) = 1.</li>
+                <li>Geometry has a triangle of any three of its sides and angles, one a side at least, each angle A across
+                    from its side a: the rest, its area, perimeter, heights and the radii of its circles inside and round
+                    it, and it drawn; two sides and an angle not between them may make two triangles, which are both given.
+                    And the area and perimeter of a circle, rectangle, trapezoid, ellipse, sector or regular polygon; the
+                    volume and surface of a sphere, cylinder, cone, box or square pyramid; the distance, midpoint and line
+                    of two points; the circle through three points; and the area, perimeter and centroid of a polygon of its
+                    corners. Each is drawn to scale first, with its sizes or points named, a solid seen a little from
+                    above. Angles are in the unit in use, Deg, Rad or Grad.</li>
+                <li>Probability has the normal distribution's chances, density and inverse; Student's t, χ² and F,
+                    their chances, p-values and the value for a chance; binomial, Poisson, geometric and
+                    hypergeometric chances; exponential and uniform ones; confidence intervals of a mean and of a
+                    proportion; and random whole numbers.</li>
+                <li>Finance works money out as a BA II Plus or an HP 12C does. Time value of money takes N, I/Y (a percentage a year), PV, PMT and FV, with the payments a year and each at the end of its period or at its start: leave one of the five empty and it is worked out, with all the money paid and the interest. Money received is above 0 and money paid below 0, so a loan of 200000 is PV = 200000 with PMT below 0; where the signs cannot balance, the note says so. NPV and IRR takes a rate and cash flows, one to a line or apart as the statistics list is, the first at the start: their net present value, internal rate of return, the one nearest 10% where the flows change sign more than once, and payback period. Loan calculator gives a loan's payment, its interest and a table of each year or, up to 600 rows, each payment, of the interest, the principal and what is left; Copy table copies it for a spreadsheet. Savings growth gives what money saved grows to, with interest m times a year and an amount added each period at its end or start if you like, all put in, the interest and a table of each year. Interest rates turns an APR into its APY for m periods a year, ∞ as well, and back, the APY against how often drawn. Bond price and yield takes the face value, the coupon a year, the years left and the coupons a year: leave one of Price and Yield empty and it is worked out, with the current yield and Macaulay and modified duration; years that are not whole coupons give the accrued interest and the dirty price as well. Depreciation gives what an asset loses each year down to its salvage value, by the straight line or the double declining balance, with a table of each year. Break-even gives the units to sell to cover the fixed costs and a profit if you like, what they sell for and the margin of each. Inflation brings an amount on by a rate a year, and back to money of today. Percentage change gives the change from one number to another, as a percentage of each: of a cost and its price, the markup and the margin. Mortgage gives what a home costs each month, the loan's payment with the property tax, the home insurance, PMI and HOA fees, PMI while less than 20% is put down, until the loan is down to 78% of the price; all the interest, all paid and a table of each year. Credit card payoff gives the months a payment pays a balance off in, or the payment that pays it off in so many months, with the interest and the last payment. Retirement gives what money saved, with an amount added each month, comes to at retirement, and in money of today, the most to draw each month for it to last to an age, the age a draw lasts to, and the savings at each age drawn. Salary and hourly pay turns pay by the hour, day, week, month or year into each of the others, with overtime if you like. Tip and split gives the tip, the total and what each pays, rounded up if you like, the odd cent said. Fuel cost gives the fuel and the cost of a trip of a car's economy in L/100 km, km a litre or miles a US or UK gallon, a km or a mile, there and back and split. Money is shown to the cent; a click or Insert puts it in with every digit.</li>
+                <li>A box of a number takes a calculation too: pi/4, sqrt(2). What you typed stays for the next
+                    time.</li>
+            </ul>
+        </div>
+
+        <div class="features" data-tab="guide">
+            <h2 class="logo title sub">Statistics</h2>
+            <p>Click the bars at the top left of the display and type or paste a list of numbers, a column from a
+                spreadsheet as well. Click a result to use it in your calculation, or rest the pointer on it for what it is
+                and its value in full, with Insert and Copy. The list finds what is between
+                its numbers by itself; choose new lines, tabs, spaces, commas, semicolons, pipes or colons at the
+                top of the panel instead, and a number written 1,234.5, 1 234,5 or $1,200 is read whole.</p>
+            <ul>
+                <li>List gives the count, the sum and the sum of squares, the mean, the standard deviation of a
+                    population (σ) and of a sample (s), the variance s², min, the quartiles Q1 and Q3, the median, max,
+                    the range, the interquartile range and the mode. The quartiles are found as a TI-84 finds them:
+                    the medians of the halves below and above the median, the median in neither. Above the results, a
+                    histogram of the numbers and their box plot.</li>
+                <li>Pairs takes x and y on each line, 1 2 or 1, 2, or two columns pasted from a spreadsheet, for
+                    their means, standard deviations, sums, Σxy and covariance, Spearman's ρ, and the curve of best fit
+                    by least squares of the kind chosen under the box: linear, y = a + bx, with its slope, intercept,
+                    correlation r and r²; quadratic; cubic; exponential, y = a · bˣ; power, y = a · xᵇ; logarithmic,
+                    y = a + b ln x; or logistic, y = c / (1 + a e^(–bx)). Its equation is beside the choice, and it is
+                    drawn through the pairs above the results.</li>
+                <li>Tests has a card for each test of a hypothesis, as a TI-84's STAT TESTS: the t-test of one sample,
+                    of its numbers or of its mean, s and n; the t-test of two samples, Welch's or pooled; the paired
+                    t-test, a pair on each line; the z-test; the z-test of one proportion and of two; χ² of goodness of
+                    fit, the expected as counts or a ratio, 9:3:3:1; χ² of independence of a table pasted; one-way ANOVA,
+                    a group on each line; and the correlation test, with Spearman's ρ. Each gives its statistic, p-value
+                    and degrees of freedom, whether to reject H₀ at α, ≠, &lt; or &gt;, and the interval of what it tests;
+                    first, its statistic drawn on its distribution, the p-value shaded, and of the correlation test the pairs
+                    and their line. Example types one in.</li>
+                <li>Each tab keeps its own numbers, and all stay for the next time.</li>
+            </ul>
+
+            <h2 class="logo title sub">Chemistry</h2>
+            <p>Click the small periodic table at the top left of the display. It opens on the table; the other five tabs
+                have cards as the solver has. Click a number to put it into your calculation.</p>
+            <ul>
+                <li>Table: all 118 elements in their places, coloured by kind, by state at 20 °C, by block, or by
+                    electronegativity; click a colour below the table to light its elements alone, or search by symbol,
+                    name or number. Point at an element to see it above the table; click it for its mass, electronegativity,
+                    ionization energy, melting and boiling points, density, group and period, protons, electrons and
+                    neutrons, electron configuration, shells, oxidation states and the year it was found, and its atom drawn
+                    as Bohr drew it, the nucleus and a ring for each shell with its electrons. The arrow keys go from element
+                    to element. Pop out shows the table as big as the page, each element with its number, name and mass;
+                    in the extension, in a window of its own.</li>
+                <li>Mass: the molar mass of a formula, CuSO4·5H2O, Ca(OH)2 or K4[Fe(CN)6], and the percent of each
+                    element, drawn as a bar; grams, moles and particles of a substance; and the empirical formula of a composition,
+                    C 40, H 6.71, O 53.29, with its molecular formula from a molar mass, its atoms drawn as a bar.</li>
+                <li>Reactions: an equation balanced, Fe + O2 = Fe2O3, ions with their charge, Fe^3+, and e- for an
+                    electron, with what kind of reaction it is and, of a redox reaction, which element is oxidized and which
+                    reduced, Cl −1 → 0; the amounts of a reaction from the amount of one formula, and of two reactants or
+                    more the limiting one, what is left of the others, and a percent yield; a worksheet of equations to
+                    balance or to name the kind of, with its answer key; heat, q = mcΔT; and half-life, its curve drawn.</li>
+                <li>Solutions: molarity, dilution, the freezing point lowered and the boiling point raised by a solute, both drawn,
+                    ΔT = i K m, in water, benzene, cyclohexane or a solvent of your own, i from the formula, NaCl 2, or
+                    the molar mass of a solute from ΔT; pH, pOH, [H⁺] and [OH⁻], weak acids and bases from K<sub>a</sub>
+                    or K<sub>b</sub>, buffers, each pH shown on the scale in the colours of universal indicator, and whether a salt dissolves in water, with the table of solubility.</li>
+                <li>Ions: the common ions by formula or name, their charge, molar mass and colours; the name of a
+                    formula, Fe2(SO4)3 iron(III) sulfate, H2SO4 sulfuric acid, N2O4 dinitrogen tetroxide, and the formula
+                    of a name, copper(II) sulfate pentahydrate CuSO4·5H2O; and the oxidation number of each element of
+                    a formula or an ion, K2Cr2O7, SO4^2-, and of NH4NO3 each ion's own.</li>
+                <li>Gases: the ideal gas law, PV = nRT, in atm, kPa, mmHg or bar, with the mass and density of a gas; and
+                    the combined gas law, both on their isotherms drawn. Leave the one to work out empty. Partial pressures by Dalton's law, N2 0.78,
+                    O2 0.21, Ar 0.01; a gas collected over water; the gases of a reaction in litres, C3H8 10 L; effusion
+                    by Graham's law; the air with height, Everest's 0.31 atm; and the speed of sound in a gas.</li>
+            </ul>
+
+            <h2 class="logo title sub">Physics</h2>
+            <p>Click the resistor at the top left of the display. Each tool is a card, as the solver has; numbers are in SI
+                units, m, kg, s, N and J, unless the card says. Click a result to put it into your calculation.</p>
+            <ul>
+                <li>Motion: steady acceleration, any three of s, u, v, a and t giving the other two, both answers where a
+                    speed may go either way; a projectile's time, range, height and landing speed, from a height as well,
+                    its path drawn; the speed against time drawn; relative velocity of two things, drawn, and a boat crossing a river, its path
+                    drawn; circular motion from its speed, period or rpm, drawn; orbits by Kepler's third law, of a height, a period or an ellipse,
+                    with the speeds nearest and farthest, the orbit drawn to scale; the rocket equation, from the exhaust speed or I<sub>sp</sub>,
+                    with the thrust, its speed drawn as it burns; pendulums and springs,
+                    with an amplitude their fastest, the swing drawn; rotation, the moment of inertia of a rod, disc, ring or ball, its energy,
+                    angular momentum and its speed rolled down a slope; and the centre of mass of up to four masses, with their moment of
+                    inertia, drawn.</li>
+                <li>Forces: F = ma; a mass on a slope with friction, and whether it slides, drawn; two masses over a pulley, both hanging,
+                    one on a table or on a slope, with friction and the pulley's mass, drawn; collisions, elastic or
+                    sticking together, drawn; impulse and the average force; kinetic and potential energy; work and power, the force and the way drawn; torque,
+                    and levers balanced, drawn; gravitation, with the gravity, orbit and escape speed of a planet, and its Schwarzschild radius, the pull drawn against r; springs, drawn; drag
+                    and terminal velocity, the speed drawn; Coulomb's law, the force drawn against r; the force of a magnetic field on a moving charge, with the circle it
+                    goes round, drawn, or on a wire; the field of a wire, a solenoid or a loop, of a wire or a loop drawn against r, and the force between two wires; and
+                    induction, in a coil, a moving rod or a generator.</li>
+                <li>Electronics: the resistor colour code of 4, 5 or 6 bands, chosen by colour, and the colours of a
+                    resistance, the resistor drawn; SMD codes of 3 and 4 digits, R for the point and EIA-96, both ways, the chips drawn;
+                    resistors, capacitors or coils in series and parallel, 100 + 220 || 330;
+                    Ohm's law and power from any two, the line and the power drawn; a wire's resistance, of its metal, length and diameter or its AWG; the voltage
+                    divider, with a load, and as a source by Thévenin, its output against the load drawn; a Wheatstone bridge, balanced or not, drawn; the resistor for LEDs, the voltage shared drawn; a capacitor's charge and energy from any two, the energy drawn; RC and RL
+                    circuits, their curves drawn; filters of RC, RL or RLC, low-pass, high-pass, band-pass or band-stop, the cut-off, Q and band, the gain against frequency drawn; parallel plates; transformers, RMS and peak, a cycle drawn, and LC resonance, X<sub>L</sub> and X<sub>C</sub> drawn; three-phase power, in star or delta, its waves drawn; the impedance of
+                    R, L and C in series or parallel, its phase, resonance, Q and bandwidth, |Z| drawn; the cost of
+                    electricity; and how long a battery lasts, against the current drawn. A diode by Shockley's equation, its curve drawn; a rectifier, a bridge or
+                    one diode, smoothed by a capacitor, its ripple drawn. Transistors switching a load, with the base resistor, and biased
+                    by a divider, with the operating point on its load line, drawn; MOSFETs as switches, the heat drawn; Zener regulators, the output against the load drawn; the LM317, its resistors for a voltage, of E12 and E24, or as a
+                    steady current, with the heat in it; op-amp gain, a wave in and out drawn; and the 555,
+                    astable or monostable, its output drawn. Decibels: a level in dBm, dBW, W, dBV, dBmV, dBµV or V as each of the others
+                    across an impedance, drawn among signals, and a gain in dB as ratios of power and voltage. A resistor to buy is the nearest of E12. A part's value is typed as it is written:
+                    4.7k, 4k7, 470R, 100n, 2.2µ.</li>
+                <li>Waves: v = fλ, the wave drawn; standing waves on a string or in an open or closed pipe, drawn; beats of two notes, drawn; thin lenses and mirrors,
+                    with the image and its rays drawn; the lensmaker's equation, the lens and its focus drawn; refraction and the critical angle, the ray drawn; interference through
+                    two slits or a grating, the fringes drawn in their colour; one slit, its dark fringes and the width of its middle, and the
+                    resolution of a round lens by Rayleigh, two points just told apart, drawn in their colour; polarisation, Malus's law and Brewster's angle, drawn;
+                    the Doppler effect, its waves drawn, and of light by relativity, its redshift drawn; light of a wavelength, frequency or energy, its colour and where it is among the kinds
+                    of light; and sound in decibels, among sounds from a whisper to a concert.</li>
+                <li>Matter: Q = mcΔT from any three, drawn; latent heat, of melting and boiling, drawn; the temperature two things mixed
+                    end at, drawn; thermal expansion of a length or a volume; conduction through a wall, by Fourier's law; the
+                    radiation of a hot body, with the wavelength it shines brightest at, its spectrum drawn; Newton's law of cooling, of k or a reading, the time to a temperature, the curve drawn; the dew point and humidity, on the curve of the most air holds; the speeds of a gas's
+                    molecules, drawn; an ideal gas taken isothermal, isobaric, isochoric or adiabatic, with the work, the heat and the
+                    change in its energy, its path drawn on a PV diagram; heat engines, Carnot's efficiency, and fridges and heat pumps, where the heat goes drawn; stress, strain and Young's
+                    modulus, drawn; density and pressure, from any two;
+                    the pressure at a depth, drawn; buoyancy, and whether it floats, drawn; the flow in a pipe that narrows, drawn; the Reynolds number, laminar
+                    or turbulent, with the pressure lost to friction along a pipe by Colebrook's f, the speed across it drawn; and Stokes' law, a small ball's last speed through a fluid, its forces drawn.</li>
+                <li>Modern: E = mc²; the binding energy of a nucleus, against the curve of all; the Q-value of a reaction or a decay, the two parts of a decay drawn flying apart; the photoelectric effect, with the stopping voltage and threshold, drawn; the de Broglie
+                    wavelength of an electron, a proton, a neutron or a mass; the uncertainty principle, of place and momentum
+                    or of energy and time; a particle in a box, with its levels and the light between them, drawn; Compton scattering, drawn;
+                    quantum tunnelling through a barrier, worked out in full, drawn; special relativity, γ, time and length, γ drawn; the lines
+                    of hydrogen, with their series and colour, and Bohr's levels, orbits and speeds, the fall drawn; and radioactive
+                    decay, with the activity, its curve drawn.</li>
+                <li>Angles are in the unit in use, Deg, Rad or Grad. What you typed stays for the next time.</li>
+            </ul>
+
+            <h2 class="logo title sub">Biology</h2>
+            <p>Click the double helix at the top left of the display. Each tool is a card, as the physics has; paste a sequence
+                as it comes, FASTA too, and type a genotype as it is written, AaBb. Click a result to put it into your calculation.</p>
+            <ul>
+                <li>Genetics: a Punnett square of two parents of up to six genes, the square drawn of up to three and coloured
+                    by phenotype, with the ratios of the phenotypes and genotypes, of complete or incomplete dominance; a cross
+                    of the X, as of colour blindness, by daughters and sons; Hardy–Weinberg, of p, of the counts of the three
+                    genotypes with a χ² test of equilibrium, or of how many show the recessive trait, with the carriers, its
+                    curves drawn; χ² of a cross against a ratio, as 9:3:3:1, the counts drawn beside those expected; gene maps,
+                    of two genes, or of the eight classes of a test cross of three, the gene in the middle, the distances,
+                    coincidence and interference, the chromosome drawn; the chances of offspring; heritability, by the breeder's
+                    equation; epistasis, 9:3:4, 12:3:1, 9:7 and more, its square drawn, and which ratio counts of offspring fit best;
+                    genetic risk, of a recessive gene, of the X by Bayes and of a dominant gene by its penetrance, the family drawn as a
+                    pedigree; and the ABO and Rh blood groups of children.</li>
+                <li>DNA: a sequence's length, bases and GC content along it, drawn, its mass and its complement, reverse
+                    complement and RNA to copy; translation in any of six frames, and the open reading frames, drawn; the codon
+                    wheel, to click; a primer's melting temperature by nearest neighbours, as Primer3, by Wallace's rule and with
+                    salt, with what may make it work badly, their melting drawn; DNA and RNA by A<sub>260</sub>, with their purity
+                    drawn; mass, moles and copies; ligation, the plasmid drawn; a restriction digest by 30 common enzymes, linear
+                    or circular, run on a gel beside a ladder, with a map of the sites; PCR, its copies cycle by cycle; two sequences
+                    aligned, globally or locally, of DNA or of protein by BLOSUM62, with a dot plot; CRISPR guides for SpCas9,
+                    SaCas9 and Cas12a, drawn along it; motifs of IUPAC's codes on both strands; primers for site-directed
+                    mutagenesis and for Gibson assembly, drawn; and genomes, their sizes drawn, and copies of them in so many ng.</li>
+                <li>Protein: a protein's mass, pI, charge, extinction at 280 nm, GRAVY and aliphatic index, its hydropathy and
+                    its charge against the pH drawn; the twenty amino acids, to click, with their pKa, pI, codons and titration
+                    curve; protein concentration by A<sub>280</sub> or a standard curve, as Bradford's; enzyme kinetics, of
+                    V<sub>max</sub> and K<sub>m</sub> or fitted to points, with competitive, uncompetitive and noncompetitive
+                    inhibitors, the curve and the Lineweaver–Burk plot drawn; binding by Hill, as of haemoglobin; a dose and its
+                    response fitted by the four-parameter logistic, its IC<sub>50</sub> or EC<sub>50</sub> and Hill slope, drawn; and a
+                    purification table, each step's specific activity, yield and fold.</li>
+                <li>Lab: C₁V₁ = C₂V₂ and serial dilutions, the tubes drawn; making a solution of a molarity, of a molar mass
+                    or a formula, a percent or a stock; a cell count on a haemocytometer, with viability and seeding; growth
+                    and doubling times, and OD<sub>600</sub>; colonies and CFU/mL, the plate drawn; the centrifuge's RPM and g;
+                    a PCR master mix; qPCR by ΔΔCt and Pfaffl, and its standard curve and efficiency; the mean ± 2 SE of groups,
+                    with error bars; R<sub>f</sub> of chromatography; the microscope's magnification and field of view; the size of a
+                    band from a gel, of DNA or of a protein on SDS-PAGE; transformation efficiency; seeding plates, the plate drawn;
+                    MOI, and the cells infected by Poisson; radioisotopes, their decay and shielding; and buffers, what to weigh
+                    and how much acid or base to add.</li>
+                <li>Cells: water potential, and which way water goes; osmolarity and tonicity, a red blood cell drawn; surface
+                    area to volume; Q<sub>10</sub>; diffusion by Fick's law, and the time to spread; membrane potentials by
+                    Nernst and by Goldman, on a scale of mV; free energy and K; the heart's output and blood pressure, its
+                    wave drawn; and respiration, its ATP and the respiratory quotient.</li>
+                <li>Health: diagnostic tests, their sensitivity, specificity and predictive values, a thousand people drawn;
+                    risk and odds ratios with their 95% intervals and the number needed to treat; an epidemic by SIR, and herd
+                    immunity; oxygen and haemoglobin, the Bohr shift drawn; an action potential by Hodgkin and Huxley; the
+                    kidneys, eGFR by CKD-EPI 2021, clearance and osmolality; BMI and energy; and a drug's levels over its doses.
+                    For learning, not for care.</li>
+                <li>Ecology: population growth, exponential and logistic; predators and prey by Lotka and Volterra, their
+                    cycles drawn; mark and recapture, by Lincoln and Petersen and by Chapman; diversity by Simpson and Shannon;
+                    life tables and their survivorship curve; energy pyramids; primary productivity by light and dark bottles;
+                    natural selection and genetic drift, generation by generation; Leslie matrices; competition by Lotka and
+                    Volterra, with its isoclines; species–area curves, rarefaction and Chao1; trees by UPGMA and neighbour joining,
+                    of distances or aligned sequences, drawn; and the molecular clock, by Jukes and Cantor and Kimura.</li>
+                <li>In f(x), formulas of biology and of health, each with In Biology to open its card; and in the converter,
+                    molarity, mass concentration, amount of substance, molecular mass, sequence length, enzyme activity, counts per
+                    volume and doses of radiation.</li>
+                <li>What you typed stays for the next time.</li>
+            </ul>
+        </div>
+
+
+        <hr class="guide-rule" data-tab="guide">
+        <div class="features" data-tab="guide">
+            <h2 class="logo title">Using the Calculator</h2>
+            <div>
+                <p>Click on numbers and functions in Calculator just as you would with a standard calculator.<br />
+                    The display shows the equation as you enter it, so you always see the operation to be carried
+                    out. Click the equation sign and the display shows the result, with the finished equation on the
+                    small line above it. The opened parenthesis button keeps a ring around it until all parentheses
+                    expressions are closed.</p>
+                <p>If an equation gets too long for the display, its font gets smaller first. After that, press
+                    the line, hold it still for a moment, then drag it left or right to see the rest; dots (…) mark the
+                    side where more is hidden. A drag without the hold selects a part of it. On a touch screen a drag
+                    slides it, and a hold selects.<br>
+                    If a calculation is not possible (for example 1 ÷ 0), the display shows Error and the line above
+                    shows the equation that caused it.</p>
+                <p>This calculator uses an algebraic method of entry that allows you to enter mathematical sequences in
+                    the same order that they are algebraically stated (PEMDAS / AOS™).<br>
+                    PEMDAS: "Parentheses, Exponents, Multiplication or Division, and Addition or Subtraction".
+                    Multiplication and division have the same ranking. Addition and subtraction as well.</p>
+
+
+
+                <h2 class="logo title sub">Keyboard Support</h2>
+                <p>There is full keyboard support for each button on the calculator.</p>
+                <ul>
+                    <li>The numbers and + – × ÷ , . = keys can also be input on number block.</li>
+                    <li>The keys are the same on a keyboard with no Latin letters, Arabic, Hebrew, Russian, Greek: a
+                        key gives what the key of its place gives on a US keyboard, so [s] is sin on the key of س and
+                        Shift+A, <kbd class="k">&gt;</kbd> and the digits work as they do on any other. A box of a panel,
+                        the converter's, a formula's, the graph's, takes them the same way: ٥ types 5 and Shift+ش types
+                        A, and a number pasted with ٣٫٥ is read as 3.5.</li>
+                    <li>See below the keyboard shortcuts of each calculator button in [brackets].</li>
+                    <li>Use the [Backspace] key or the <kbd class="k k-red">DEL</kbd> button to take back the last key you pressed: a digit, an
+                        operator, a bracket or a function. A finished result stays.</li>
+                    <li>Hold key: [h, s] means: press h or H and you'll see a little 'hold' in the right bottom corner
+                        of the display.<br>
+                        This makes the followed key function different: [s] = sin, but [h, s] = sinh, etc.</li>
+                    <li>Copy/Paste from/to display with Ctrl+C and Ctrl+V. Ctrl+C copies the result or, while you
+                        are still entering an equation, the equation as text.<br>
+                        Ctrl+V pastes a number (1,234.5, 1.234,5 and 1 234,5 are all read as 1234.5; 1.234 alone is read with the decimal mark
+                        the options set, and $1,200 or 5 USD as
+                        the number alone) or a whole equation,
+                        such as 2 + 3 × sin(30) or sqrt(16) + 2^3. If the pasted text contains an equation sign, it
+                        is calculated right away.<br>
+                        Double-click a number in the equation to select it whole, or drag over a part of it: what you
+                        type or paste then goes in its place, and DEL takes it out. A function key takes it as
+                        its number instead: <kbd class="k">sin</kbd> over 30 is sin(30), <kbd class="k">√</kbd> over 2 + 7 is √(2 + 7) and x² over 2 + 3 is (2 + 3)²; pressed again straight
+                        after, it goes round that in turn: log, log over 8 is log(log(8)).<br>
+                        Right-click the display for a menu with Cut, Copy and Paste as well, and Reset all, which
+                        starts the calculator afresh: the equation and the memory cleared, 2nd, fractions and °′″
+                        off, Rad, and what is typed in the statistics, the search of the formulas, the converter,
+                        the graph, the solver and the numbers cleared; the history and its variables stay. Copy takes
+                        the part of the display you selected, or else the result. The first time you use Paste
+                        there, your browser may ask you to allow reading what you copied; Ctrl+V works
+                        without that. The history, the formulas, the converter and the statistics have the menu
+                        too: Cut, Copy, Paste and Select all in a box you type in, Copy and Insert on a value.</li>
+                    <li>All [ENTER] keys represent the '=' button.</li>
+                    <li>Click <kbd class="k">Rad</kbd>, <kbd class="k">Deg</kbd> or <kbd class="k">Grad</kbd> at the bottom left of the display to go on to the next unit, as the key does.</li>
+                    <li>[←] and [→] move the cursor in the equation. [Home] and [End] go to its
+                        start and its end. On a result they do nothing: open its equation again from the history,
+                        or with a double click on the line above it.</li>
+                    <li>History: click the clock at the top left of the display to see the calculations you finished with '='.
+                        Point at an equation or a result to show its two buttons on the left: insert enters the
+                        equation again, so you can change it or finish it with '=', or puts the result in as a
+                        number in the equation you are entering; copy copies it. A calculation with <kbd class="k">sin</kbd>,
+                        <kbd class="k">cos</kbd> or <kbd class="k">tan</kbd> is marked with the unit it was done in, <kbd class="k">Deg</kbd>, <kbd class="k">Rad</kbd> or <kbd class="k">Grad</kbd>, and is worked out in
+                        that unit again. A calculation done in fraction mode keeps its fractions, and one done with
+                        decimals keeps its decimals; inserting it switches fraction mode to match.</li>
+
+                </ul>
+
+            </div>
+        </div>
+        <div class="calc-main" data-tab="guide">
+            <h2 class="logo title sub">Standard Functions </h2>
+            <div class="info">
+                <div class="calc-brown keys del-ac">
+                    DEL
+                </div><span class="des">[Backspace] Takes back the last key you pressed: a digit, an operator, a
+                    parenthesis or a function. Click it again to go back further, up to 50 steps. It does not
+                    change a finished result; use <kbd class="k k-red">C</kbd> or <kbd class="k k-red">AC</kbd> to start again. While the cursor is in the equation,
+                    it removes what is before the cursor.</span>
+            </div>
+
+            <div class="info">
+                <div class="calc-brown keys del-ac">
+                    C
+                </div><span class="des">[Del or Shift+Backspace] Click to clear the displayed number. Removes an
+                    incorrect entry/number
+                    from the display when pressed before any function or operation key is pressed.</span>
+            </div>
+
+            <div class="info">
+                <div class="calc-brown keys del-ac">
+                    AC
+                </div><span class="des">[Del or Shift+Backspace] Click to clear the displayed number and the constant
+                    and pending
+                    operations.</span>
+            </div>
+
+            <div class="info">
+                <div class="calc-down equal keys calc-orange calc-eq calc-f17 keys2">=</div><span class="des">[ENTER]
+                    Finishes any function or operation and displays the result.<br>
+                    If there are any
+                    unfinished parentheses expressions before this key is clicked or hit,<br>
+                    they get finished automaticaly. 2*(2+3*(2+4))=40 is the same as typing 2*(2+3*(2+4=40.</span>
+            </div>
+
+            <div class="info">
+                <div class="calc-brown calc-f21 keys keys2">
+                    &times;
+                </div><span class="des">[*] Multiplys the value.</span>
+            </div>
+
+
+            <div class="info">
+                <div class="calc-brown calc-f19 keys keys2">
+                    &divide;
+                </div><span class="des">[/] Divides the value.</span>
+            </div>
+
+
+            <div class="info">
+                <div class="calc-brown calc-f18 keys keys2 ">
+                    +
+                </div><span class="des">[+] Adds the value.</span>
+            </div>
+
+
+            <div class="info">
+                <div class="calc-brown calc-f18 keys keys2">
+                    &#8211;
+                </div><span class="des">[-] Subtracts the value.</span>
+            </div>
+
+
+            <div class="info">
+                <div class="calc-brown keys  ">
+                    +/&#8211;
+                </div><span class="des">[#] Changes the algebraic sign.</span>
+            </div>
+
+        </div>
+
+        <div class="calc-sci" data-tab="guide">
+            <h2 class="logo title sub">Scientific Functions </h2>
+            <div class="info">
+                <div class="arrow-keys" translate="no" role="img" aria-label="← →"><kbd><svg viewBox="0 0 12 12"><path d="M8 2.5 3.5 6 8 9.5z"/></svg></kbd><kbd><svg viewBox="0 0 12 12"><path d="M4 2.5 8.5 6 4 9.5z"/></svg></kbd></div><span class="des">The cursor: click into the equation, or double-click the small line above a result,
+                    or use the arrow keys, to fix the middle of it. While the cursor is inside, keys write at the
+                    cursor as the equation reads: <kbd class="k">sin</kbd> writes sin( and
+                    <kbd class="k">x<sup>2</sup></kbd> writes <sup>2</sup>, and <kbd class="k k-red">DEL</kbd> removes what is before the cursor. Back at the end
+                    ([→] or [End]), the equation is worked out again and the calculator goes on as always; = finishes
+                    it from anywhere. After a result, [←] enters its equation again and [→] puts the cursor at its
+                    start.</span>
+            </div>
+
+            <div class="info">
+                <div id="rad" class="trigo-keys" translate="no">
+                    Deg
+                </div><span class="des">[d or °] Changes the mode to express trigonometric functions in
+                    degrees.</span>
+            </div>
+            <div class="info">
+                <div id="rad" class="trigo-keys" translate="no">
+                    Rad
+                </div><span class="des">[d or °] Changes the mode to express trigonometric functions in
+                    radians.</span>
+            </div>
+            <div class="info">
+                <div id="rad" class="trigo-keys" translate="no">
+                    Grad
+                </div><span class="des">[d or °] Changes the mode to express trigonometric functions in
+                    gradians, 400 to a full turn and 100 to a right angle: sin 100 is 1. The key goes from Rad to
+                    Deg to Grad and back to Rad, and names the unit it goes to next.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    a/b
+                </div><span class="des">[f] Turns fraction mode on and off. While it is on (FRAC in the display),
+                    each division is drawn as a fraction as you type it: 1 ÷ 2 + 1 ÷ 3 shows ½ + ⅓, and = shows
+                    5/6. Results are fractions whenever they can be one, with up to 10 digits; a number that is no
+                    fraction, like &pi; or &radic;2, stays a decimal. Copy gives a fraction as 5/6. The mode stays on
+                    until you click <kbd class="k">a/b</kbd> again.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    °′″
+                </div><span class="des">[h, f] Shows results in degrees, minutes and seconds: sin<sup>-1</sup> 0.6 is
+                    36°52′11.63″ in Deg, and 2.75 hours is 2°45′0″. Click again for decimals; the number itself stays
+                    as it is. To enter an angle so, paste it: 12°30′15″ shows as written.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    MODE
+                </div><span class="des">[o] Goes on to the next notation of results: Normal, Fix (1500.00), Sci
+                    (1.50e+3), Eng (1.50e+3, powers of ten in steps of three) and Normal again. The display shows
+                    FIX 2, SCI 2 or ENG 2 while one is on, or SCI and ENG alone with Auto places: as many digits as each
+                    result needs (1.5e+3), with Fix as Normal. The decimal places and the thousands separators are set on
+                    the Options tab, which follows the key.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    2nd
+                </div> <span class="des" data-t>
+                    [Space] Changes the trigonometric buttons (sin, cos, tan, sinh, cosh, and tanh)<br>
+                    to their inverse functions (sin<sup>-1</sup>, cos<sup>-1</sup>, tan<sup>-1</sup>,
+                    sinh<sup>-1</sup>,
+                    cosh<sup>-1</sup>, and tanh<sup>-1</sup>). It also changes ln to e<sup>x</sup>,
+                    e to 2<sup>x</sup>, log to 10<sup>x</sup>, &radic; to log<sub>2</sub>, y<sup>x</sup> to
+                    log<sub>y</sub>, <sup>3</sup>&radic; to <sup>x</sup>&radic;y, and %, <sup>n</sup>C<sub>r</sub>, <sup>n</sup>P<sub>r</sub>, abs, x! and Rand
+                    to mod, gcd, lcm, floor, ceil and round. Click <kbd class="k">2nd</kbd> again to return the buttons to their original
+                    functions.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    (
+                </div><span class="des">
+                    [(] Opens a parenthetical expression. Expressions can be nested. Clicking on it lets a ring
+                    appear around the button to let you know that a parenthetical expresion is still active (until
+                    all
+                    expressions are closed with the closeing parenthesis or the equation sign).<br>
+                    A number right before the parenthesis is multiplied: 5 ( 2 + 3 ) is 5 × (2 + 3).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    )
+                </div><span class="des">[)] Closes a parenthetical expression. The ring around the ( parenthesis
+                    key
+                    will stay until all
+                    expressions are closed with this key or after clicking the equation sign.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    %
+                </div><span class="des">[%] Calculates percentages, adds markups, and subtracts discounts. On its
+                    own it divides the value by 100: 50 % returns 0.5. For example, to calculate 8% of 500, enter
+                    8 % × 500 = which returns 40.<br>
+                    To add a markup or subtract a discount, use it after the + or – key. For example, to compute the
+                    total cost of a $500 item with an 8% sales tax, enter 500 + 8 % = which returns 540.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    1/x
+                </div><span class="des"> [\ or h, 1] Returns the reciprocal of a value in decimal format.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    x<sup>2</sup>
+                </div><span class="des"> [h, 2] Squares a value.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    x<sup>3</sup>
+                </div><span class="des"> [h, 3] Cubes a value.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    y<sup>x</sup>
+                </div><span class="des">
+                    [^ or ' or &quot;] Click between values to raise the first value to the power of the second
+                    value.<br>
+                    For example, to compute 3<sup>4</sup>, enter 3 y<sup>x</sup> 4 = which returns 81.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    log<sub>y</sub>
+                </div><span class="des">
+                    [h, ^] The logarithm to any base: enter the number, then log<sub>y</sub>, then the base.<br>
+                    For example, 8 log<sub>y</sub> 2 = returns 3, because 2<sup>3</sup> is 8. (Available when the
+                    <kbd class="k">2nd</kbd> button is clicked).</span>
+            </div>
+
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    x!
+                </div><span class="des">[x] Calculates the factorial of a value: whole numbers from 0 to 170, and
+                    decimals as well (2.5! returns 3.32335…).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    &radic;
+                </div><span class="des">[Shift+R] Calculates the square root of a value: &radic; 16 returns 4.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    log<sub>2</sub>
+                </div><span class="des">[h, Shift+R] Calculates the log base 2. (Available when the <kbd class="k">2nd</kbd> button is clicked).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    <sup>3</sup>&radic;
+                </div><span class="des">[h, r] Calculates the cube root of a value, as <sup>x</sup>&radic;y with 3;
+                    it undoes x<sup>3</sup>. Cube roots of negative numbers work as well: <sup>3</sup>&radic;-8 returns -2.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    <div class="calc-radxy">
+                        <sup>x</sup><em>&radic;</em><span>y</span>
+                    </div>
+                </div><span class="des">[r] The root first, then the number, as it is written. For example to compute
+                    <sup>4</sup>&radic;81,<br>
+                    enter 4 <sup>x</sup>&radic;y 81 = which returns 3. Odd roots of negative numbers work as well:
+                    <sup>3</sup>&radic;-8 returns -2. (Available when the <kbd class="k">2nd</kbd> button is clicked, on
+                    <sup>3</sup>&radic;).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    log
+                </div><span class="des">[Shift+L] Returns the log base 10 of a value.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    10<sup>x</sup>
+                </div><span class="des">[h, Shift+L] Calculates 10 to the power of a value: 10<sup>3</sup> is
+                    1000. It undoes log. (Available when the <kbd class="k">2nd</kbd> button is clicked).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    sin
+                </div><span class="des">[s] Calculates the sine of a value.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    sin<sup>-1</sup>
+                </div><span class="des">[Shift+S] Calculates the arc sine of a value. (Available when the <kbd class="k">2nd</kbd> button
+                    is
+                    clicked).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    cos
+                </div><span class="des">[c] Calculates the cosine of a value.</span>
+            </div>
+
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    cos<sup>-1</sup>
+                </div><span class="des">[Shift+V] Calculates the arc cosine of a value. (Available when the <kbd class="k">2nd</kbd>
+                    button
+                    is clicked).</span>
+            </div>
+
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    tan
+                </div><span class="des">[t] Calculates the tangent of a value.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    tan<sup>-1</sup>
+                </div><span class="des">[Shift+T] Calculates the arc tangent of a value. (Available when the <kbd class="k">2nd</kbd>
+                    button
+                    is clicked).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    ln
+                </div><span class="des">[l] Calculates the natural log of a value.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    e<sup>x</sup>
+                </div><span class="des">[h, l] Raises the constant 'e' (2.718281828459045…) to the power of a value. (Available when the <kbd class="k">2nd</kbd> button is clicked).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    sinh
+                </div><span class="des">[h, s] Calculates the hyperbolic sine of a value.</span>
+            </div>
+
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    sinh <sup>-1</sup>
+                </div><span class="des">[h, Shift+S] Calculates the inverse hyperbolic sine of a value. (Available
+                    when
+                    the <kbd class="k">2nd</kbd> button is clicked).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    cosh
+                </div><span class="des">[h, c] Calculates the hyperbolic cosine of a value.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    cosh<sup>-1</sup>
+                </div><span class="des">[h, Shift+V] Calculates the inverse hyperbolic cosine of a value. (Available
+                    when the <kbd class="k">2nd</kbd> button is clicked).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    tanh
+                </div><span class="des">[h, t] Calculates the hyperbolic tangent of a value.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    tanh<sup>-1</sup>
+                </div><span class="des">[h, Shift+T] Calculates the inverse hyperbolic tangent of a value.
+                    (Available
+                    when the <kbd class="k">2nd</kbd> button is clicked).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    e
+                </div><span class="des">[e] Enters Euler's number e (2.718281828459045…), the base of the natural log.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    2<sup>x</sup>
+                </div><span class="des">[Shift+X or h, e] Calculates 2 to the power of a value: 2<sup>10</sup> is 1024. (Available when the <kbd class="k">2nd</kbd> button is clicked).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    &pi;
+                </div><span class="des">[p] Enters the value of PI or &pi; (3.141592653589793…).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    EE
+                </div><span class="des">[Shift+W] An operator that multiplies the currently displayed value by 10 to
+                    the
+                    power of the next value you enter.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    Ans
+                </div><span class="des">[a] Enters the last result, so it can be used anywhere in a new
+                    equation: 5 × <kbd class="k">Ans</kbd>. It stays after <kbd class="k k-red">C</kbd> and <kbd class="k k-red">AC</kbd>.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    Rand
+                </div><span class="des">[h, n] Returns a random number between 0 and 1.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    mc
+                </div><span class="des">[v] Click to clear the memory.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    m+
+                </div><span class="des">[b] Click to add the displayed number to the number in memory. If no number
+                    is
+                    in memory, click to store the displayed number in memory. The display shows M+ for a
+                    moment.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    m-
+                </div><span class="des">[n] Click to subtract the displayed number from the number in memory. If no
+                    number is in memory, click to store the displayed number as a subtraction of zero in
+                    memory. The display shows M– for a moment.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    mr
+                </div><span class="des">[m] Click to replace the displayed number with the number in memory.<br>
+                    An M on the display shows that a number is stored in memory. The M also disappears if the
+                    stored number calculates zero.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    <span><sup>n</sup>C<sub>r</sub></span>
+                </div><span class="des">[Shift+N] Combinations: the ways to choose r of n things. For example
+                    10 nCr 3 = returns 120. It works out before × and ÷, and after powers.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    <span><sup>n</sup>P<sub>r</sub></span>
+                </div><span class="des">[Shift+P] Permutations: the ways to arrange r of n things in order. For
+                    example 5 nPr 2 = returns 20.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    mod
+                </div><span class="des">[Shift+M] On the <kbd class="k">2nd</kbd> layer of <kbd class="k">%</kbd>. The remainder after dividing: 17 mod 5 = 2.
+                    It takes the sign of the second number (-7 mod 3 = 2), and works with decimals (7.5 mod 2 =
+                    1.5).</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    gcd
+                </div><span class="des">[Shift+Q] On the <kbd class="k">2nd</kbd> layer of <kbd class="k"><sup>n</sup>C<sub>r</sub></kbd>. The greatest common divisor of two whole
+                    numbers: 12 gcd 18 = 6.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    lcm
+                </div><span class="des">[Shift+K] On the <kbd class="k">2nd</kbd> layer of <kbd class="k"><sup>n</sup>P<sub>r</sub></kbd>. The least common multiple of two whole
+                    numbers: 4 lcm 6 = 12.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    abs
+                </div><span class="des">[|] The absolute value: the number without its sign. abs(-3) is 3.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    round
+                </div><span class="des">[Shift+O] On the <kbd class="k">2nd</kbd> layer of <kbd class="k">Rand</kbd>. The nearest whole number, half away from 0: round(2.5) is 3, round(-2.5) is -3.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    floor
+                </div><span class="des">[Shift+Y] On the <kbd class="k">2nd</kbd> layer of <kbd class="k">abs</kbd>. The whole number at or below: floor(2.7) is 2, floor(-2.7) is -3.</span>
+            </div>
+
+            <div class="info">
+                <div class="trigo-keys" translate="no">
+                    ceil
+                </div><span class="des">[Shift+U] On the <kbd class="k">2nd</kbd> layer of <kbd class="k">x!</kbd>. The whole number at or above: ceil(2.1) is 3, ceil(-2.1) is -2.</span>
+            </div>
+
+        </div>
+        <hr class="guide-rule" data-tab="guide">
+        <div class="features" data-tab="guide">
+            <h2 class="logo title">About Precision</h2>
+            <p>This calculator operates with a precision of about 15 significant digits (only). This is due to how
+                JavaScript handles floating point numbers.<br>
+                This isn't actually a JavaScript feature but a feature of the way the IEEE 754 standard defines how
+                floating point numbers are stored in memory. JavaScript requires every number to be one of these
+                64-bit values, and any language that uses them, such as C, Java or Python, suffers from this
+                'feature' too.</p>
+            <p>Results are shown with 13 significant digits, so these tiny rounding errors stay out of sight:
+                0.1 + 0.2 shows 0.3, not 0.30000000000000004. Angles in degrees give exact values where they should:
+                sin 180 is 0 and cos 60 is 0.5.</p>
+            <p>The problem is that JavaScript uses 64 bits of data, which can hold 18446744073709551616 different bit
+                patterns, to store every number: 1 bit for the sign, 11 bits for the exponent and 52 bits for the
+                digits. That covers values from about &ndash;1.7976931348623157e+308 to 1.7976931348623157e+308, with
+                the smallest normal number at 2.2250738585072014e&ndash;308 and even smaller ones down to
+                5e&ndash;324.<br>
+                A smaller precision value with some of the bits as an exponent is how it fits that range (this can also
+                be done in 16 bits with a smaller range and less precision). The result is that it can approximate
+                any value in the range but not exactly represent them all, because in real number terms there are an
+                infinite number of values between any 2 given values.<br>
+                As part of your calculation clearly the internal representation of the value is going outside the
+                available precision and you are ending up with an approximation to the value instead of an exact value.
+            </p>
+        </div>
+
+    
+                <div class="footer">
+                    <p>© <span class="year"></span> <a href="https://raad.dev" target="_blank" rel="noopener">raad.dev</a>
+                        all rights reserved.</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script src="js/engine.js"></script>
+    <script src="js/tips.js"></script>
+    <script src="js/formulas.js"></script>
+    <script src="js/maths.js"></script>
+    <script src="js/units.js"></script>
+    <script src="js/icons.js"></script>
+    <script src="js/chem.js"></script>
+    <script src="js/physics.js"></script>
+    <script src="js/biology.js"></script>
+    <script src="js/graph.js"></script>
+    <script src="js/chem-panel.js"></script>
+    <script src="js/phys-panel.js"></script>
+    <script src="js/bio-panel.js"></script>
+    <script src="js/solve-panel.js"></script>
+    <script src="js/numbers-panel.js"></script>
+    <script src="js/notes.js"></script>
+    <script src="js/routes.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/options.js"></script>
+</body>
+
+</html>

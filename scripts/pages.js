@@ -130,7 +130,8 @@ var TOOL_WORDS = {
     chem: { title: 'Periodic Table and Chemistry Calculators', d: 'An interactive periodic table of all 118 elements, molar mass, balancing equations, limiting reactants, molarity, pH and gas laws.', cards: 'calculator' },
     phys: { title: 'Physics Calculators', d: 'Physics calculators for electronics, motion, forces, waves, heat and matter, and modern physics: Ohm’s law, projectiles, lenses, decay and more.', cards: 'calculator' },
     bio: { title: 'Biology Calculators', d: 'Biology calculators for genetics, DNA and PCR, proteins and enzymes, lab dilutions, cells, health and ecology.', cards: 'calculator' },
-    stats: { title: 'Statistics Calculator', d: 'Mean, median, standard deviation, quartiles, histogram and box plot of a list; regression of pairs; t-tests, chi-squared and ANOVA.', cards: 'test' }
+    stats: { title: 'Statistics Calculator', d: 'Mean, median, standard deviation, quartiles, histogram and box plot of a list; regression of pairs; t-tests, chi-squared and ANOVA.', cards: 'test' },
+    notes: { title: 'Calculator Notes', d: 'Notes that answer as you type: a line ending in = shows its answer, rent = 1200 is a variable for the lines below, with totals, tick boxes, formatting and code, kept in your browser.', cards: '' }
 };
 
 // what a tab of no cards is for, where its tool's words are of more than it
@@ -160,7 +161,7 @@ function words(r, table, cards) {
     var tool = table.tools[r.go], w = TOOL_WORDS[r.go], card, e, names, h1;
     if (r.kind === 'tool') {
         names = tool.tabs.map(function (t) { return t[2]; });
-        return { title: w.title, h1: w.title, d: w.d, text: w.d + ' Its tabs: ' + names.join(', ') + '.' };
+        return { title: w.title, h1: w.title, d: w.d, text: w.d + (names.length ? ' Its tabs: ' + names.join(', ') + '.' : '') };
     }
     if (r.kind === 'tab') {
         names = ((cards[r.go] || {})[r.tab] || []).map(function (c) { return plain(c.t); });
