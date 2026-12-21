@@ -9,7 +9,7 @@
     'use strict';
 
     window.CalcNotes = function (c, part) {
-        var tr = c.tr, notify = c.notify,
+        var tr = c.tr, trn = c.trn, notify = c.notify,
             SYNC = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.sync ? chrome.storage.sync : null,
             PREFIX = 'note_', // the key of a note in sync: note_<id>; of the rest of a long one, note_<id>_1, note_<id>_2…
             PART = 6000, // bytes of the text of a note in each item of sync, under its 8192 for the key, the text and the rest
@@ -30,6 +30,22 @@
             usedBytes = 0, // of sync, as the line under the list said last, for the tip of a note's cloud
             // the + of New note, in the head and under No notes yet, as the graph's for another curve
             PLUS = '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10" /></svg>',
+            KEEP_DAYS = 7, // a note deleted kept in Recently deleted this long, on this device, then gone for good
+            DAY = 864e5,
+            // a bin, as the Delete of the note's bar: Recently deleted, and Delete now
+            BIN = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" /></svg>',
+            // and small, in the round button at a note's corner, in the x's place: Delete, and Delete now; as the history's
+            BIN_SMALL = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" /></svg>',
+            // an arrow back round to the left, as Undo's: Restore
+            RESTORE = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' +
+                '<path d="M5.5 3L2.5 6l3 3" /><path d="M2.5 6H10a3.5 3.5 0 0 1 0 7H7" /></svg>',
+            // the way in, at the end of Recently deleted's row: an arrow to the right, to the left in a language written so
+            ARROW = '<svg class="calc-notes-trash-go" viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5" /></svg>',
+            trashOpen = false, // Recently deleted shown in the list's place
+            peekId = null, // and the deleted note shown, read only: beside them, or in their place
+            sureTimer = 0, // Delete all pressed once: pressed again in a moment, every one gone
             // a line of a checklist: its indent, with the mark of its direction if it has one (withMark), a dash, and its box
             BOX = /^([\s\u200e\u200f]*)(- )?(\[([ \u2002xX])\])(?= |$)/,
             LIST = /^([\s\u200e\u200f]*)((?:- )?\[[ \u2002xX]\] |[-•◦▪*] |(\d+)([.)]) )/, // and any line of a list, which Enter goes on with
@@ -84,7 +100,7 @@
             // its icon: an = over a dotted line, struck through while the answers are off
             LIVE = '<svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">' +
                 '<path d="M4 5h8M4 8.5h8" /><path d="M2.5 12.5h11" stroke-dasharray="0.1 2.6" stroke-width="1.6" /><path class="calc-note-live-x" d="M2.5 2.5l11 11" /></svg>',
-            search, searchBox, list, undoBar, edit, text;
+            search, searchBox, list, undoBar, edit, text, view;
 
         // ---------------- the notes kept ---------------- //
 
@@ -112,6 +128,58 @@
 
         function shownNotes() {
             return notes.filter(function (n) { return !n.gone; });
+        }
+
+        // Recently deleted: the notes deleted, kept on this device for KEEP_DAYS, not in sync, whose room is the notes';
+        // each { id, text, fmt, pin, at, made, del: when it was deleted }, the last deleted first. Read again each time,
+        // as another window of the calculator may have changed it; those kept their time already gone for good, as the
+        // list is drawn: not as the calculator starts, before main.js can keep anything
+        function trashed() {
+            var s = c.stored('notesTrash'), now = Date.now(), all = Array.isArray(s) ? s.filter(function (g) {
+                return g && typeof g.id === 'string' && typeof g.text === 'string' && now - g.del < KEEP_DAYS * DAY;
+            }) : [];
+            if (Array.isArray(s) && all.length !== s.length) c.store('notesTrash', all);
+            return all;
+        }
+
+        function trashedNote(id) {
+            return trashed().filter(function (g) { return g.id === id; })[0] || null;
+        }
+
+        // a note deleted, here or on another browser, put in Recently deleted: once, when it went first
+        function toTrash(n) {
+            var all = trashed();
+            if (!n.text.trim() || all.some(function (g) { return g.id === n.id; })) return;
+            all.unshift({ id: n.id, text: n.text, fmt: (n.fmt || []).slice(), pin: !!n.pin, at: n.at, made: n.made, del: Date.now() });
+            c.store('notesTrash', all);
+        }
+
+        // and taken out of it, restored or deleted for good
+        function fromTrash(id) {
+            c.store('notesTrash', trashed().filter(function (g) { return g.id !== id; }));
+        }
+
+        // A note deleted back among the others, as it was: its pin, its styles, when it was written; on every browser it
+        // syncs to again, and out of Recently deleted
+        function restore(g) {
+            var n = find(g.id);
+            fromTrash(g.id);
+            if (n) {
+                n.gone = false;
+                n.text = g.text;
+                n.fmt = g.fmt;
+                n.pin = g.pin;
+            } else {
+                notes.push(n = { id: g.id, text: g.text, fmt: g.fmt, pin: g.pin, at: g.at, made: g.made });
+            }
+            changed(n);
+            return n;
+        }
+
+        // how long a note of Recently deleted has left: its days, or Today on its last
+        function daysLeft(g) {
+            var days = Math.ceil((g.del + KEEP_DAYS * DAY - Date.now()) / DAY);
+            return days <= 1 ? tr('Today') : trn(days, '{n} day', '{n} days');
         }
 
         // a change of a note: kept, and sent to sync a moment after the typing stops
@@ -276,7 +344,8 @@
         }
 
         // What sync holds, put together with what is here: of a note changed in both, the newer; a note not in sync
-        // any more was deleted elsewhere, unless it is new here and not sent yet
+        // any more was deleted elsewhere, unless it is new here and not sent yet, or the note open, new and empty, which
+        // is not sent till it is written in: the sync of the one before it does not close it, back to that one
         function merge(remote) {
             var kept = [], moved = false;
             notes.forEach(function (n) {
@@ -290,9 +359,10 @@
                         kept.push(r);
                         moved = true;
                     }
-                } else if (n.dirty) {
+                } else if (n.dirty || (!n.gone && n.id === openId && n.k === undefined)) {
                     kept.push(n);
                 } else {
+                    if (!n.gone) toTrash(n); // deleted on another browser: in Recently deleted here too
                     moved = true;
                 }
             });
@@ -812,8 +882,8 @@
             search = box.querySelector('.calc-notes-all');
             searchBox = box.querySelector('.calc-notes-search');
             list = box.querySelector('.calc-notes-list');
-            // a note deleted, and its Undo: for a few seconds over the top of the notes, just under the head
-            undoBar = box.appendChild(document.createElement('div'));
+            // a note deleted, and its Undo: for a few seconds under the search, above the list
+            undoBar = search.insertBefore(document.createElement('div'), list);
             undoBar.className = 'calc-notes-undo';
             undoBar.hidden = true;
             undoBar.innerHTML = '<span></span><span class="calc-notes-undo-btn" role="button"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" ' +
@@ -824,6 +894,16 @@
             undoBar.querySelector('.calc-notes-undo-x').setAttribute('aria-label', tr('Close'));
             edit = box.querySelector('.calc-note-edit');
             text = box.querySelector('.calc-note-text');
+            // a note of Recently deleted, read only, as the note open is shown: Restore and Delete now on its bar
+            view = box.appendChild(document.createElement('div'));
+            view.className = 'calc-note-edit calc-note-view';
+            view.hidden = true;
+            view.innerHTML = '<div class="calc-note-bar"><span class="calc-note-view-left"></span>' +
+                '<span class="calc-note-btn calc-note-word" role="button" data-act="restore">' + RESTORE + '<span></span></span>' +
+                '<span class="calc-note-btn calc-note-word" role="button" data-act="purge">' + BIN + '<span></span></span></div>' +
+                '<div class="calc-note-sheet"><div class="calc-note-text calc-note-read" translate="no"></div></div>';
+            view.querySelector('[data-act="restore"] > span').textContent = tr('Restore');
+            view.querySelector('[data-act="purge"] > span').textContent = tr('Delete now');
             asTextarea();
             searchBox.placeholder = tr('Search notes');
             searchBox.setAttribute('aria-label', tr('Search notes'));
@@ -881,8 +961,9 @@
 
         // pinned first, then the newest; with a search, only the notes with it in them. Beside the note open, it is marked
         function renderList() {
-            var q = searchBox.value.trim().toLowerCase(), all = ordered(), html = '', pinned;
+            var q = searchBox.value.trim().toLowerCase(), all = ordered(), html = '', pinned, gone;
             clearTimeout(listTimer);
+            if (trashOpen) return renderTrash();
             if (q) all = all.filter(function (n) { return n.text.toLowerCase().indexOf(q) > -1; });
             pinned = all.some(function (n) { return n.pin; });
             all.forEach(function (n, i) {
@@ -898,17 +979,129 @@
                         !n.dirty ? '<span class="calc-note-synced">' + CLOUD_ICON + '</span>' : '') + '</span></div>' +
                     // its pin, left of its x, as the x shows on the pointer; lit on a pinned one
                     '<span class="calc-note-pinbtn' + (n.pin ? ' calc-on' : '') + '" role="button" aria-label="' + esc(n.pin ? tr('Unpin') : tr('Pin')) + '">' + PIN + '</span>' +
-                    '<span class="calc-past-del" role="button" aria-label="' + esc(tr('Delete note')) + '"><svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" ' +
-                    'stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span></div>';
+                    '<span class="calc-past-del" role="button" aria-label="' + esc(tr('Delete note')) + '">' + BIN_SMALL + '</span></div>';
             });
             if (!all.length) {
                 html = '<div class="calc-fx-none">' + esc(q ? tr('No notes found') : tr('No notes yet')) +
                     (q ? '' : '<div><span class="calc-notes-first" role="button">' + PLUS + '<span>' + esc(tr('New note')) + '</span></span></div>') + '</div>';
             }
+            // after them, while some are there: the way to Recently deleted, faint, with how many
+            gone = q ? 0 : trashed().length;
+            if (gone) {
+                html += '<div class="calc-notes-trash-row" role="button">' + BIN + '<span class="calc-notes-trash-name">' + esc(tr('Recently deleted')) + '</span>' +
+                    '<span class="calc-notes-trash-n">' + gone + '</span>' + ARROW + '</div>';
+            }
             list.innerHTML = html;
             search.querySelector('.calc-search').hidden = !shownNotes().length && !q;
             c.exportShown();
             usage();
+        }
+
+        // Recently deleted in the list's place: how long they are kept, with Delete all, then each, the last deleted first,
+        // with the days it has left, Restore and Delete now. Beside them, the one shown marked; with none left, the notes
+        function renderTrash() {
+            var all = trashed(), html;
+            if (!all.length) return closeTrash();
+            if (peekId && !all.some(function (g) { return g.id === peekId; })) peekId = null;
+            if (side && !peekId) peekId = all[0].id;
+            clearTimeout(sureTimer);
+            // over them, so it is seen where this is: its bin; Recently deleted and how many, with how long they are kept
+            // under it; and Delete all, in the middle of the two lines
+            html = '<div class="calc-notes-trash-head"><span class="calc-notes-trash-badge">' + BIN + '</span><span class="calc-notes-trash-words">' +
+                '<span class="calc-notes-trash-title"><span class="calc-notes-trash-name">' + esc(tr('Recently deleted')) + '</span>' +
+                '<span class="calc-notes-trash-n">' + all.length + '</span></span>' +
+                '<span class="calc-notes-trash-sub">' + esc(tr('Notes are deleted after {n} days', { n: KEEP_DAYS })) + '</span></span>' +
+                '<span class="calc-notes-trash-all" role="button">' + esc(tr('Delete all')) + '</span></div>';
+            all.forEach(function (g) {
+                var two = lines2(g);
+                html += '<div class="calc-past-row calc-note calc-note-gone' + (side && g.id === peekId ? ' calc-on' : '') + '" data-trash="' + esc(g.id) + '" role="button">' +
+                    '<div class="calc-note-title">' + esc(two[0] || tr('New note')) + '</div>' +
+                    '<div class="calc-note-meta"><span class="calc-note-peek">' + esc(two[1] || '') + '</span><span class="calc-note-when"><span>' + esc(daysLeft(g)) + '</span></span></div>' +
+                    '<span class="calc-note-pinbtn calc-note-restore" role="button" aria-label="' + esc(tr('Restore')) + '">' + RESTORE + '</span>' +
+                    '<span class="calc-past-del" role="button" aria-label="' + esc(tr('Delete now')) + '">' + BIN_SMALL + '</span></div>';
+            });
+            list.innerHTML = html;
+            search.querySelector('.calc-search').hidden = true;
+            place();
+            showPeek();
+            c.exportShown();
+            usage();
+        }
+
+        // the deleted note shown, read only: its lines as the note open has them, its headings, styles and boxes, but
+        // nothing underlined, nothing to tick
+        function showPeek() {
+            var g = peekId && trashedNote(peekId), lines, per;
+            if (!g) return;
+            lines = g.text.split('\n');
+            per = lineStyles(lines, g.fmt || []);
+            view.querySelector('.calc-note-read').innerHTML = lines.map(function (line, i) {
+                var head = per[i].some(function (st) { return st.cls === 'calc-note-h'; }),
+                    html = lineHtml(line, i, per[i].filter(function (st) { return st.cls !== 'calc-note-h'; }), true);
+                return '<div class="calc-note-line' + (head ? ' calc-note-h' : '') + '">' + (html || '<br>') + '</div>';
+            }).join('');
+            view.querySelector('.calc-note-view-left').textContent = daysLeft(g);
+            view.querySelector('.calc-note-read').scrollTop = 0;
+        }
+
+        // Recently deleted opened: the note open left as leaving it does, an empty one not kept
+        function openTrash() {
+            if (openId) leaveNote();
+            hideUndo();
+            trashOpen = true;
+            peekId = null;
+            searchBox.value = '';
+            renderList();
+        }
+
+        // and left, back to the notes: beside them, id open, or the first
+        function closeTrash(id) {
+            trashOpen = false;
+            peekId = null;
+            clearTimeout(sureTimer);
+            if (side && id) openNote(id, false);
+            else if (!openId && side) openFirst(false);
+            place();
+            renderList();
+        }
+
+        // a deleted note shown; in the list's place, with the way back to them
+        function peek(id) {
+            peekId = id;
+            renderList();
+        }
+
+        // restored: back among the notes; Recently deleted stays, with the next one shown beside it, till it is empty
+        function restoreFrom(id) {
+            var g = trashedNote(id), n;
+            if (!g) return renderList();
+            n = restore(g);
+            if (!trashed().length) return closeTrash(n.id);
+            if (peekId === id) peekId = null;
+            renderList();
+        }
+
+        // deleted for good
+        function purge(id) {
+            fromTrash(id);
+            if (peekId === id) peekId = null;
+            renderList();
+        }
+
+        // every one deleted for good: pressed once, it asks, red; again within a few seconds, done
+        function purgeAll(btn) {
+            if (!btn.classList.contains('calc-notes-trash-sure')) {
+                btn.classList.add('calc-notes-trash-sure');
+                btn.textContent = tr('Delete all for good?');
+                clearTimeout(sureTimer);
+                sureTimer = setTimeout(function () {
+                    btn.classList.remove('calc-notes-trash-sure');
+                    btn.textContent = tr('Delete all');
+                }, 4000);
+                return;
+            }
+            c.store('notesTrash', []);
+            closeTrash();
         }
 
         // ---------------- a note open ---------------- //
@@ -1048,9 +1241,9 @@
 
         // a line as its block has it: its box drawn over its [ ], ticked or not, the rest struck through where it is
         // ticked; what the features read underlined, but in a web address, and its styles
-        function lineHtml(line, i, styles) {
+        function lineHtml(line, i, styles, bare) {
             var m = BOX.exec(line), links = linksOf(line), rest, done,
-                list = finds(line).map(function (x, k) { return { from: x.from, to: x.to, k: k }; }).filter(function (x) {
+                list = bare ? [] : finds(line).map(function (x, k) { return { from: x.from, to: x.to, k: k }; }).filter(function (x) {
                     return !links.some(function (l) { return x.from < l.to && l.from < x.to; }); // a web address underlined as one
                 });
             if (!m) return underlined(line, 0, line.length, list, i, styles);
@@ -1583,9 +1776,9 @@
         }
 
         // the styles of each line of the note open, [{ from, to, cls }] of each, as they are drawn
-        function lineStyles(lines) {
+        function lineStyles(lines, f) {
             var n = find(openId), out = lines.map(function () { return []; }), i = 0, at = 0;
-            ((n && n.fmt) || []).forEach(function (r) { // in order, each in one line
+            (f || (n && n.fmt) || []).forEach(function (r) { // in order, each in one line
                 while (i < lines.length - 1 && r[0] > at + lines[i].length) {
                     at += lines[i].length + 1;
                     i++;
@@ -1750,17 +1943,18 @@
         // its list would have nothing. New note hidden while the note open is empty, as it is a new note already
         function place() {
             var blank = !!openId && !cur.trim(),
-                back = !box.hidden && !!openId && !side && !(blank && shownNotes().length < 2);
+                back = !box.hidden && (trashOpen || (!!openId && !side && !(blank && shownNotes().length < 2)));
             newButton.hidden = box.hidden;
             newButton.classList.toggle('calc-past-new-blank', blank); // its room kept: the export beside it does not move
             box.classList.toggle('calc-notes-side', side);
             search.classList.toggle('calc-side', side); // its width dragged by the line beside it, as the cards' lists (main.js)
-            search.hidden = !side && !!openId;
+            search.hidden = !side && (!!openId || !!peekId);
             edit.hidden = !openId;
+            view.hidden = !peekId;
             tab.classList.toggle('calc-notes-back', back);
             if (back) {
                 tab.setAttribute('role', 'button');
-                tab.setAttribute('aria-label', tr('All notes'));
+                tab.setAttribute('aria-label', peekId && !side ? tr('Recently deleted') : tr('All notes'));
             } else {
                 tab.removeAttribute('role');
                 tab.removeAttribute('aria-label');
@@ -1780,6 +1974,8 @@
             if (!n || n.gone) return;
             if (openId && openId !== id) leaveNote(); // another, beside the list: the one left, if empty, is not kept
             hideUndo();
+            trashOpen = false;
+            peekId = null;
             openId = id;
             c.store('noteOpen', id);
             place();
@@ -1830,6 +2026,8 @@
 
         function newNote() {
             if (openId) leaveNote();
+            trashOpen = false;
+            peekId = null;
             searchBox.value = '';
             openNote(blankNote().id, true);
         }
@@ -1843,12 +2041,14 @@
                 openId = null;
                 c.store('noteOpen', null);
             }
-            if (n.text.trim()) lastGone = { id: n.id, text: n.text, fmt: (n.fmt || []).slice(), pin: n.pin, at: n.at, made: n.made };
+            var gone = n.text.trim() ? { id: n.id, text: n.text, fmt: (n.fmt || []).slice(), pin: n.pin, at: n.at, made: n.made } : null;
+            toTrash(n); // in Recently deleted, on this device, for KEEP_DAYS
             dropNote(n);
-            if (side && !openId) openFirst(false); // beside the list, the next one open in its place
+            if (side && !openId) openFirst(false); // beside the list, the next one open in its place: its opening hides the Undo, so it is kept after
             place();
             renderList();
-            if (!lastGone || lastGone.id !== id) return;
+            if (!gone) return;
+            lastGone = gone;
             undoBar.hidden = false;
             clearTimeout(undoTimer);
             undoTimer = setTimeout(hideUndo, 8000);
@@ -1864,16 +2064,7 @@
             var g = lastGone, n, open;
             hideUndo();
             if (!g) return;
-            n = find(g.id);
-            if (n) {
-                n.gone = false;
-                n.text = g.text;
-                n.fmt = g.fmt;
-                n.pin = g.pin;
-            } else {
-                notes.push(n = { id: g.id, text: g.text, fmt: g.fmt, pin: g.pin, at: g.at, made: g.made });
-            }
-            changed(n);
+            n = restore(g);
             open = openId && find(openId);
             if (side && (!open || !open.text.trim())) openNote(n.id, false); // beside the list, with none open, or the empty one: it is
             renderList();
@@ -2103,6 +2294,10 @@
             if (!list) build();
             box.hidden = false;
             side = c.side();
+            if (trashOpen) { // popped out or in in Recently deleted: still there
+                renderList();
+                return;
+            }
             if (n && !n.gone && id === openId && cur === n.text) { // open already, as it is: drawn again, its Undo kept
                 place();
                 if (side) renderList();
@@ -2121,7 +2316,7 @@
         part.layout = function () {
             var was = side;
             if (box.hidden || !list || (side = c.side()) === was) return;
-            if (!openId) openFirst(false);
+            if (!openId && !trashOpen) openFirst(false);
             place();
             renderList();
         };
@@ -2133,6 +2328,8 @@
             newButton.hidden = true;
             hideUndo();
             hideCard();
+            trashOpen = false; // opened again, on the notes
+            peekId = null;
             if (n && !n.text.trim()) {
                 dropNote(n);
                 openId = null;
@@ -2163,6 +2360,11 @@
             });
             if (kept) saveSoon();
             shown();
+        };
+
+        // Recently deleted changed in another window of the calculator: shown as it is now
+        part.trashChanged = function () {
+            if (!box.hidden && list && (side || !openId)) renderList();
         };
 
         // a note's file name, without its .txt: its title, as a file can be named
@@ -2228,8 +2430,16 @@
 
         // the lines of the right click's menu on a note of the list
         part.menuItems = function (el) {
-            var row = el.closest('.calc-note'), n = row && find(row.dataset.id);
+            var row = el.closest('.calc-note'), n = row && find(row.dataset.id), id = row && row.dataset.trash;
             if (!box.contains(el) || el.closest('textarea, input')) return null;
+            if (id) { // of Recently deleted
+                return [
+                    [tr('Open'), function () { peek(id); }],
+                    [tr('Restore'), function () { restoreFrom(id); }],
+                    null,
+                    [tr('Delete now'), function () { purge(id); }]
+                ];
+            }
             if (!n) return [[tr('New note'), newNote]];
             return [
                 [tr('Open'), function () { openNote(n.id, true); }],
@@ -2261,10 +2471,14 @@
         part.tip = function (el) {
             var act = el.closest('[data-act]'), info;
             if (el === newButton) return CalcTips['notes new'];
-            if (el === tab || tab.contains(el)) return tab.classList.contains('calc-notes-back') ? CalcTips['notes back'] : null;
+            if (el === tab || tab.contains(el)) return !tab.classList.contains('calc-notes-back') ? null : peekId && !side ? CalcTips['notes back trash'] : CalcTips['notes back'];
             if (!box.contains(el)) return undefined;
             if (el.closest('textarea, input, .calc-note-text')) return null;
             if (el.closest('.calc-notes-undo-btn')) return CalcTips['notes undo'];
+            if (el.closest('.calc-notes-trash-row')) return CalcTips['notes trash'];
+            if (el.closest('.calc-notes-trash-all')) return CalcTips['notes purge all'];
+            if (el.closest('.calc-note-restore')) return CalcTips['notes restore'];
+            if (el.closest('[data-trash] .calc-past-del')) return CalcTips['notes purge'];
             if (el.closest('.calc-note-local')) return CalcTips['notes local'];
             if (el.closest('.calc-note-synced')) { // with how much of sync the notes take now
                 return {
@@ -2290,12 +2504,25 @@
         newButton.addEventListener('click', newNote, false);
 
         // the tab, with a note open in the list's place: back to the list
+        // the tab, with a note open in the list's place: back to the list; in Recently deleted, from a note of it back to
+        // them, and from them back to the notes
         tab.addEventListener('click', function () {
-            if (tab.classList.contains('calc-notes-back')) closeNote();
+            if (!tab.classList.contains('calc-notes-back')) return;
+            if (peekId && !side) peek(null);
+            else if (trashOpen) closeTrash();
+            else closeNote();
         }, false);
 
         box.addEventListener('click', function (e) {
-            var del = e.target.closest('.calc-past-del'), row = e.target.closest('.calc-note'), act = e.target.closest('.calc-note-btn');
+            var del = e.target.closest('.calc-past-del'), row = e.target.closest('.calc-note'), act = e.target.closest('.calc-note-btn'),
+                gone = row && row.dataset.trash;
+            if (e.target.closest('.calc-notes-trash-row')) return openTrash();
+            if (e.target.closest('.calc-notes-trash-all')) return purgeAll(e.target.closest('.calc-notes-trash-all'));
+            if (gone && e.target.closest('.calc-note-restore')) return restoreFrom(gone);
+            if (gone && del) return purge(gone);
+            if (gone) return peek(gone);
+            if (act && act.dataset.act === 'restore') return restoreFrom(peekId);
+            if (act && act.dataset.act === 'purge') return purge(peekId);
             if (e.target.closest('.calc-search-clear')) {
                 searchBox.value = '';
                 searchBox.focus();

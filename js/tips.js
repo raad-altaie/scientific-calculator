@@ -1405,7 +1405,32 @@
         },
         'notes delete': {
             t: 'Delete note',
-            d: 'Takes the note away, from every browser it syncs to. Undo, below the list, brings it back for a few seconds.',
+            d: 'Takes the note away, from every browser it syncs to. Undo, above the list, brings it back for a few seconds, and Recently deleted, at the end of the list, keeps it on this device for 7 days.',
+            k: ''
+        },
+        'notes trash': {
+            t: 'Recently deleted',
+            d: 'The notes deleted in the last 7 days, kept on this device. Open one to read it, restore it, or delete it for good.',
+            k: ''
+        },
+        'notes back trash': {
+            t: 'Recently deleted',
+            d: 'Back to the notes deleted.',
+            k: ''
+        },
+        'notes restore': {
+            t: 'Restore',
+            d: 'The note back among the others, as it was, on every browser it syncs to.',
+            k: ''
+        },
+        'notes purge': {
+            t: 'Delete now',
+            d: 'The note gone for good, without waiting for its 7 days.',
+            k: ''
+        },
+        'notes purge all': {
+            t: 'Delete all',
+            d: 'Every note here gone for good. Pressed once, it asks; pressed again, they go.',
             k: ''
         },
         'search': {

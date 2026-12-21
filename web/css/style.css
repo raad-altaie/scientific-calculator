@@ -5049,7 +5049,7 @@
 }
 
 /* no notes yet, so no search above them */
-#calculator .calc-notes-all > .calc-search[hidden] + .calc-notes-list {
+#calculator .calc-notes-all > .calc-search[hidden] ~ .calc-notes-list {
     padding-top: 8px;
 }
 
@@ -5252,13 +5252,33 @@
     transition: margin 0.15s, padding 0.15s, min-height 0.15s, background-color 0.15s;
 }
 
-/* as the card chosen beside its card: 7px out at each side and 1px over and under, at any width of the list */
+/* as the card chosen beside its card: 7px out at each side and 1px over and under, at any width of the list; its
+   words out with its sides, 10px from them, as a card grown bigger has them, not left where they were */
 #calculator .calc-notes-side .calc-note.calc-on {
     min-height: 64px;
     margin: -1px -7px 7px;
-    padding: 6px 16px 5px;
+    padding: 6px 10px 5px;
     background: #a9c5b6;
     cursor: default;
+}
+
+/* its words a little bigger too: the title 16px, its next line and when it was written 1px more */
+#calculator .calc-notes-side .calc-note :is(.calc-note-title, .calc-note-meta, .calc-note-when) {
+    transition: font-size 0.15s, line-height 0.15s;
+}
+
+#calculator .calc-notes-side .calc-note.calc-on .calc-note-title {
+    font-size: 16px;
+    line-height: 22px;
+}
+
+#calculator .calc-notes-side .calc-note.calc-on .calc-note-meta {
+    font-size: 13px;
+    line-height: 16px;
+}
+
+#calculator .calc-notes-side .calc-note.calc-on .calc-note-when {
+    font-size: 12px;
 }
 
 /* beside the list: under the head as the search is, 14px past the list's scrollbar, and as far from the page's end */
@@ -5336,27 +5356,20 @@
     line-height: 28px;
 }
 
-/* a note deleted, its Undo over the search, as wide as it, not over the card */
+/* a note deleted, its Undo under the search, as wide as it */
 #calculator .calc-notes-side .calc-notes-undo {
-    top: 12px;
-    right: auto;
-    left: auto;
-    inset-inline-start: 16px;
-    width: calc(var(--calc-side) - 30px);
+    width: calc(100% - 22px);
+    margin: 0 0 6px;
+    margin-inline-start: 8px;
 }
 
-/* a note deleted, with its Undo at its end, for a few seconds over the top of the notes, just under the tabs, as
-   wide as the search it covers */
-#calculator .calc-notes {
-    position: relative;
-}
-
+/* a note deleted, with its Undo at its end, for a few seconds under the search, above the notes, as wide and as
+   tall as the search: 28px */
 #calculator .calc-notes-undo {
-    position: absolute;
-    z-index: 2;
-    top: 8px; /* over the search, as wide and as tall as it: 28px */
-    left: 8px;
-    right: 8px;
+    flex: none;
+    box-sizing: border-box;
+    margin: 0 0 5px;
+    margin-inline: 8px 10px;
     display: flex;
     align-items: center;
     gap: 4px;
@@ -5365,8 +5378,7 @@
     border: 1px solid #6c8297; /* the panel's */
     border-radius: 5px;
     background: #52687d; /* as a lit button of the head: of the panel, and seen over it */
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
-    color: #d3d9e2;
+    color: #fff;
     font-size: 12px;
     line-height: 20px;
 }
@@ -5375,9 +5387,13 @@
     display: none;
 }
 
-/* the last note deleted, with no search for it to cover: No notes yet below it */
-#calculator .calc-notes:has(.calc-notes-undo:not([hidden])) .calc-search[hidden] + .calc-notes-list {
-    padding-top: 36px;
+/* the last note deleted, with no search above it: where the search was, No notes yet below it */
+#calculator .calc-notes-all > .calc-search[hidden] + .calc-notes-undo {
+    margin-top: 8px;
+}
+
+#calculator .calc-notes-all > .calc-search[hidden] + .calc-notes-undo:not([hidden]) + .calc-notes-list {
+    padding-top: 4px;
 }
 
 #calculator .calc-notes-undo-btn {
@@ -5388,14 +5404,14 @@
     padding: 0 7px 0 5px;
     padding-inline: 5px 7px;
     border-radius: 4px;
-    background: #5d748a; /* as the tab shown: the one thing to do */
-    color: #fff;
+    background: #b6d1c2; /* the display's green, as the notes are: the one thing to do, seen at once */
+    color: #1f333c;
     font-family: 'Play Bold', 'Play', sans-serif;
     cursor: pointer;
 }
 
 #calculator .calc-notes-undo-btn:hover {
-    background: #6a8399;
+    background: #c9e0d3;
 }
 
 /* its words take the room left, Undo and the x that closes it at the end */
@@ -5423,6 +5439,195 @@
 #calculator .calc-notes-undo-x:hover {
     background: #5f778d;
     opacity: 1;
+}
+
+/* ---------- Recently deleted (notes.js renderTrash) ---------- */
+
+/* at the end of the list, while a note is there: faint, as the group's names, with how many and the way in */
+#calculator .calc-notes-trash-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 4px 0 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    color: #acb4c1;
+    font-size: 12px;
+    line-height: 16px;
+    cursor: pointer;
+}
+
+/* at the bottom of the list, with a few notes or none, not just under them; after them where they fill it. The list a
+   column for it, nothing in it squeezed, and the room over a group's name as it was, its margin and the note's above
+   not one any more */
+#calculator .calc-notes-list:has(> .calc-notes-trash-row) {
+    display: flex;
+    flex-direction: column;
+}
+
+#calculator .calc-notes-list:has(> .calc-notes-trash-row) > * {
+    flex: none;
+}
+
+#calculator .calc-notes-list:has(> .calc-notes-trash-row) > .calc-notes-group:not(:first-child) {
+    margin-top: 0;
+}
+
+#calculator .calc-notes-list > .calc-notes-trash-row {
+    margin-top: auto;
+}
+
+#calculator .calc-notes-trash-row:hover {
+    background: #52687d;
+    color: #d3d9e2;
+}
+
+/* its badge still seen over the row lit */
+#calculator .calc-notes-trash-row:hover .calc-notes-trash-n {
+    background: #6c8297;
+}
+
+#calculator .calc-notes-trash-row svg {
+    flex: none;
+    width: 13px;
+    height: 13px;
+}
+
+#calculator .calc-notes-trash-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+#calculator .calc-notes-trash-row .calc-notes-trash-go {
+    width: 11px;
+    height: 11px;
+}
+
+/* over them, so it is seen where this is: the bin in a round of the head's lit tab; Recently deleted in white and how
+   many, faint, with how long they are kept under it; and Delete all at the end, in the middle of the two lines */
+#calculator .calc-notes-trash-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 2px 10px;
+}
+
+#calculator .calc-notes-trash-badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #5d748a;
+    color: #fff;
+}
+
+#calculator .calc-notes-trash-badge svg {
+    width: 12px;
+    height: 12px;
+}
+
+#calculator .calc-notes-trash-words {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+#calculator .calc-notes-trash-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #fff;
+    font: 13px/15px 'Play Bold', 'Play', sans-serif;
+}
+
+#calculator .calc-notes-trash-title .calc-notes-trash-name {
+    flex: none;
+}
+
+/* how many, a badge: in the title, and in the way in at the end of the list */
+#calculator .calc-notes-trash-n {
+    flex: none;
+    box-sizing: border-box;
+    min-width: 16px;
+    height: 15px;
+    padding: 0 5px;
+    border-radius: 8px;
+    background: #5d748a;
+    color: #fff;
+    font: 10px/15px 'Play Bold', 'Play', sans-serif;
+    text-align: center;
+}
+
+#calculator .calc-notes-trash-sub {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin-top: 1px;
+    color: #acb4c1;
+    font-size: 11px;
+    line-height: 13px;
+}
+
+/* a button with its line, red under the pointer, as the x of a note is: what it does is not undone */
+#calculator .calc-notes-trash-all {
+    flex: none;
+    padding: 3px 11px;
+    border: 1px solid #6c8297;
+    border-radius: 4px;
+    color: #d3d9e2;
+    font-family: 'Play Bold', 'Play', sans-serif;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+/* under the pointer, and pressed once, asking: red */
+#calculator .calc-notes-trash-all:hover,
+#calculator .calc-notes-trash-all.calc-notes-trash-sure {
+    border-color: #b4443c;
+    background: #b4443c;
+    color: #fff;
+}
+
+/* Restore where a note's pin is, its arrow as small as the pin */
+#calculator .calc-note-restore svg {
+    width: 10px;
+    height: 10px;
+}
+
+/* a deleted note shown: read only, its days left at the start of its bar, Restore and Delete now with their words */
+#calculator .calc-note-view-left {
+    flex: 1;
+    min-width: 0;
+    padding-inline-start: 4px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+#calculator .calc-note-btn.calc-note-word {
+    gap: 5px;
+    padding: 0 8px;
+    font-size: 12px;
+}
+
+#calculator .calc-note-btn[data-act="purge"]:hover,
+#calculator .calc-notes-side .calc-note-btn[data-act="purge"]:hover {
+    background: #b4443c;
+    color: #fff;
+}
+
+#calculator .calc-note-read,
+#calculator .calc-note-read .calc-note-box {
+    cursor: default;
 }
 
 /* the note open: a bar of its lists, the clipboard, the maths and the note itself over a sheet of display to write on */
@@ -5690,7 +5895,8 @@
     flex-direction: row-reverse;
 }
 
-.lang-rtl #calculator :is(.calc-notes-tab, .calc-notes-undo-btn, .calc-note-turn) svg {
+.lang-rtl #calculator :is(.calc-notes-tab, .calc-notes-undo-btn, .calc-note-turn, .calc-note-restore, .calc-notes-trash-go) svg,
+.lang-rtl #calculator .calc-note-btn[data-act="restore"] svg {
     transform: scaleX(-1);
 }
 

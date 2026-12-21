@@ -2152,7 +2152,8 @@
         shownNumber: function (x) { return shownResult({ value: x }, String(+x.toPrecision(12))).html; }, // as the history shows it
         store: store,
         stored: stored,
-        tr: tr
+        tr: tr,
+        trn: trn
     }, notesPart);
 
     notesButton.addEventListener('click', function () {
@@ -6109,8 +6110,8 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
             pastButtons(res, 'result');
             del = row.appendChild(document.createElement('span'));
             del.className = 'calc-past-del';
-            del.innerHTML = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" ' +
-                'stroke-width="2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg>';
+            del.innerHTML = '<svg viewBox="0 0 16 16" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.7" ' + // a bin, as a note's
+                'stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M6.5 4V2.5h3V4M4 4l.7 9.5h6.6L12 4M6.8 6.5v4.5M9.2 6.5v4.5" /></svg>';
             pastList.appendChild(row);
         }
         if (!n) pastList.innerHTML = '<div class="calc-fx-none">' + tr('No calculations yet') + '</div>'; // the letters are on the other tab
@@ -7570,6 +7571,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         }
         if (e.newValue !== null && e.newValue === ownSaves[e.key]) return;
         if (e.key === 'notes') return notesPart.reload(); // written in another window, or deleted
+        if (e.key === 'notesTrash') return notesPart.trashChanged(); // Recently deleted, in another window
         if (e.key === 'graph') {
             ownSaves.graph = e.newValue;
             loadGraph(stored('graph'));
