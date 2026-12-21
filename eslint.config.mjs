@@ -1,6 +1,6 @@
 // ESLint: a check of the code, run with `npm run lint`. It changes nothing; it points out what is
 // likely a mistake: a name used that is never made (a typo), one made and never used, a name made
-// twice, code that can never run. web/js holds copies of js/ (scripts/sync-web.sh), so only app.js
+// twice, code that can never run. web/js holds copies of js/ and js/page/ (scripts/sync-web.sh), so only app.js
 // of it is checked, and the languages' files are words only
 import js from '@eslint/js';
 import globals from 'globals';
@@ -15,7 +15,7 @@ const calc = Object.fromEntries([
 
 export default [
     {
-        ignores: ['node_modules/', 'dist/', 'js/lang/', 'web/js/lang/', 'web/js/*.js', '!web/js/app.js', '!web/js/options.js', 'listing/']
+        ignores: ['node_modules/', 'dist/', 'js/lang/', 'web/js/lang/', 'web/js/*.js', 'web/js/page/', '!web/js/app.js', '!web/js/options.js', 'listing/']
     },
     js.configs.recommended,
     {

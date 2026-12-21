@@ -3,6 +3,8 @@
 
 const calculator = document.getElementById('calculator');
 const params = new URLSearchParams(location.search);
+// the extension's storage; none where the page is opened outside the extension, as in the tests
+const pageStore = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
 // an address of the # going to its tool, which pops out into a window of its own (goToHash), so the tab it was opened in closes
 let popsOutAddress = false;
 
@@ -250,21 +252,16 @@ if (params.has('graph')) {
         event.preventDefault();
         popOut({ command: 'open-panel', panel: event.detail.panel });
     });
-    // and the calculator itself, by the button after its name, in the detached window, not the small popup, and
-    // only while the open mode is Advanced (options.js): in the big window, on its Calculator tab
+    // and the calculator itself, by the button after its name, in the popup and the detached window alike, whatever
+    // the open mode: in the big window, on its Calculator tab, while Detached Mode is allowed (background.js)
     const openBig = calculator.querySelector('.calc-open-big');
-    const showOpenBig = (mode) => {
-        openBig.hidden = !params.has('detached') || mode !== 'advanced';
+    // not where the page is opened outside the extension, which has no big window to open
+    const showOpenBig = () => {
+        openBig.hidden = !pageStore || CalcPolicy.off('detachedMode');
     };
 
     showOpenBig();
-    // not where the page is opened outside the extension, as in the tests
-    if (typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local) {
-        chrome.storage.local.get('openMode').then(({ openMode }) => showOpenBig(openMode)).catch(() => { });
-        chrome.storage.onChanged.addListener((changes, area) => {
-            if (area === 'local' && changes.openMode) showOpenBig(changes.openMode.newValue);
-        });
-    }
+    CalcPolicy.onChange(showOpenBig);
     document.addEventListener('calc-open-big', () => popOut({ command: 'open-home' }));
 }
 
@@ -316,9 +313,7 @@ goToHash(true);
 // angles, which the pages cannot read here, so it is kept where they can. And a sum or an equation
 // whose icon was clicked comes into Detached Mode, which background.js opened for it: as the window
 // opens, or at once if it was open. It is taken once; one older than a minute is of a window that
-// never opened. Not where the page is opened outside the extension, as in the tests
-const pageStore = typeof chrome !== 'undefined' && chrome.storage && chrome.storage.local;
-
+// never opened. Not where the page is opened outside the extension, as in the tests (pageStore)
 if (pageStore) {
     const shareUnit = (deg) => {
         pageStore.get('angleUnit')

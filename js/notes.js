@@ -652,10 +652,11 @@
 
         // The value of a sum x found in s, as the answers after = work it out, in the decimal mark in use. The reader reads
         // its numbers as a page in English writes them, 1,234 as 1234: with the comma as the decimal mark, a sum with a
-        // comma or a point in a number is worked out from what the line has, 1,234 as 1.234; null where it cannot be
+        // comma or a point in a number is worked out from what the line has, 1,234 as 1.234, kept for Open (opening);
+        // null where it cannot be
         function sumOf(x, s) {
             var raw = s.slice(x.from, x.to).replace(/=[^]*$/, '');
-            if (c.engine.comma && /\d[.,]\d/.test(raw)) return CalcEngine.workOut(raw, c.deg, true);
+            if (c.engine.comma && /\d[.,]\d/.test(raw)) return CalcEngine.workOut(x.raw = raw, c.deg, true);
             return CalcEngine.workOut(x.left, c.deg, c.engine.comma);
         }
 
@@ -753,7 +754,7 @@
         // ---------------- its tip ---------------- //
 
         // the tip, as the instant answers have it (reader.js), in a shadow root of its own, over the calculator; with its
-        // buttons: Add answer, Open in the calculator and Copy
+        // buttons: Add answer, Open, in the tool its tip names, and Copy
         var CARD_CSS = `
             .tip {
                 position: fixed;
@@ -786,6 +787,19 @@
             .acts button[hidden] {
                 display: none;
             }
+
+            /* right to left, as Arabic (lang.js): from the right, as the calculator's own tips, each text read as its first
+               letter says, its maths and English left to right; what it is at the right, its tool at the left, the buttons
+               from the right. Not the drawing */
+            .tip.rtl,
+            .tip.rtl :not(svg, svg *) {
+                text-align: right;
+                unicode-bidi: plaintext;
+            }
+
+            .tip.rtl :is(.head, .rows, .acts) {
+                direction: rtl;
+            }
         `;
 
         function makeCard() {
@@ -795,6 +809,7 @@
             style.textContent = window.CalcPageReader.TIP_CSS + CARD_CSS;
             card = root.appendChild(document.createElement('div'));
             card.className = 'tip';
+            card.classList.toggle('rtl', !!(window.CalcLang && CalcLang.rtl));
             card.hidden = true;
             card.addEventListener('mouseenter', function () { clearTimeout(cardTimer); }, false);
             card.addEventListener('mouseleave', hideCardSoon, false);
@@ -803,13 +818,13 @@
                 var b = e.target.closest('button'), x = cardFor && cardFor.x;
                 if (!b || !x) return;
                 if (b.dataset.a === 'add') addAnswer(cardFor);
-                else if (b.dataset.a === 'open') c.equation(window.CalcPageReader.opening(x));
+                else if (b.dataset.a === 'open') c.equation(opening(x));
                 else if (b.dataset.a === 'copy') c.copy(mainAnswer(x) || x.text);
                 hideCard();
             }, false);
             acts = document.createElement('div');
             acts.className = 'acts';
-            [['add', tr('Add answer')], ['open', tr('Open in the calculator')], ['copy', tr('Copy')]].forEach(function (a) {
+            [['add', tr('Add answer')], ['open', tr('Open')], ['copy', tr('Copy')]].forEach(function (a) {
                 var b = acts.appendChild(document.createElement('button'));
                 b.type = 'button';
                 b.dataset.a = a[0];
@@ -833,6 +848,17 @@
                 card.hidden = false;
                 window.CalcPageReader.placeTip(card, el.getBoundingClientRect(), document.documentElement.clientWidth, 0, 0);
             });
+        }
+
+        // What the calculator opens x with, as the instant answers have it (reader.js); a sum with the comma as its decimal
+        // mark as the line has it, 1,234 + 1 as 2.234, as its tip worked it out (sumOf), not as a page in English, 1235
+        function opening(x) {
+            var o = window.CalcPageReader.opening(x);
+            if (x.kind === 'sum' && x.raw) {
+                o.text = x.raw;
+                o.fields.comma = '1';
+            }
+            return o;
         }
 
         // what the tip says round what its feature says, as reader.js has it in English (its TIP_WORDS)

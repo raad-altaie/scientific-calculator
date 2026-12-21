@@ -104,7 +104,7 @@
 }
 
 /* at the right, just before the ?, as subtle as it and a little smaller than its box: the calculator in a big window
-   of its own, in the extension's detached window with the Advanced open mode. A little above the ?, 8px from its box */
+   of its own, in the extension's popup and detached window, whatever the open mode. A little above the ?, 8px from its box */
 #calculator .calc-open-big {
     position: absolute;
     top: 0;

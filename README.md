@@ -70,6 +70,7 @@ A scientific calculator for your browser: light, fast and it works offline. It r
 | `chemistry` | Chemistry: the periodic table, with its own window, and the chemistry tools, and the chemistry of the instant answers |
 | `physics` | Physics: electronics, motion, forces, waves, matter and modern physics, and the physics of the instant answers |
 | `biology` | Biology: genetics, DNA, proteins, the lab, cells, health and ecology, and the biology of the instant answers |
+| `notes` | Notes, with their own window; notes already written stay kept in the browser |
 | `detachedMode` | Detached Mode, and with it the calculator button on every website and the instant answers, which open it |
 | `pageButton` | The calculator button on every website |
 | `pageMaths` | Inline Instant answers on every website: the icons after the maths of the pages, and Calculate in the menu of a selection |

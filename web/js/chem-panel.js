@@ -36,6 +36,7 @@
             chemTip: chemTip,
             clearChem: clearChem,
             closeChem: closeChem,
+            equationTool: equationTool,
             loadChem: loadChem,
             renderChem: renderChem,
             saveChem: saveChem,
@@ -2159,37 +2160,55 @@
                 }
             }
 
+            // the cards of the solver a line opens in, by its kind
+            var EQUATION_CARDS = { integral: 'integral', series: 'sum', product: 'product', limit: 'limit', derivative: 'derivative', taylor: 'taylor', ode: 'ode' };
+
+            // The tool a line of a page or a note opens in (calc-equation below), by the name the rail goes to it by:
+            // 'calc' for a sum worked out in the display; '' where its tool is turned off, or there is nothing to open
+            function equationTool(d) {
+                var fields = d.fields || {}, to,
+                    buttons = { solve: solveButton, numbers: numbersButton, conv: convButton, stats: statsButton, chem: chemButton, phys: physButton, bio: bioButton, graph: graphButton, fx: fxButton };
+                if (d.kind === 'card') to = { solve: 'solve', numbers: 'numbers', dates: 'conv', units: 'conv', stats: 'stats', chem: 'chem', phys: 'phys', bio: 'bio' }[fields.panel];
+                else if (!String(d.text || '')) to = '';
+                else if (d.kind === 'equation' || d.kind === 'inequality' || EQUATION_CARDS[d.kind]) to = 'solve';
+                else if (d.kind === 'subnet' || d.kind === 'matrix') to = 'numbers';
+                else if (d.kind === 'graph') to = fields.f ? 'graph' : '';
+                else if (d.kind === 'formula' || d.kind === 'constant') to = 'fx';
+                else return 'calc';
+                return to && !buttons[to].hidden ? to : '';
+            }
+
             // A sum or an equation of a web page, its icon clicked (page/answers.js in the extension): a sum is
             // worked out in the display, from the start; an equation or an inequality of x opens in its card
             // of the solver, as an integral, a sum or a product of terms and a limit in theirs, with their ends;
             // an IP network in its card of the numbers; a formula and a constant in the formulas panel, while
-            // they are on. It is written with points, whatever the decimal mark shown
+            // they are on. It is written with points, whatever the decimal mark shown; a sum of a note with the comma as
+            // its decimal mark as the note has it, 1,5 + 2, as its tip worked it out (fields.comma, notes.js)
             root.addEventListener('calc-equation', function (e) {
-                var d = e.detail || {}, text = String(d.text || ''), fields = d.fields || {}, read,
-                    cards = { integral: 'integral', series: 'sum', product: 'product', limit: 'limit', derivative: 'derivative', taylor: 'taylor', ode: 'ode' };
+                var d = e.detail || {}, text = String(d.text || ''), fields = d.fields || {}, read;
+                if (!equationTool(d)) return; // its tool turned off, or nothing to open
                 if (d.kind === 'card') {
                     pageCard(String(fields.panel || ''), String(fields.card || ''), fields);
                     return;
                 }
-                if (!text) return;
                 if (d.kind === 'equation' || d.kind === 'inequality') {
-                    if (!solveButton.hidden) solver.put(d.kind, { eq: text });
+                    solver.put(d.kind, { eq: text });
                     return;
                 }
-                if (cards[d.kind]) {
-                    if (!solveButton.hidden) solver.put(cards[d.kind], fields);
+                if (EQUATION_CARDS[d.kind]) {
+                    solver.put(EQUATION_CARDS[d.kind], fields);
                     return;
                 }
                 if (d.kind === 'subnet' || d.kind === 'matrix') { // a matrix: its size and numbers, as Matrix takes them
-                    if (!numbersButton.hidden) numbers.put(d.kind, d.kind === 'subnet' ? { ip: text } : fields);
+                    numbers.put(d.kind, d.kind === 'subnet' ? { ip: text } : fields);
                     return;
                 }
                 if (d.kind === 'graph') {
-                    if (!graphButton.hidden && fields.f) drawPageCurve(String(fields.f));
+                    drawPageCurve(String(fields.f));
                     return;
                 }
                 if (d.kind === 'formula' || d.kind === 'constant') {
-                    if (!fxButton.hidden) showFxItem(d.kind === 'formula' ? 'formulas' : 'constants', String(fields.name || ''));
+                    showFxItem(d.kind === 'formula' ? 'formulas' : 'constants', String(fields.name || ''));
                     return;
                 }
                 closePanels();
@@ -2197,7 +2216,7 @@
                 if (engine.edit) engine.reset(); // not into the equation being edited, at its cursor
                 // a/b as the tip had it: on for a sum written in fractions, its result one; off for one of decimals
                 if (fields.frac === '1' ? !app.fracMode : fields.frac === '0' && app.fracMode) toggleFraction();
-                engine.comma = false;
+                engine.comma = fields.comma === '1';
                 read = engine.paste(text + ' =', app.deg);
                 engine.comma = CalcEngine.comma(app.fmt.group);
                 if (!read) return;

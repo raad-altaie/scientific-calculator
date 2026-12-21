@@ -639,11 +639,31 @@
         return !root.contains(el) && !el.contains(root);
     }
 
+    // what is selected on the page, as a range; null if nothing is
+    function selectedRange() {
+        var sel = window.getSelection();
+        return sel.rangeCount && !sel.isCollapsed ? sel.getRangeAt(0) : null;
+    }
+
+    // text selected in the calculator, shown, and none of it in the display, as a note's words or a card's: copied as
+    // the browser does. A selection of the display that runs past it is the display's, as its own copy has it
+    function selectedElsewhere() {
+        var range = selectedRange();
+        return !!range && !range.intersectsNode(display) && range.getClientRects().length > 0;
+    }
+
+    // a key pressed: what was selected outside the display is let go, as a click elsewhere on a page does, for Ctrl+C
+    // to copy the calculator's line again. The keys keep the selection as they are pressed (Calc.onmousedown)
+    function unselectElsewhere() {
+        var range = selectedRange();
+        if (range && !range.intersectsNode(display) && root.contains(range.commonAncestorContainer)) window.getSelection().removeAllRanges();
+    }
+
     // what copy takes: the text a history button or the menu gives, a part of
     // the display selected with the mouse, or else the main line
     document.body.addEventListener('copy', function (e) {
         if (beside(e.target)) return; // what is selected in the rest of the page
-        if (field(e.target) && copying === null) return; // what is selected in the box
+        if (copying === null && (e.defaultPrevented || field(e.target) || selectedElsewhere())) return; // copied by the notes, the box, the browser
         e.clipboardData.setData('text/plain', copying !== null ? copying : selectedText() || copyText());
         e.preventDefault(); // the text above is copied, not the page's selection as it is drawn
         notify('Copy');
@@ -651,7 +671,7 @@
 
     // Ctrl+X takes what Ctrl+C does, and takes it out
     document.body.addEventListener('cut', function (e) {
-        if (beside(e.target) || field(e.target) || empty()) return; // what is selected there, or in the box; nothing to take
+        if (beside(e.target) || e.defaultPrevented || field(e.target) || selectedElsewhere() || empty()) return; // what is selected there, in the box or the notes; nothing to take
         e.clipboardData.setData('text/plain', selectedText() || copyText());
         e.preventDefault();
         cutOut(selectedSpan());
@@ -675,11 +695,8 @@
     // the part of the display that is selected, as text: raised numbers as ²,
     // a drawn fraction as 3/4; '' if none is
     function selectedText() {
-        var sel = window.getSelection(), range, box, where, index, inner, span;
-        if (!sel.rangeCount || sel.isCollapsed) return '';
-        range = sel.getRangeAt(0);
-        where = range.commonAncestorContainer;
-        if (!display.contains(where)) return '';
+        var range = selectedRange(), box, where, index, inner, span;
+        if (!range || !display.contains(where = range.commonAncestorContainer)) return '';
         // the pieces of the equation selected, as the engine writes them, which paste reads back;
         // what is drawn alone leaves out what is not written, as the sign of a root
         if ((span = selectedSpan()) && (inner = engine.textOf(span[0], span[1]))) return local(inner);
@@ -811,8 +828,8 @@
     // once a key or a paste has changed the display nothing of it is selected, as in
     // a box; a selection from outside it, as of Ctrl+A, would take in what comes next
     function unselect() {
-        var sel = window.getSelection();
-        if (sel.rangeCount && !sel.isCollapsed && sel.getRangeAt(0).intersectsNode(display)) sel.removeAllRanges();
+        var range = selectedRange();
+        if (range && range.intersectsNode(display)) window.getSelection().removeAllRanges();
     }
 
     // a formula's drawn fractions as a ÷ b, a part with spaces in brackets, and its roots as √(…)
@@ -2117,11 +2134,7 @@
         get DATE_LANG() { return DATE_LANG; },
         get deg() { return deg; },
         engine: engine,
-        // what a note's line is opened with in the calculator, as a page's sum or card is (chem-panel.js): the notes close
-        equation: function (detail) {
-            showNotes(false);
-            root.dispatchEvent(new CustomEvent('calc-equation', { detail: detail }));
-        },
+        equation: noteEquation,
         escaped: escaped,
         exportShown: notesExportShown,
         get fmt() { return fmt; },
@@ -6776,9 +6789,30 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         if (from === 'graph') showGraph(false);
         else if (from === 'chem') showChem(false);
         else if (from !== 'calc') bigOf(from).show(false);
+        bigTo(key);
+    }
+
+    // a tool popped out, by its name; the calculator stays as it is
+    function bigTo(key) {
         if (key === 'graph') graphBig(true);
         else if (key === 'chem') chemBig(true);
         else if (key !== 'calc') panelBig(bigOf(key).panel, true);
+    }
+
+    // A note's line opened (notes.js), as a page's sum or card is (chem-panel.js): the notes close and it opens in its
+    // tool. Popped out, or in Advanced mode, that tool is popped out in their place, as the rail goes to it. In the
+    // extension's window of the notes the window goes to that tool's own, the Calculator tab for a sum, and the window
+    // there opens it, as it opens or is open already: kept for it as 'noteOpen', as what was found is (takeNoteOpen)
+    function noteEquation(detail) {
+        var to = chemPart.equationTool(detail), from = bigShown();
+        if (!to) return; // its tool turned off
+        if (panelAlone) {
+            store('noteOpen', { detail: detail, to: to, at: Date.now() });
+            return goTo(to);
+        }
+        showNotes(false);
+        root.dispatchEvent(new CustomEvent('calc-equation', { detail: detail }));
+        if (from && to !== 'calc') bigTo(to);
     }
 
     // the options, or the guide: the page the ? opens, on that tab; on the website beside what is popped out, or over
@@ -7137,15 +7171,21 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         }
     }
 
-    // A window of the extension gone to from the search of another: what was found, if it is of the tool here. Taken
-    // once; one older than 10 seconds is of a window that never came
-    function takeFound() {
-        var f = stored('found');
-        if (!f || !f.hit || Date.now() - f.at > 10000 || f.hit.go !== bigShown()) return;
+    // What another window of the extension kept for this one, as it went here: taken once, if here(it) says it is of
+    // this window; null if not. One older than 10 seconds is of a window that never came, and let go
+    function takeOnce(key, here) {
+        var kept = stored(key), old = !!kept && !(Date.now() - kept.at < 10000);
+        if (!kept || (!old && !here(kept))) return null;
         try {
-            localStorage.removeItem('found');
+            localStorage.removeItem(key);
         } catch (e) { }
-        findOpen(f.hit);
+        return old ? null : kept;
+    }
+
+    // A window of the extension gone to from the search of another: what was found, if it is of the tool here
+    function takeFound() {
+        var f = takeOnce('found', function (f) { return !!f.hit && f.hit.go === bigShown(); });
+        if (f) findOpen(f.hit);
     }
 
     // the page has said this is a tool's own window (popup.js): after the tool's own handlers have popped it out
@@ -7173,15 +7213,24 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
 
     // the calculator on its Calculator tab, beside the rail, as the search popped out: open, once, with what was typed
     function takeFindOpen() {
-        var f = stored('findOpen');
-        if (!f || Date.now() - f.at > 10000 || bigShown() !== 'calc') return;
-        try {
-            localStorage.removeItem('findOpen');
-        } catch (e) { }
-        showFind(true, typeof f.q === 'string' ? f.q : '');
+        var f = takeOnce('findOpen', function () { return bigShown() === 'calc'; });
+        if (f) showFind(true, typeof f.q === 'string' ? f.q : '');
     }
 
     root.addEventListener('calc-home', takeFindOpen, false);
+
+    // The window gone to from the extension's window of the notes (noteEquation): a note's line opened in it, if it is
+    // of the tool here; a sum on the Calculator tab, or, with Detached Mode turned off, which takes that tab away, in
+    // the popup or the detached window that comes up in its place (background.js, goWindow)
+    function takeNoteOpen() {
+        var n = takeOnce('noteOpen', function (n) { return n.to === (bigShown() || (policyOff('detachedMode') ? 'calc' : '')); });
+        if (n) root.dispatchEvent(new CustomEvent('calc-equation', { detail: n.detail }));
+    }
+
+    // as the page says this is a tool's own window or its Calculator tab (popup.js), after their own handlers
+    ['calc-graph', 'calc-chem', 'calc-panel', 'calc-home'].forEach(function (name) {
+        root.addEventListener(name, takeNoteOpen, false);
+    });
 
     findInput.addEventListener('input', renderFind, false);
 
@@ -7567,6 +7616,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         if (e.key === 'popIn') return takePopIn(); // the detached window, open as a panel's own window pops in
         if (e.key === 'found') return takeFound(); // this window, open already, gone to from the search of another
         if (e.key === 'findOpen') return takeFindOpen(); // and on its Calculator tab, from the search popped out
+        if (e.key === 'noteOpen') return takeNoteOpen(); // and from the notes' window, a note's line opened in the calculator
         if (e.key === 'lang') { // another language chosen on the options page: drawn again in it, the options left open
             const over = document.querySelector('.options-over');
             try {
@@ -7772,6 +7822,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
     function doKey(text, alt) {
         var key = keyBoard[text]; // text = key.textContent.replace(/\s*/g, '');
 
+        unselectElsewhere();
         if (text === ',') text = '.'; // the point key while the decimal mark is a comma
 
         if (text === '2nd') {
@@ -7919,6 +7970,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
     }
     undoStart(); // what undo goes back to, at most (graph.js)
     setTimeout(takePopIn, 0); // once the page has said whether this is a window of its own
+    setTimeout(takeNoteOpen, 0); // and the popup or the detached window, come up for a note's line (takeNoteOpen)
 
     // the lines are measured with the font they are shown in: once it has loaded
     // they are measured again, or their end could be left out of view
