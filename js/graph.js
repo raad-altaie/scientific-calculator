@@ -2517,7 +2517,7 @@
                         }
                         return out;
                     }) };
-                    drawn.parts.forEach(function (out, k) { if (strict(parts[k])) out.lines = chains(out.lines); });
+                    drawn.parts.forEach(function (out) { out.lines = chains(out.lines); }); // joined, so a dashed or dotted line runs on along it
                     rel.kept = { key: key, grids: grids, drawn: drawn };
                 }
                 if (rel.op !== '=') {
@@ -2648,6 +2648,7 @@
                 function key(p) {
                     return Math.round(p[0] * 64) + ',' + Math.round(p[1] * 64);
                 }
+                pieces = pieces.filter(function (s) { return key(s[0]) !== key(s[1]); }); // not a speck where it goes through a corner
                 pieces.forEach(function (s, n) {
                     s.forEach(function (p) { (ends[key(p)] = ends[key(p)] || []).push(n); });
                 });
