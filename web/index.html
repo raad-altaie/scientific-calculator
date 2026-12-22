@@ -482,19 +482,22 @@
                 <span class="calc-panel-size"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path class="calc-panel-grow" d="M10 2h4v4M6.5 9.5L14 2" /><path class="calc-panel-shrink" d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
                 <span class="calc-past-close"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
             </div>
+            <!-- what to type in the box, over it: popped out on a wide page only, beside how many there are -->
+            <div class="calc-stats-what"></div>
             <textarea class="calc-stats-input" spellcheck="false" maxlength="20000"
                 placeholder="Type or paste numbers: 4 8 15 16 23 42"></textarea>
-            <div class="calc-stats-note"></div>
-            <!-- the pairs only: the kind of curve fitted to them, and its equation; popped out on a wide page, the
-                 kind is chosen in the head (statsFitPlace) -->
-            <div class="calc-stats-fitrow">
-                <span class="calc-stats-by-label calc-stats-fitlabel">Fit</span>
-                <div class="calc-conv-pick calc-stats-fitpick" tabindex="0" role="combobox" aria-haspopup="listbox"
-                    aria-expanded="false" aria-label="Fit" title="The curve fitted to the pairs">
-                    <span class="calc-conv-chosen"></span>
-                    <div class="calc-conv-menu" role="listbox" hidden></div>
+            <!-- how many, and of the pairs the curve fitted to them and its equation, on one line -->
+            <div class="calc-stats-line">
+                <div class="calc-stats-note"></div>
+                <div class="calc-stats-fitrow">
+                    <span class="calc-stats-by-label calc-stats-fitlabel">Fit</span>
+                    <div class="calc-conv-pick calc-stats-fitpick" tabindex="0" role="combobox" aria-haspopup="listbox"
+                        aria-expanded="false" aria-label="Fit" title="The curve fitted to the pairs">
+                        <span class="calc-conv-chosen"></span>
+                        <div class="calc-conv-menu" role="listbox" hidden></div>
+                    </div>
+                    <span class="calc-stats-eq"></span>
                 </div>
-                <span class="calc-stats-eq"></span>
             </div>
             <!-- a chart of the numbers, and the results under it -->
             <div class="calc-stats-out">

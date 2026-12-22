@@ -58,20 +58,21 @@
         notesButton = root.querySelector('.calc-notes-btn'),
         notesExport = notesPanel.querySelector('.calc-past-export'), // every note copied or saved, as one file or each its own: a menu of how
         statsInput = stats.querySelector('textarea'),
+        statsClear = stats.querySelector('.calc-past-clear'), // faint while the box is empty
+        statsWhat = stats.querySelector('.calc-stats-what'), // over the box popped out: what to type in it
         statsGrid = stats.querySelector('.calc-stats-grid'),
         statsNote = stats.querySelector('.calc-stats-note'),
         statsBy = stats.querySelector('.calc-stats-by'), // what is between the numbers of the list
-        BY = [ // its choices: the name the engine takes, as shown with its sign, and in the note
-            ['auto', 'Auto'], ['line', 'New line', 'new lines'], ['tab', 'Tab', 'tabs'], ['space', 'Space', 'spaces'],
-            ['comma', 'Comma <b>,</b>', 'commas'], ['semi', 'Semicolon <b>;</b>', 'semicolons'], ['pipe', 'Pipe <b>|</b>', 'pipes'],
-            ['colon', 'Colon <b>:</b>', 'colons']
+        BY = [ // its choices: the name the engine takes, and as shown with its sign
+            ['auto', 'Auto'], ['line', 'New line'], ['tab', 'Tab'], ['space', 'Space'],
+            ['comma', 'Comma <b>,</b>'], ['semi', 'Semicolon <b>;</b>'], ['pipe', 'Pipe <b>|</b>'],
+            ['colon', 'Colon <b>:</b>']
         ],
         statsNow = { n: 0 }, // what the list gives
         statsTab = 'list', // the tab shown: a list of numbers, pairs of them, or the tests
         statsTexts = { list: '', pairs: '', tests: '' }, // what is typed in each; the tests keep theirs in their cards
         statsChart = stats.querySelector('.calc-stats-chart'),
         statsFitPick = stats.querySelector('.calc-stats-fitpick'), // the curve fitted to the pairs
-        statsFitLabel = stats.querySelector('.calc-stats-fitlabel'),
         statsEq = stats.querySelector('.calc-stats-eq'), // and its equation
         // its kinds, as CalcEngine.fit names them, and their names; the numbers of each, the tiles of the line's place
         STATS_FITS = [['lin', 'Linear'], ['quad', 'Quadratic'], ['cubic', 'Cubic'], ['exp', 'Exponential'], ['pow', 'Power'],
@@ -1014,7 +1015,9 @@
 
     function showTip() {
         tipTimer = 0;
-        if (!document.contains(tipKey)) { // drawn again under the pointer, as the element above the table is: the next move finds what is there now
+        // drawn again under the pointer, as the element above the table is; or a list open, as Fit's, its tip over its
+        // choices: none, and the next move finds what is there then, the tip again once the list is shut
+        if (!document.contains(tipKey) || tipKey.getAttribute('aria-expanded') === 'true') {
             tipKey = null;
             return;
         }
@@ -2352,6 +2355,7 @@
         stats.classList.toggle('calc-stats-testing', statsTab === 'tests');
         statsInput.placeholder = tr(statsTab === 'pairs' ? 'Type or paste pairs, x and y on each line:\n1 2\n2 4.1\n3 5.9' :
             'Type or paste numbers: 4 8 15 16 23 42');
+        statsWhat.textContent = tr(statsTab === 'pairs' ? 'Pairs, x and y on each line' : 'Numbers');
         if (statsTab === 'pairs' && statsFit !== 'lin') { // the line's three, in their place, for the curve's numbers
             at = list.map(function (s) { return s[0]; }).indexOf('b');
             list = list.slice(0, at).concat(fitTiles(statsFit), list.slice(at + 3));
@@ -2408,7 +2412,7 @@
         showStats(false);
     }, false);
 
-    stats.querySelector('.calc-past-clear').addEventListener('click', function () {
+    statsClear.addEventListener('click', function () {
         statsInput.value = statsTexts[statsTab] = '';
         renderStats();
         saveState();
@@ -2480,8 +2484,8 @@
     // Of the pairs, the curve chosen fitted to them, its numbers and its equation
     function renderStats() {
         var pairs = statsTab === 'pairs', s, fit;
-        statsFitPlace();
         if (statsTab === 'tests') return statTests.render();
+        statsClear.classList.toggle('calc-off', !statsInput.value.trim()); // nothing typed: nothing to clear
         chartW = statsChartWidth();
         s = statsNow = CalcEngine[pairs ? 'pairs' : 'stats'](statsInput.value, engine.comma, BY[statsBy.at][0]);
         if (pairs && s.n) {
@@ -2506,15 +2510,15 @@
         fitStats();
         statsChart.innerHTML = !s.n ? '' : pairs ? scatterChart(s) : histogramChart(s);
         if (pairs) {
-            statsNote.textContent = !s.n && !s.bad.length ? (statsBy.at > 1 ? tr('Only {by} are between x and y; a pair on each line.', { by: tr(BY[statsBy.at][2]) }) :
-                (engine.comma ? tr('x and y on each line, apart by a space, semicolon or tab.') : tr('x and y on each line, apart by a space, comma or tab.'))) :
+            // none yet: short, beside Fit; how to type them is the box's own placeholder, the separator the head's
+            statsNote.textContent = !s.n && !s.bad.length ? tr('No pairs yet') :
                 trn(s.n, '{n} pair', '{n} pairs') +
                 (s.bad.length ? tr(' · left out: {bad}{v}', { bad: s.bad.slice(0, 3).join(', '), v: (s.bad.length > 3 ? ' …' : '') }) : '');
             rtlDraw(statsNote);
             return;
         }
-        statsNote.textContent = !s.n && !s.bad.length ? (statsBy.at ? tr('Only {by}{v} are between two numbers.', { by: tr(BY[statsBy.at][2]), v: (statsBy.at > 1 ? tr(' and new lines') : '') }) :
-            (engine.comma ? tr('Apart by spaces, semicolons or new lines; a column from a spreadsheet works too.') : tr('Apart by spaces, commas or new lines; a column from a spreadsheet works too.'))) :
+        // none yet: short, as the pairs'; how to type them is the box's placeholder and its tip, the separator the head's
+        statsNote.textContent = !s.n && !s.bad.length ? tr('No numbers yet') :
             trn(s.n, '{n} number', '{n} numbers') +
             (s.bad.length ? tr(' · left out: {bad}{v}', { bad: s.bad.slice(0, 3).join(', '), v: (s.bad.length > 3 ? ' …' : '') }) : '');
         rtlDraw(statsNote);
@@ -2556,18 +2560,9 @@
         return bigSide(stats) ? Math.max(CHART_W, Math.round((statsChart.parentNode.clientWidth - 26) / 1.6 / 20) * 20) : CHART_W;
     }
 
-    // Popped out on a wide page, the curve fitted is chosen in the head, before the separator, and its equation is on the
-    // line of how many pairs there are; else both under that line, as they were
-    function statsFitPlace() {
-        var up = bigSide(stats), at = up ? statsBy.previousElementSibling : statsEq;
-        if ((statsFitPick.parentNode === statsEq.parentNode) !== up) return;
-        at.parentNode.insertBefore(statsFitLabel, at);
-        at.parentNode.insertBefore(statsFitPick, at);
-    }
-
-    // the window resized, the statistics popped out: drawn again where the chart's width or the place of Fit changes
+    // the window resized, the statistics popped out: drawn again where the chart's width changes
     function statsResized() {
-        if ((statsFitPick.parentNode === statsEq.parentNode) === bigSide(stats) || statsTab !== 'tests' && statsChartWidth() !== chartW) renderStats();
+        if (statsTab !== 'tests' && statsChartWidth() !== chartW) renderStats();
     }
 
     // a line of text in a chart: at x, y, anchored at its start, middle or end
@@ -6067,7 +6062,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         physButton.hidden = !physOn;
         bioButton.hidden = !bioOn;
         notesButton.hidden = !notesOn;
-        findOff = !(statsOn || fxOn || convOn || graphOn || solveOn || numbersOn || chemOn || physOn || bioOn || notesOn); // no tool on, nothing to search
+        findOff = !(statsOn || fxOn || convOn || graphOn || solveOn || numbersOn || chemOn || physOn || bioOn); // no tool on, nothing to search: the notes are not searched
         findCalc.hidden = findOff;
         if (findButton) findButton.hidden = findOff;
         if (findOff && findShowing()) showFind(false);
@@ -6980,6 +6975,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         }
 
         GO.forEach(function (g) {
+            if (g[0] === 'notes') return; // the notes not among what is found: they have the rail, and their own search
             add({ go: g[0], kind: 'tool', t: g[2], s: '', w: '' }, []);
             [].forEach.call(FIND_PANELS[g[0]].querySelectorAll('.calc-past-head [data-tab]'), function (el) {
                 add({ go: g[0], kind: 'tab', tab: el.dataset.tab, t: tabName(g[0], el.dataset.tab), s: '', w: names[g[0]] }, tipWords(CalcTips[g[0] + ' tab ' + el.dataset.tab]));

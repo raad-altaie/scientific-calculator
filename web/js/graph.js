@@ -22,6 +22,13 @@
         let graphFnList = graph.querySelector('.calc-graph-fns'),
             graphAdd = graph.querySelector('.calc-graph-add'),
             graphSliders = graph.querySelector('.calc-graph-sliders'),
+            // under the boxes, after the last of them (main.js has made them): A to J used in them are the calculator's
+            // variables, their values stored, not sliders
+            graphVarNote = (function (note) {
+                note.className = 'calc-graph-varnote';
+                note.hidden = true;
+                return graphFnList.appendChild(note);
+            })(document.createElement('div')),
             graphFits = graph.querySelector('.calc-graph-fits'), // below them, of each model fitted, y ~ a x² + b: its values and r²
             graphNote = graph.querySelector('.calc-graph-note'),
             graphSay = graph.querySelector('.calc-graph-say'), // the point traced, for a screen reader to say
@@ -30,6 +37,7 @@
             graphTable = graph.querySelector('.calc-graph-table'), // the table of the curves' values, in place of the plot
             graphFrom = graphTable.querySelector('.calc-graph-from'), // its first x, and the step to the next: empty, from the view
             graphBy = graphTable.querySelector('.calc-graph-by'),
+            graphClear = graph.querySelector('.calc-past-clear'), // faint while there is nothing to clear
             graphList = graphTable.querySelector('.calc-graph-list'),
             graphTab = 'graph', // the tab shown: the graph, or the table
             graphWidth = 0, // the plot's width when it was last drawn, for the view while the table hides it
@@ -132,7 +140,9 @@
                 graphLetters = [], // the letters that have a slider now
                 graphSliding, // the sliders wait until the typing stops: sin is not s, i and n while it is typed
                 GRAPH_PLAY = 4000, // a slider played goes from one end to the other in this many ms
+                GRAPH_ROUND = 7000, // and one that plays round (graphLoop) once round in this many, unless its example says: a whole orbit, slower
                 graphPlay = {}, // the sliders playing: the way each goes, 1 up or -1 down
+                graphLoop = {}, // those that play round, from their end on at their start again, as an angle 0 to 2π, not back: ms a round
                 graphFrame = 0, // the frame asked for while one plays
                 graphLast = 0, // the time of the frame before
                 GRAPH_NAMES = { root: 'Root', xint: 'x-intercept', min: 'Min', max: 'Max', infl: 'Inflection point', yint: 'y-intercept', cross: 'Crossing', data: 'Data point' },
@@ -170,6 +180,7 @@
                 graphSearch = graphExamples.querySelector('.calc-graph-search'),
                 graphExList = graphExamples.querySelector('.calc-graph-ex-list'),
                 graphExItems = [], // each example with its group, and the words it is found by
+                graphExTop = 0, // where the examples were scrolled to: there again as the tab is, after one is drawn, till the graph is shut
                 graphRels = [], // the boxes with an equation or an inequality of x and y in place of a function of x, x² + y² = 25
                 graphPlanes = [], // the boxes with a curve of a parameter, polar, r = 2sin(3θ), or parametric, (cos t, sin t)
                 graphData = [], // the boxes with points, (1, 2), (2, 4.1): their { x, y }; the function of such a box is its best fit, if on
@@ -620,7 +631,7 @@
             }, false);
 
             // Clear starts again: no curves, and the view as at first
-            graph.querySelector('.calc-past-clear').addEventListener('click', function () {
+            graphClear.addEventListener('click', function () {
                 clearGraph();
                 saveState();
                 focusBox(graphInputs[0]);
@@ -655,6 +666,7 @@
                     else if (box.value.trim()) addCurve();
                 }, false);
                 box.addEventListener('focus', drawGraph, false); // a busy graph shows the dots of this curve
+                box.addEventListener('focus', varNote, false); // and the note of A to J under it, if it has them
             });
 
             function showGraph(open) {
@@ -664,6 +676,7 @@
                 if (!open && stopSliders()) saveState(); // the sliders played stop where they are
                 if (!open) areaOn(false);
                 if (!open) showWindow(false);
+                if (!open) graphExTop = graphExList.scrollTop = 0; // the examples from their top the next time
                 if (open) {
                     closePanels(graph);
                     placePanel(graph);
@@ -740,6 +753,10 @@
                         }
                     });
                 }
+                if (saved && saved.loop && typeof saved.loop === 'object') Object.keys(saved.loop).forEach(function (k) {
+                    var ms = saved.loop[k];
+                    if (graphRange[k] && typeof ms === 'number' && ms >= 500 && ms <= 60000) graphLoop[k] = ms;
+                });
                 showGraphTab(saved && saved.tab);
             }
 
@@ -747,6 +764,7 @@
             function forgetLetters() {
                 Object.keys(graphVars).forEach(function (k) { delete graphVars[k]; });
                 graphRange = {};
+                graphLoop = {};
             }
 
             // The functions are read again: a box that is not one yet is marked. A hidden curve has
@@ -815,6 +833,7 @@
                     return graphOff[i] ? null : data ? fit && fitCurve(fit) : fn;
                 });
                 fitModels();
+                varNote();
                 graphModels.forEach(function (m) { // its letters found, not slid
                     letters = letters.filter(function (k) { return m.keys.indexOf(k) < 0; });
                 });
@@ -844,6 +863,35 @@
                 graphRender();
             }
 
+            // The letters of A to J a box uses said right under it: the values stored in the calculator's variables, and that
+            // a slider is of a lowercase letter, as one might think A is. Not the name of a point, A = (1, 2), nor of a function
+            // of a box, F of F(x) = x^2, which F(2) is. Under the box typed in, if it has them, else the last that has; after its
+            // table of points, if open. Several as the language lists them: A and B, A وB
+            function varNote() {
+                var texts = graphInputs.map(function (box, i) { return i < graphCount ? box.value.trim() : ''; }),
+                    fns = texts.map(CalcEngine.named).filter(Boolean), at = graphInputs.indexOf(document.activeElement), used, after, list;
+                used = texts.map(function (text) {
+                    return CalcEngine.lettersOf(text.replace(/^\s*[A-Z]\s*=(?!=)/, '')).filter(function (k) { return fns.indexOf(k.toLowerCase()) < 0; });
+                });
+                if (!(at > -1 && used[at] && used[at].length)) {
+                    at = -1;
+                    used.forEach(function (u, i) { if (u.length) at = i; });
+                }
+                graphVarNote.hidden = at < 0;
+                if (at < 0) return;
+                after = graphRows[at].nextSibling === graphCells ? graphCells : graphRows[at];
+                if (after.nextSibling !== graphVarNote) graphFnList.insertBefore(graphVarNote, after.nextSibling);
+                used = used[at];
+                try {
+                    list = new Intl.ListFormat(CalcLang.code, { type: 'conjunction' }).format(used);
+                } catch (e) {
+                    list = used.join(', ');
+                }
+                graphVarNote.textContent = graphVarNote.title = used.length > 1 ? // on one line; all of it on the pointer, if cut
+                    tr('{list} are stored variables; for sliders, use lowercase.', { list: list }) :
+                    tr('{k} is a stored variable; for a slider, use lowercase.', { k: used[0] });
+            }
+
             // A slider for each letter: ▶ to play it, its value, to type as well, then where it goes
             // from, the slider and where it goes to, and in the big window Animate and its letter on its
             // border. A value typed beyond the ends takes the end there
@@ -852,6 +900,9 @@
                     graphLetters = letters;
                     Object.keys(graphPlay).forEach(function (k) {
                         if (letters.indexOf(k) < 0) delete graphPlay[k]; // its slider goes, as it played
+                    });
+                    Object.keys(graphLoop).forEach(function (k) {
+                        if (letters.indexOf(k) < 0) delete graphLoop[k]; // and its playing round
                     });
                     graphSliders.innerHTML = letters.map(function (k) {
                         var box = ' type="text" spellcheck="false" autocomplete="off" maxlength="16"';
@@ -932,6 +983,7 @@
                         el.classList.toggle('calc-bad', !ok);
                         if (!ok) return;
                         r[el.dataset.end] = n;
+                        delete graphLoop[k]; // its own ends: played back and forth, as any slider, not round as the example had it
                         graphVars[k] = Math.min(r[1], Math.max(r[0], graphVars[k])); // within the ends
                     } else {
                         el.parentNode.classList.toggle('calc-bad', !ok);
@@ -965,7 +1017,7 @@
                 var row = graphSliders.querySelector('[data-k="' + k + '"]'), step;
                 if (on === !!graphPlay[k]) return;
                 if (on) {
-                    graphPlay[k] = graphVars[k] >= graphRange[k][1] ? -1 : 1;
+                    graphPlay[k] = graphVars[k] >= graphRange[k][1] && !graphLoop[k] ? -1 : 1;
                     if (!graphFrame) {
                         graphLast = 0;
                         graphFrame = requestAnimationFrame(playFrame);
@@ -986,7 +1038,8 @@
                 graphLast = time;
                 Object.keys(graphPlay).forEach(function (k) {
                     var r = graphRange[k], v;
-                    v = graphVars[k] + graphPlay[k] * (r[1] - r[0]) * gone / GRAPH_PLAY;
+                    v = graphVars[k] + graphPlay[k] * (r[1] - r[0]) * gone / (graphLoop[k] || GRAPH_PLAY);
+                    if (graphLoop[k] && v >= r[1]) v = r[0] + (v - r[1]) % (r[1] - r[0]); // round, at the start again
                     if (v >= r[1]) graphPlay[k] = -1;
                     if (v <= r[0]) graphPlay[k] = 1;
                     graphVars[k] = Math.min(r[1], Math.max(r[0], v));
@@ -1031,6 +1084,7 @@
             // the tab shown, drawn as it is now; the examples stay as they are, and the plot beside
             // them, big, is drawn too: hidden, it is not
             function graphRender() {
+                clearShown();
                 if (graphTab === 'table') renderTable(); else drawGraph();
             }
 
@@ -1377,6 +1431,14 @@
                     m = Math.round(s / Math.pow(10, Math.floor(Math.log10(s))));
                 }
                 return 0;
+            }
+
+            // Clear faint with nothing it would do: one box, empty, in its first color and line, no start or step of the
+            // table, the view as at first. Found as the graph is drawn or its view moves, not at each frame a slider plays
+            function clearShown() {
+                var st = graphStyle[0];
+                graphClear.classList.toggle('calc-off', graphCount === 1 && !graphInputs[0].value.trim() && !graphFrom.value && !graphBy.value && !graphView &&
+                    graphHue[0] === 0 && !graphOff[0] && !graphDiff[0] && !st.d && st.w === 1 && !st.l && !st.c);
             }
 
             function drawGraph() {
@@ -2345,9 +2407,25 @@
 
                 // an axis and its arrows over the curves, a darker shade of each where it crosses them and not a gap; where
                 // they cover a quarter of it or more, as tan x from far away, in the paper's color, as dark would not show on
-                // them. Then in its ink under them
+                // them. Then in its ink under them. Covered only where they are 5 pixels either side of it too: not by a
+                // curve along it, as 1/x zoomed out, which in the paper's color would be gone
                 function axisLine(across) {
-                    var c = ctx.canvas, r = c && c.width / w, d, n = 0, i, far;
+                    var c = ctx.canvas, r = c && c.width / w, far;
+                    // How many pixels along the axis a curve covers, on it and 5 pixels either side: read at once, a band
+                    // of the canvas across it. A side off the canvas, the axis at its edge, is not asked, rather than
+                    // the axis itself in its place, which a curve along it would cover
+                    function covered() {
+                        var at = across ? ay : ax, len = across ? c.height : c.width, long = across ? c.width : c.height,
+                            mid = Math.max(0, Math.min(len - 1, Math.floor(at * r))), lo = Math.floor((at - 5) * r), hi = Math.floor((at + 5) * r),
+                            a = Math.max(0, Math.min(lo, mid)), b = Math.min(len - 1, Math.max(hi, mid)), wide = b - a + 1,
+                            d = across ? ctx.getImageData(0, a, long, wide).data : ctx.getImageData(a, 0, wide, long).data,
+                            ks = [mid - a].concat(lo >= 0 ? [lo - a] : [], hi < len ? [hi - a] : []), n = 0, i;
+                        function ink(k) { // a curve, and not the faint grid
+                            return d[(across ? k * long + i : i * wide + k) * 4 + 3] > 128;
+                        }
+                        for (i = 0; i < long; i++) if (ks.every(ink)) n++;
+                        return n / long;
+                    }
                     function head(x, y, dx, dy) { // an arrow at x, y, pointing along dx, dy
                         ctx.moveTo(x, y);
                         ctx.lineTo(x - 8 * f * dx - 4 * f * dy, y - 8 * f * dy - 4 * f * dx);
@@ -2370,9 +2448,7 @@
                         ctx.fill();
                     }
                     if (ctx.getImageData && r) {
-                        d = across ? ctx.getImageData(0, Math.floor(ay * r), c.width, 1).data : ctx.getImageData(Math.floor(ax * r), 0, 1, c.height).data;
-                        for (i = 3; i < d.length; i += 4) if (d[i] > 128) n++; // a curve, and not the faint grid
-                        far = n * 16 >= d.length;
+                        far = covered() >= 0.25;
                     }
                     ctx.globalCompositeOperation = 'source-atop';
                     ctx.globalAlpha = far ? 0.8 : 0.5;
@@ -3183,9 +3259,11 @@
                 var x = start.x + (p0.x - graphPlot.clientWidth / 2) * start.ux, y = start.y - (p0.y - graphPlot.clientHeight / 2) * start.uy, // as the view keeps them
                     ux = start.ux * k, uy = start.uy * k,
                     v = { x: x - (p1.x - graphPlot.clientWidth / 2) * ux, y: y + (p1.y - graphPlot.clientHeight / 2) * uy, ux: ux, uy: uy };
+                if (![v.x, v.y, ux, uy].every(isFinite)) return; // a point of no place, as 1/x at its asymptote: the view stays as it is
                 if (!(ux < 1e12 && uy < 1e12) || (k < 1 && !sharp(v))) return; // no closer or farther than numbers stay sharp
                 if (k > 1 && (graphLook.logx && ux * graphPlot.clientWidth > GRAPH_LOG_SPAN || graphLook.logy && uy * graphPlot.clientHeight > GRAPH_LOG_SPAN)) return; // nor than they reach on a log scale
                 graphView = v;
+                clearShown();
                 drawGraph();
             }
 
@@ -3408,7 +3486,9 @@
                 p = w && e.timeStamp - w.t < 300 && Math.hypot(at.x - w.at.x, at.y - w.at.y) <= 2 ? w.p : graphPoint(at, GRAPH_ZOOM_REACH);
                 graphWheel = { t: e.timeStamp, at: at, p: p };
                 popShut();
-                if (!p.spot) {
+                // about the dot or the curve near it, where it is on the plot near the pointer; not one of no place or far
+                // off, as 1/x right at its asymptote, its y past any number: about the pointer then
+                if (!p.spot && Math.hypot(plotX(v, p.x) - at.x, plotY(v, p.y) - at.y) <= GRAPH_ZOOM_REACH + 1) {
                     at = { x: plotX(v, p.x), y: plotY(v, p.y) };
                 } else {
                     if (Math.abs(at.x - x0) <= GRAPH_ZOOM_SNAP) at.x = x0;
@@ -4019,6 +4099,7 @@
             // the plot, the table, or the examples in place of the boxes, the sliders and the plot;
             // big on a wide page, the plot stays beside the examples (style.css)
             function showGraphTab(tab) {
+                if (graphTab === 'examples') graphExTop = graphExList.scrollTop;
                 graphTab = tab === 'table' || tab === 'examples' ? tab : 'graph';
                 [].forEach.call(graph.querySelectorAll('.calc-graph-tab'), function (t) {
                     t.classList.toggle('calc-on', t.dataset.tab === graphTab);
@@ -4026,7 +4107,10 @@
                 graph.classList.toggle('calc-graph-browse', graphTab === 'examples');
                 graph.classList.toggle('calc-graph-other-tab', graphTab !== 'graph'); // undo and redo only on the graph's tab (style.css)
                 graphExamples.hidden = graphTab !== 'examples';
-                if (graphTab === 'examples') renderExamples();
+                if (graphTab === 'examples') {
+                    renderExamples();
+                    graphExList.scrollTop = graphExTop;
+                }
                 graphPlot.hidden = graphTab === 'table';
                 graphTable.hidden = graphTab !== 'table';
                 graphAt = null;
@@ -4041,6 +4125,7 @@
                     graphLines = 0;
                     graphList.scrollTop = 0;
                     renderTable();
+                    clearShown();
                     saveState();
                 }, false);
             });
@@ -4215,7 +4300,8 @@
             graphHue = (ex.hue || []).concat(allHues().filter(function (h) { return !ex.hue || ex.hue.indexOf(h) < 0; }));
             graphOff = graphOff.map(function () { return false; });
             graphDiff = graphDiff.map(function (d, i) { return !i && ex.fit ? ex.fit : false; });
-            graphStyle = graphStyle.map(function () { return Object.assign({}, GRAPH_STYLE); });
+            // each box's line as the example has it, dashed, thin or a color of its own, else as a box starts
+            graphStyle = graphStyle.map(function (st, i) { return Object.assign({}, GRAPH_STYLE, ex.style && ex.style[i]); });
             graphFrom.value = graphBy.value = '';
             graphLines = 0;
             forgetLetters();
@@ -4223,6 +4309,7 @@
                 graphVars[k] = ex.p[k][0];
                 graphRange[k] = [ex.p[k][1], ex.p[k][2]];
             });
+            (ex.loop || []).forEach(function (k) { graphLoop[k] = ex.round || GRAPH_ROUND; }); // played round, not back
             if (ex.rad && deg) setUnit(0);
             showCells(-1);
             graphView = null;
@@ -4271,6 +4358,10 @@
                 p: graphLetters.reduce(function (p, k) {
                     if (graphRange[k]) p[k] = [graphVars[k], graphRange[k][0], graphRange[k][1]];
                     return p;
+                }, {}),
+                loop: graphLetters.reduce(function (loop, k) {
+                    if (graphLoop[k]) loop[k] = graphLoop[k];
+                    return loop;
                 }, {})
             };
         }

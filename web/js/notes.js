@@ -2540,11 +2540,12 @@
         }
 
         // which are shown: the list, or the note open in its place; or beside the list, the note open, if there is one.
-        // The tab has its arrow back while the note is in the list's place, but for a new one, empty, with no other note:
-        // its list would have nothing. New note hidden while the note open is empty, as it is a new note already
+        // The tab has its arrow back while the note is in the list's place, but for a new one, empty, with no other note
+        // and none in Recently deleted: its list would have nothing. With some deleted, the list has the way to them.
+        // New note hidden while the note open is empty, as it is a new note already
         function place() {
             var blank = !!openId && !cur.trim(),
-                back = !box.hidden && (trashOpen || (!!openId && !side && !(blank && shownNotes().length < 2)));
+                back = !box.hidden && (trashOpen || (!!openId && !side && !(blank && shownNotes().length < 2 && !trashed().length)));
             newButton.hidden = box.hidden;
             newButton.classList.toggle('calc-past-new-blank', blank); // its room kept: the export beside it does not move
             box.classList.toggle('calc-notes-side', side);
@@ -3013,6 +3014,7 @@
         // Recently deleted changed in another window of the calculator: shown as it is now
         part.trashChanged = function () {
             trash = null;
+            if (!box.hidden) place(); // the arrow back of a new note alone, as there are deleted ones to go back to or not
             if (!box.hidden && list && (side || !openId)) renderList();
         };
 

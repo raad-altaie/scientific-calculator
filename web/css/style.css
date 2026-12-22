@@ -301,12 +301,29 @@
     font-size: 12.5px;
 }
 
+/* what to type in the box: only popped out on a wide page, over it */
+#calculator .calc-stats-what {
+    display: none;
+}
+
+/* how many, and of the pairs Fit and its equation at the right of it: one line */
+#calculator .calc-stats-line {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    min-height: 18px; /* as tall on the list as with Fit */
+    margin: 8px 12px 4px;
+}
+
 /* how many numbers, and what was left out */
 #calculator .calc-stats-note {
     -webkit-user-select: text; /* an error can be selected and copied */
     user-select: text;
+    flex: 1 1 auto;
+    min-width: 0;
     min-height: 15px;
-    margin: 6px 12px 2px;
     overflow: hidden;
     color: #acb4c1;
     font-size: 12px;
@@ -315,18 +332,20 @@
     text-overflow: ellipsis;
 }
 
-/* of the pairs, in the middle */
+/* of the pairs, as short as its words, and the first cut short, with its …, where the line has no room: Fit and its
+   list kept whole, inside the line, not out over the scrollbar */
 #calculator .calc-stats-pairs .calc-stats-note {
-    text-align: center;
+    flex: 0 1000 auto;
 }
 
-/* of the pairs: the curve fitted, a small list as the separator's, and its equation beside it */
+/* of the pairs: the curve fitted, a small list as the separator's, and its equation beside it; at the right */
 #calculator .calc-stats-fitrow {
     display: none;
-    flex: none;
+    flex: 0 1 auto;
     align-items: center;
     gap: 6px;
-    margin: 0 12px 2px;
+    min-width: 0;
+    margin-inline-start: auto; /* at the end of the line, as a language reads */
     color: #acb4c1;
     font-size: 12px;
     line-height: 18px;
@@ -338,7 +357,7 @@
 
 #calculator .calc-stats .calc-stats-fitpick {
     flex: none;
-    padding: 1px 17px 1px 6px;
+    padding: 0 17px 0 6px; /* as tall as its line, 18px */
     background-position: right 6px center;
     background-size: 8px 5px;
     box-shadow: none;
@@ -350,7 +369,10 @@
     font-weight: 400;
 }
 
+/* its list from its right, as the separator's: it is at the right of its line */
 #calculator .calc-stats .calc-stats-fitpick .calc-conv-menu {
+    left: auto;
+    right: 0;
     width: max-content;
     padding: 2px;
 }
@@ -360,8 +382,11 @@
     line-height: 17px;
 }
 
+/* before Fit: its list always at the far right of the line, growing to the left as its choice is longer */
 #calculator .calc-stats-eq {
+    order: -1;
     min-width: 0;
+    margin-inline-end: 4px; /* 10px from Fit, on its side in a language written from the right as well */
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -375,7 +400,7 @@
    them are gone, popped out as well, where the cards are a list at the side */
 #calculator .calc-stats:not(.calc-stats-testing) .calc-stats-tests,
 #calculator.calc-panel-big .calc-stats.calc-big-on:not(.calc-stats-testing) > .calc-side-split,
-#calculator .calc-stats-testing :is(.calc-stats-input, .calc-stats-note, .calc-stats-out),
+#calculator .calc-stats-testing :is(.calc-stats-input, .calc-stats-line, .calc-stats-out),
 #calculator .calc-stats.calc-stats-testing .calc-past-head :is(.calc-stats-by-label, .calc-stats-by, .calc-past-clear) {
     display: none;
 }
@@ -542,6 +567,42 @@
     flex-direction: column;
     gap: 5px;
     margin: 8px 8px 0; /* the ring of the focus takes 2px of it, as the search's */
+}
+
+/* right under the box that has them, quiet: A to J are the calculator's variables, not sliders (graph.js) */
+#calculator .calc-graph-varnote {
+    flex: none;
+    margin: 0 4px;
+    overflow: hidden;
+    color: #acb4c1;
+    font-size: 11.5px;
+    line-height: 15px;
+    white-space: nowrap; /* one line, cut with its … if too long: all of it in its title */
+    text-overflow: ellipsis;
+    text-align: start;
+}
+
+#calculator .calc-graph-varnote[hidden] {
+    display: none;
+}
+
+/* more than three boxes, the list scrolling: kept in sight at its bottom, on the panel's color, and the list taller by it,
+   so three boxes still show above it (its line, 20px) */
+#calculator:not(.calc-big) .calc-graph-fns.calc-graph-many:has(> .calc-graph-varnote:not([hidden])) {
+    max-height: calc(86px + 20px);
+}
+
+#calculator:not(.calc-big) .calc-graph-fns.calc-graph-many.calc-graph-celled:has(> .calc-graph-varnote:not([hidden])) {
+    max-height: calc(193px + 20px);
+}
+
+#calculator .calc-graph-fns.calc-graph-many .calc-graph-varnote {
+    position: sticky;
+    bottom: -2px;
+    z-index: 1;
+    margin: 0 -2px;
+    padding: 3px 6px 2px;
+    background: #4a5f73;
 }
 
 /* More than three boxes scroll, so the plot keeps its room: three show, and the ring of
@@ -1143,6 +1204,7 @@
 #calculator .calc-graph-note {
     display: flex;
     align-items: center;
+    justify-content: safe center; /* in the middle over the plot, as popped out; cut at the right if too long */
     gap: 12px;
     min-height: 20px;
     margin: 4px 12px 3px;
@@ -4942,8 +5004,8 @@
     display: none;
     align-items: center;
     justify-content: center;
-    width: 15px;
-    height: 15px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     box-shadow: 0 0 0 0.5px #6c8297; /* a hair of the panel's line, which a border would make 1px: the half of it off the
                                          calculation, on the panel, seen as well */
@@ -4974,12 +5036,12 @@
 #calculator .calc-note-pinbtn {
     position: absolute;
     top: -3px;
-    right: 18px; /* 4px from the x */
+    right: 21px; /* 4px from the x */
     display: none;
     align-items: center;
     justify-content: center;
-    width: 15px;
-    height: 15px;
+    width: 18px;
+    height: 18px;
     border-radius: 50%;
     box-shadow: 0 0 0 0.5px #6c8297;
     background: #4a5f73;
@@ -5011,6 +5073,12 @@
 #calculator .calc-note-pinbtn:hover {
     background: #3f5366;
     color: #fff;
+}
+
+/* the drawings of the x and the pin, 12px */
+#calculator :is(.calc-past-del, .calc-note-pinbtn) svg {
+    width: 12px;
+    height: 12px;
 }
 
 /* ---------- the notes, a panel of their own (notes.js) ---------- */
@@ -5563,12 +5631,14 @@
     display: flex;
     align-items: center;
     gap: 6px;
+    min-width: 0;
     color: #fff;
     font: 13px/15px 'Play Bold', 'Play', sans-serif;
 }
 
+/* its name cut short, with its …, where Delete all asks and is wider: how many kept after it, not under the button */
 #calculator .calc-notes-trash-title .calc-notes-trash-name {
-    flex: none;
+    flex: 0 1 auto;
 }
 
 /* how many, a badge: in the title, and in the way in at the end of the list */
@@ -5613,12 +5683,6 @@
     border-color: #b4443c;
     background: #b4443c;
     color: #fff;
-}
-
-/* Restore where a note's pin is, its arrow as small as the pin */
-#calculator .calc-note-restore svg {
-    width: 10px;
-    height: 10px;
 }
 
 /* a deleted note shown: read only, its days left at the start of its bar, Restore and Delete permanently with their words */
@@ -10322,23 +10386,24 @@
     line-height: 18px;
 }
 
-/* popped out, the separator, the fit and Clear as big as the tabs as well, the boxes as tall: 24px */
-#calculator.calc-panel-big .calc-stats.calc-big-on .calc-past-head :is(.calc-stats-by-label, .calc-stats-by, .calc-stats-fitpick, .calc-past-clear) {
+/* popped out, the separator and Clear as big as the tabs as well, the box as tall: 24px */
+#calculator.calc-panel-big .calc-stats.calc-big-on .calc-past-head :is(.calc-stats-by-label, .calc-stats-by, .calc-past-clear) {
     font-size: 12.6px;
 }
 
-#calculator.calc-panel-big .calc-stats.calc-big-on .calc-past-head :is(.calc-stats-by, .calc-stats-fitpick) {
+#calculator.calc-panel-big .calc-stats.calc-big-on .calc-past-head .calc-stats-by {
     padding-top: 3px;
     padding-bottom: 3px;
 }
 
-/* the fit in the head on a wide page (statsFitPlace): apart from the separator after it, and of the pairs only */
-#calculator.calc-panel-big .calc-stats.calc-big-on .calc-past-head .calc-stats-fitpick {
-    margin-right: 10px;
+/* popped out, Fit and its list on the line of the equation, as its words: 13px, the box as tall as its line, 18px */
+#calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-fitrow :is(.calc-stats-fitlabel, .calc-stats-fitpick) {
+    font-size: 13px;
 }
 
-#calculator .calc-stats:not(.calc-stats-pairs) .calc-past-head :is(.calc-stats-fitlabel, .calc-stats-fitpick) {
-    display: none;
+#calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-fitrow .calc-stats-fitpick {
+    padding-top: 0;
+    padding-bottom: 0;
 }
 
 @container calculator (min-width: 760px) {
@@ -10380,47 +10445,53 @@
 
     #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-input {
         grid-column: 1;
-        grid-row: 2 / 4;
+        grid-row: 3; /* its top with the results', under the line of how many: the out's 4px */
         align-self: start;
         field-sizing: content; /* as tall as its lines, from 260px to all of the room, then it scrolls */
         height: auto;
         min-height: 260px;
-        max-height: calc(100% - 24px);
-        margin: 8px 0 4px 22px;
+        max-height: calc(100% - 20px);
+        margin: 4px 0 4px 22px;
     }
 
-    /* how many there are, at the left over the chart, of the pairs as well */
-    #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-note {
+    /* the line of how many, and of the pairs the equation and Fit at its right, over the chart: its right with the
+       results' */
+    #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-line {
         grid-column: 2;
         grid-row: 2;
-        justify-self: start;
-        max-width: calc(100% - 38px);
-        margin: 8px 30px 4px 8px;
+        margin: 5px 22px 7px 8px;
+    }
+
+    /* what to type, over the box, on the line of how many there are and as quiet */
+    #calculator.calc-panel-big .calc-stats.calc-big-on:not(.calc-stats-testing) .calc-stats-what {
+        display: block;
+        grid-column: 1;
+        grid-row: 2;
+        min-width: 0;
+        margin: 5px 0 7px 26px;
+        overflow: hidden;
+        color: #acb4c1;
         font-size: 13px;
         line-height: 18px;
-        text-align: left;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-note {
+        font-size: 13px;
+        line-height: 18px;
     }
 
     #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-out {
         grid-column: 2;
         grid-row: 3;
-        padding: 4px 22px 6px 4px;
+        padding: 4px 14px 6px 4px; /* with its scrollbar's 8px, the results 22px from the page's right, as a card's */
     }
 
-    /* pairs: the equation of the curve on the same line, at the right, the curve chosen in the head; each to half of it */
     #calculator.calc-panel-big .calc-stats-pairs.calc-big-on .calc-stats-fitrow {
-        grid-column: 2;
-        grid-row: 2;
-        justify-self: end;
-        min-width: 0;
-        max-width: calc(55% - 38px);
-        margin: 8px 30px 4px 8px;
+        gap: 8px;
         color: #d3d9e2;
         font-size: 13px;
-    }
-
-    #calculator.calc-panel-big .calc-stats-pairs.calc-big-on:has(.calc-stats-eq:not(:empty)) .calc-stats-note {
-        max-width: calc(45% - 38px);
     }
 }
 
@@ -10742,16 +10813,26 @@
     }
 
     .lang-rtl #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-input {
-        margin: 8px 22px 4px 0;
+        margin-right: 22px;
+        margin-left: 0;
     }
 
-    .lang-rtl #calculator.calc-panel-big .calc-stats.calc-big-on :is(.calc-stats-note, .calc-stats-fitrow) {
-        margin: 8px 8px 4px 30px;
-        text-align: right;
+    .lang-rtl #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-what {
+        margin: 5px 26px 7px 0;
+    }
+
+    .lang-rtl #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-line {
+        margin: 5px 8px 7px 22px;
+    }
+
+    /* Fit at the far left of its line: its list from its left, over the results, not out past the page */
+    .lang-rtl #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-fitpick .calc-conv-menu {
+        right: auto;
+        left: 0;
     }
 
     .lang-rtl #calculator.calc-panel-big .calc-stats.calc-big-on .calc-stats-out {
-        padding: 4px 4px 6px 22px;
+        padding: 4px 4px 6px 14px;
     }
 }
 
@@ -11089,11 +11170,6 @@
 .lang-rtl #calculator .calc-past-head .calc-stats-by {
     margin-right: 0;
     margin-left: 4px;
-}
-
-.lang-rtl #calculator.calc-panel-big .calc-stats.calc-big-on .calc-past-head .calc-stats-fitpick {
-    margin-right: 0;
-    margin-left: 10px;
 }
 
 .lang-rtl #calculator.calc-panel-big .calc-big-on > .calc-past-head > :is(.calc-chem-size, .calc-panel-size) {

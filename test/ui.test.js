@@ -4001,7 +4001,8 @@ async function statsMore(page, at) {
     await page.click('.calc-stat-btn');
     check(await page.calc('document.querySelector(".calc-stats .calc-solve-tab.calc-on").dataset.tab') === 'pairs' && await tile('n') === '5', t + 'the tab and the pairs are kept');
     await page.click('.calc-stats .calc-past-clear');
-    check(await tile('n') === '–' && /^x and y on each line/.test(await note()), t + 'Clear empties the pairs', await note());
+    check(await tile('n') === '–' && await note() === 'No pairs yet' && await page.calc('document.querySelector(".calc-stats .calc-past-clear").classList.contains("calc-off")'),
+        t + 'Clear empties the pairs, and is faint with nothing to clear', await note());
     await page.click('.calc-stats .calc-solve-tab[data-tab="list"]');
     check(await tile('n') === '8', t + 'and not the list');
     await page.key('Escape', 27);
@@ -4767,7 +4768,7 @@ async function search(page) {
         t + 'on the rail, under the calculator');
     await page.click('.calc-go-find');
     check(await page.ev('!document.querySelector(".calc-find").hidden && document.activeElement === document.querySelector(".calc-find-input")'), t + 'it opens, to type in');
-    check(await page.ev(names) === 'Formulas, Converter, Graph, Numbers, Solve, Chemistry, Physics, Biology, Statistics, Notes', t + 'the tools, while nothing is typed', await page.ev(names));
+    check(await page.ev(names) === 'Formulas, Converter, Graph, Numbers, Solve, Chemistry, Physics, Biology, Statistics', t + 'the tools, while nothing is typed: not the notes', await page.ev(names));
     await page.type('ohm');
     check(/^Ohm's law and power, Ohm's law/.test(await page.ev(names)), t + 'the card first, then the formula', await page.ev(names));
     await page.type('\r');

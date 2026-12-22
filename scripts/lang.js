@@ -33,7 +33,7 @@ const ARGS = { tr: 0, setTitle: 0, notify: 0, svgText: 2, svgOf: 3, planeSvg: 1,
 const WORDS = /[A-Za-z]{2}/; // a text to translate has a word: x, r and θ are maths
 // lists of main.js and popup.js whose words they show with tr(): of each of their entries, these places, [id, 'Shown',
 // 'in a note']; values, of an object of them { root: 'Root' }
-const LISTS = { BY: [1, 2], STATS_FITS: [1], ZONE_CHOICES: [0], GRAPH_NAMES: 'values', PANELS: [0] };
+const LISTS = { BY: [1], STATS_FITS: [1], ZONE_CHOICES: [0], GRAPH_NAMES: 'values', PANELS: [0] };
 // the cities main.js adds to ZONE_CHOICES from the browser's zones, Kinshasa of Africa/Kinshasa, and shows as here's,
 // Here, Edmonton: of each zone node has, and the newer names some browsers have, Asia/Ho_Chi_Minh of Asia/Saigon
 const NEWER_ZONES = ['Ho Chi Minh', 'Nuuk', 'Asmara', 'Faroe', 'Kanton', 'Pohnpei', 'Chuuk', 'Atikokan', 'Coyhaique'];

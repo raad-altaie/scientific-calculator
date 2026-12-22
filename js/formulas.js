@@ -1586,7 +1586,6 @@
                 { t: 'Ellipse', f: ['x^2/16 + y^2/9 = 1'], d: '4 across each way, 3 up and down.' },
                 { t: 'Hyperbola', f: ['x^2 - y^2 = 4'], d: 'Two branches, opening left and right.' },
                 { t: 'Parabola on its side', f: ['x = y^2 - 4'], d: 'x as a function of y.' },
-                { t: 'Heart', f: ['(x^2 + y^2 - 1)^3 = x^2 y^3'], d: 'A heart, as an equation of x and y.', v: [-2, 2, -1.6, 1.8] },
                 { t: 'Folium of Descartes', f: ['x^3 + y^3 = 6x y'], d: 'A loop and two arms going off along y = –x – 2.' }
             ]
         },
@@ -1676,20 +1675,28 @@
                 { t: 'Low-pass filter', f: ['1/sqrt(1 + (x/1000)^2)'], d: 'The gain of a filter at each frequency in Hz: flat to 1 kHz, then ten times less each ten times higher.',
                     logx: true, logy: true, v: [1, 1000000, 0.0001, 3] },
                 { t: 'Carbon-14', f: ['100(1/2)^(x/5730)'], d: 'The % of carbon-14 left after x years, half each 5730: a straight line on a log y scale.',
-                    logy: true, v: [-2000, 60000, 0.01, 200] },
-                { t: 'Logarithm', f: ['log(x)', 'ln(x)'], d: 'On a log x scale each is a straight line, rising by the same each ten times x.',
-                    logx: true, v: [0.001, 1000, -8, 8] }
+                    logy: true, v: [-2000, 60000, 0.01, 200] }
             ]
         },
         {
             c: 'Fun', list: [
                 { t: 'Standing wave', f: ['sin(x - p)', 'sin(x + p)', 'sin(x - p) + sin(x + p)'],
                     d: 'Two waves going opposite ways, and their sum, which only grows and shrinks: it is 0 at the same places always.', p: { p: [0, 0, 6.28] }, play: ['p'], v: [-7, 7, -3, 3], rad: true },
-                { t: 'Bouncing ball', f: ['0.4 + 4e^(-(x + 9)/8)abs(sin(x)) {-9 < x < b}', '(b + 0.4cos(t), 0.4 + 4e^(-(b + 9)/8)abs(sin(b)) + 0.4sin(t))'],
-                    d: 'A ball at b, a little lower each bounce, and the path it leaves behind it.', p: { b: [-9, -9, 9] }, play: ['b'], v: [-10, 10, -2, 6], rad: true, square: true },
                 { t: 'Sun, Earth and Moon', f: ['x^2 + y^2 = 25', '(5cos(t) + cos(12t), 5sin(t) + sin(12t))', '(5cos(a) + 0.55cos(t), 5sin(a) + 0.55sin(t))',
                     '(5cos(a) + cos(12a) + 0.22cos(t), 5sin(a) + sin(12a) + 0.22sin(t))', 'x^2 + y^2 <= 1'],
-                    d: 'The Earth going once round the Sun as a goes to 2π, the Moon twelve times round it, along the loops it draws.', p: { a: [0, 0, 6.28] }, play: ['a'], v: [-7, 7, -7, 7], rad: true },
+                    d: 'The Earth going once round the Sun as a goes to 2π, the Moon twelve times round it, along the loops it draws.', p: { a: [0, 0, 6.28] }, play: ['a'], loop: ['a'], v: [-7, 7, -7, 7], rad: true,
+                    // the paths dotted, in the color of what goes along them; the Earth blue, the Moon grey, the Sun gold
+                    style: [{ d: 2, c: '#16709c' }, { d: 2, c: '#5f6b75' }, { w: 2, c: '#16709c' }, { w: 2, c: '#5f6b75' }, { c: '#c99a00' }] },
+                { t: 'Solar system', f: ['x^2 + y^2 <= 0.5', 'x^2 + y^2 = 1.6^2', 'x^2 + y^2 = 2.6^2', 'x^2 + y^2 = 3.6^2', 'x^2 + y^2 = 4.8^2',
+                    '(1.6cos(8a) + 0.15cos(t), 1.6sin(8a) + 0.15sin(t))', '(2.6cos(3a) + 0.24cos(t), 2.6sin(3a) + 0.24sin(t))',
+                    '(3.6cos(2a) + 0.26cos(t), 3.6sin(2a) + 0.26sin(t))', '(4.8cos(a) + 0.2cos(t), 4.8sin(a) + 0.2sin(t))'],
+                    d: 'The Sun and the four planets nearest it: for each time Mars goes round, the Earth goes 2 times, Venus 3 and Mercury 8, as near their own as whole turns let them. Not to scale.',
+                    p: { a: [0, 0, 6.28] }, play: ['a'], loop: ['a'], round: 16000, v: [-6, 6, -6, 6], rad: true,
+                    // the Sun gold, the orbits thin and grey; Mercury grey, Venus ochre, the Earth blue, Mars red
+                    style: [{ c: '#c99a00' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' },
+                        { w: 2, c: '#5f6b75' }, { w: 2, c: '#9c7016' }, { w: 2, c: '#16709c' }, { w: 2, c: '#b0414d' }] },
+                { t: 'Bouncing ball', f: ['0.4 + 4e^(-(x + 9)/8)abs(sin(x)) {-9 < x < b}', '(b + 0.4cos(t), 0.4 + 4e^(-(b + 9)/8)abs(sin(b)) + 0.4sin(t))'],
+                    d: 'A ball at b, a little lower each bounce, and the path it leaves behind it.', p: { b: [-9, -9, 9] }, play: ['b'], v: [-10, 10, -2, 6], rad: true, square: true },
                 { t: 'Golden spiral', f: ['r = ((1 + √5)/2)^(2(θ + w)/π) {-8π, 2π}', 'r = -((1 + √5)/2)^(2(θ + w)/π) {-8π, 2π}'],
                     d: 'Two arms growing by the golden ratio, (1 + √5)/2, each quarter turn. Turned by w it is the same spiral, only bigger: it seems to come at you.',
                     p: { w: [0, 0, 3.14] }, play: ['w'], v: [-8, 8, -8, 8], rad: true },
@@ -1699,13 +1706,27 @@
                     '(5cos(a) + 0.35cos(t), 1.8sin(a) + 0.35sin(t))', '(2.5cos(a + 2) - 1.56sin(a + 2) + 0.35cos(t), 4.33cos(a + 2) + 0.9sin(a + 2) + 0.35sin(t))',
                     '(-2.5cos(a + 4) - 1.56sin(a + 4) + 0.35cos(t), 4.33cos(a + 4) - 0.9sin(a + 4) + 0.35sin(t))'],
                     d: 'A nucleus, three orbits, each an ellipse turned 60° on from the one before, and an electron going round each as a plays: seven boxes.',
-                    p: { a: [0, 0, 6.28] }, play: ['a'], v: [-6, 6, -6, 6], rad: true },
-                { t: 'Phases of the Moon', f: ['x^2 + y^2 <= 9 {x > k sqrt(9 - y^2)}', 'x^2 + y^2 = 9'],
-                    d: 'Lit where x is more than k√(9 – y²): new at k = 1, half at 0, full at –1.', p: { k: [0, -1, 1] }, play: ['k'], v: [-4, 4, -4, 4] },
+                    p: { a: [0, 0, 6.28] }, play: ['a'], loop: ['a'], round: 4000, v: [-6, 6, -6, 6], rad: true,
+                    // the nucleus red, the orbits thin and grey, and the electrons on them navy
+                    style: [{ c: '#b0414d' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 2, c: '#22476a' }, { w: 2, c: '#22476a' }, { w: 2, c: '#22476a' }] },
+                { t: 'Phases of the Moon', f: ['x^2 + y^2 <= 9 {sign(2 - p) x > (abs(p - 2) - 1) sqrt(9 - y^2)}', 'x^2 + y^2 = 9'],
+                    d: 'A month of the Moon as p goes from 0 to 4: new at 0, lit from the right to half at 1, full at 2, then dark from the right, half at 3, and new again.',
+                    p: { p: [0, 0, 4] }, play: ['p'], loop: ['p'], round: 6000, v: [-4, 4, -4, 4],
+                    style: [{ c: '#5f6b75' }, { c: '#5f6b75' }] }, // lit and edged in the grey of the Moon of Sun, Earth and Moon
                 { t: 'Spirograph', f: ['(2cos(t) + d cos(2t/3), 2sin(t) - d sin(2t/3)) {0, 6π}', '(6cos(t) - d cos(6t), 6sin(t) - d sin(6t))'],
                     d: 'A pen in a wheel rolling inside a ring, and in one rolling round it; d is how far the pen is from the middle of its wheel.', p: { d: [1, 0, 3] }, play: ['d'], v: [-9, 9, -9, 9], rad: true },
                 { t: 'Pendulum', f: ['(t sin(a), -t cos(a)) {0, 4}', '(4sin(a) + 0.45cos(t), -4cos(a) + 0.45sin(t))', '(4sin(t), -4cos(t)) {-0.7, 0.7}', '0 {-1 < x < 1}'],
-                    d: 'A rod, the bob at its end and the arc it swings on, a its angle.', p: { a: [0.7, -0.7, 0.7] }, play: ['a'], v: [-5, 5, -5.5, 1], rad: true }
+                    d: 'A rod, the bob at its end and the arc it swings on, a its angle.', p: { a: [0.7, -0.7, 0.7] }, play: ['a'], v: [-5, 5, -5.5, 1], rad: true,
+                    style: [{}, {}, { d: 2, w: 0 }, { w: 2 }] },
+                { t: 'Square wave from sines', f: ['sin(x)', 'sin(x) + sin(3x)/3 + sin(5x)/5', 'sin(x) + sin(3x)/3 + sin(5x)/5 + sin(7x)/7 + sin(9x)/9 + sin(11x)/11 + sin(13x)/13'],
+                    d: 'Waves 1, 3, 5… times as fast, each that much smaller, added up: the more of them, the squarer the wave.', v: [-7, 7, -1.6, 1.6], stretch: true, rad: true,
+                    hue: [5, 4, 0], style: [{ d: 2, w: 0 }, { d: 1, w: 0 }, { w: 2 }] },
+                { t: 'Beats', f: ['2cos(x/2)', '-2cos(x/2)', 'sin(6x) + sin(7x)'],
+                    d: 'Two waves of nearly the same speed added: they swell and fade together, inside 2cos(x/2).', v: [-8, 8, -2.6, 2.6], stretch: true, rad: true,
+                    style: [{ d: 1, w: 0, c: '#b0414d' }, { d: 1, w: 0, c: '#b0414d' }, { c: '#22476a' }] },
+                { t: 'Chaos', f: ['a(n) = k a(n - 1)(1 - a(n - 1)) {a(1) = 0.5} {1, 60}'],
+                    d: 'Each term k times the one before and 1 less it. At k = 2.8 it settles, at 3.2 it goes between two, at 3.9 it never settles: drag k.',
+                    p: { k: [2.5, 2.5, 4] }, play: ['k'], v: [-2, 62, -0.1, 1.1], stretch: true }
             ]
         }
     ];
