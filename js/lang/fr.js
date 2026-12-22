@@ -4735,7 +4735,7 @@ CalcLang.add("fr", {
     "lanthanum_to_lutetium_filling": "Du lanthane au lutécium, remplissant la sous-couche 4f : les terres rares, très semblables, le plus souvent 3+.",
     "actinide": "Actinide",
     "actinium_to_lawrencium_filling": "De l’actinium au lawrencium, remplissant la sous-couche 5f : tous radioactifs ; seuls le thorium et l’uranium sont courants dans la nature.",
-    "draws_up_to_25": "Trace jusqu’à 25 fonctions de x, avec un curseur pour toute autre lettre, comme a dans a x^2 + b : x^2 – 3, 2sin(x) ; des suites, a(n) = a(n – 1) + 2 {a(1) = 1} ; et des champs de pentes, dy/dx = x – y {y(0) = 1}, un clic ajoutant une solution. Marque les racines, maximums, minimums et intersections. Faites glisser pour déplacer, molette ou pincement pour zoomer ; pointez une courbe pour ses valeurs, cliquez pour sa tangente. L’onglet Tableau les liste.",
+    "draws_up_to_25": "Trace jusqu’à 25 fonctions de x, avec un curseur pour toute autre lettre, comme a dans a x^2 + b : x^2 – 3, 2sin(x) ; des suites, a(n) = a(n – 1) + 2 {a(1) = 1} ; et des champs de pentes, dy/dx = x – y {y(0) = 1}, un clic ajoutant une solution. Marque les racines, maximums, minimums et intersections. Faites glisser pour déplacer, molette ou pincement pour zoomer ; pointez une courbe pour ses valeurs, cliquez pour sa tangente. L’onglet Tableau les liste. Saisissez-les comme sur papier : sin 2x vaut sin(2x), e^2x vaut e^(2x), |x| est la valeur absolue et mod(x, 3) vaut x mod 3.",
     "close_graph": "Fermer le graphique",
     "functions_and_view_stay": "Les fonctions et la vue sont conservées pour la prochaine fois.",
     "clear_functions": "Effacer les fonctions",

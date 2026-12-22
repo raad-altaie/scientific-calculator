@@ -4735,7 +4735,7 @@ CalcLang.add("pt", {
     "lanthanum_to_lutetium_filling": "Do lantânio ao lutécio, preenchendo o subnível 4f: os metais de terras raras, muito parecidos, na maioria 3+.",
     "actinide": "Actinídeo",
     "actinium_to_lawrencium_filling": "Do actínio ao laurêncio, preenchendo o subnível 5f: todos radioativos; só o tório e o urânio são comuns na natureza.",
-    "draws_up_to_25": "Desenha até 25 funções de x, com um controle deslizante para qualquer outra letra, como a em a x^2 + b: x^2 – 3, 2sin(x); sequências, a(n) = a(n – 1) + 2 {a(1) = 1}; e campos de inclinações, dy/dx = x – y {y(0) = 1}, um clique acrescentando uma solução. Marca raízes, máximos, mínimos e cruzamentos. Arraste para mover, role ou faça pinça para dar zoom; aponte para uma curva para ver seus valores, clique para sua tangente. A aba Tabela os lista.",
+    "draws_up_to_25": "Desenha até 25 funções de x, com um controle deslizante para qualquer outra letra, como a em a x^2 + b: x^2 – 3, 2sin(x); sequências, a(n) = a(n – 1) + 2 {a(1) = 1}; e campos de inclinações, dy/dx = x – y {y(0) = 1}, um clique acrescentando uma solução. Marca raízes, máximos, mínimos e cruzamentos. Arraste para mover, role ou faça pinça para dar zoom; aponte para uma curva para ver seus valores, clique para sua tangente. A aba Tabela os lista. Digite como no papel: sin 2x é sin(2x), e^2x é e^(2x), |x| é o valor absoluto e mod(x, 3) é x mod 3.",
     "close_graph": "Fechar o gráfico",
     "functions_and_view_stay": "As funções e a vista permanecem para a próxima vez.",
     "clear_functions": "Limpar as funções",

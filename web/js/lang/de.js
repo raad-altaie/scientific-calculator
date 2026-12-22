@@ -4735,7 +4735,7 @@ CalcLang.add("de", {
     "lanthanum_to_lutetium_filling": "Lanthan bis Lutetium, die 4f-Unterschale füllend: die Metalle der seltenen Erden, einander sehr ähnlich, meist 3+.",
     "actinide": "Actinoid",
     "actinium_to_lawrencium_filling": "Actinium bis Lawrencium, die 5f-Unterschale füllend: alle radioaktiv; nur Thorium und Uran kommen in der Natur häufig vor.",
-    "draws_up_to_25": "Zeichnet bis zu 25 Funktionen von x, mit einem Regler für jeden anderen Buchstaben, wie a in a x^2 + b: x^2 – 3, 2sin(x); Folgen, a(n) = a(n – 1) + 2 {a(1) = 1}; und Richtungsfelder, dy/dx = x – y {y(0) = 1}, ein Klick fügt eine Lösung hinzu. Markiert Nullstellen, Maxima, Minima und Schnittpunkte. Ziehen zum Verschieben, scrollen oder zusammenziehen zum Zoomen; auf eine Kurve zeigen für ihre Werte, klicken für ihre Tangente. Der Reiter Tabelle listet sie auf.",
+    "draws_up_to_25": "Zeichnet bis zu 25 Funktionen von x, mit einem Regler für jeden anderen Buchstaben, wie a in a x^2 + b: x^2 – 3, 2sin(x); Folgen, a(n) = a(n – 1) + 2 {a(1) = 1}; und Richtungsfelder, dy/dx = x – y {y(0) = 1}, ein Klick fügt eine Lösung hinzu. Markiert Nullstellen, Maxima, Minima und Schnittpunkte. Ziehen zum Verschieben, scrollen oder zusammenziehen zum Zoomen; auf eine Kurve zeigen für ihre Werte, klicken für ihre Tangente. Der Reiter Tabelle listet sie auf. Eingabe wie auf Papier: sin 2x ist sin(2x), e^2x ist e^(2x), |x| ist der Betrag und mod(x, 3) ist x mod 3.",
     "close_graph": "Den Graphen schließen",
     "functions_and_view_stay": "Die Funktionen und die Ansicht bleiben für das nächste Mal erhalten.",
     "clear_functions": "Die Funktionen löschen",

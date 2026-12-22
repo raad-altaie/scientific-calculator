@@ -4735,7 +4735,7 @@ CalcLang.add("id", {
     "lanthanum_to_lutetium_filling": "Lantanum sampai lutetium, mengisi subkulit 4f: logam tanah jarang, sangat mirip, paling sering 3+.",
     "actinide": "Aktinida",
     "actinium_to_lawrencium_filling": "Aktinium sampai lawrensium, mengisi subkulit 5f: semuanya radioaktif; hanya torium dan uranium yang umum di alam.",
-    "draws_up_to_25": "Menggambar sampai 25 fungsi x, dengan penggeser untuk huruf lain, seperti a dalam a x^2 + b: x^2 – 3, 2sin(x); barisan, a(n) = a(n – 1) + 2 {a(1) = 1}; dan medan kemiringan, dy/dx = x – y {y(0) = 1}, setiap klik menambahkan solusi. Menandai akar, titik tertinggi, terendah, dan perpotongan. Seret untuk menggeser, gulir atau cubit untuk memperbesar; arahkan ke kurva untuk nilainya, klik untuk garis singgungnya. Tab Tabel mencantumkannya.",
+    "draws_up_to_25": "Menggambar sampai 25 fungsi x, dengan penggeser untuk huruf lain, seperti a dalam a x^2 + b: x^2 – 3, 2sin(x); barisan, a(n) = a(n – 1) + 2 {a(1) = 1}; dan medan kemiringan, dy/dx = x – y {y(0) = 1}, setiap klik menambahkan solusi. Menandai akar, titik tertinggi, terendah, dan perpotongan. Seret untuk menggeser, gulir atau cubit untuk memperbesar; arahkan ke kurva untuk nilainya, klik untuk garis singgungnya. Tab Tabel mencantumkannya. Ketik seperti di kertas: sin 2x berarti sin(2x), e^2x berarti e^(2x), |x| adalah nilai mutlak, dan mod(x, 3) berarti x mod 3.",
     "close_graph": "Tutup grafik",
     "functions_and_view_stay": "Fungsi dan tampilan tetap ada untuk lain kali.",
     "clear_functions": "Hapus fungsi",

@@ -4735,7 +4735,7 @@ CalcLang.add("tr", {
     "lanthanum_to_lutetium_filling": "4f alt katmanını dolduran lantandan lutesyuma: birbirine çok benzeyen, çoğunlukla 3+ olan nadir toprak metalleri.",
     "actinide": "Aktinit",
     "actinium_to_lawrencium_filling": "5f alt katmanını dolduran aktinyumdan lavrensiyuma: hepsi radyoaktif; doğada yalnızca toryum ve uranyum yaygındır.",
-    "draws_up_to_25": "x'in 25'e kadar fonksiyonunu çizer, a x^2 + b'deki a gibi diğer her harf için bir kaydırıcıyla: x^2 – 3, 2sin(x); diziler, a(n) = a(n – 1) + 2 {a(1) = 1}; ve eğim alanları, dy/dx = x – y {y(0) = 1}, bir tık bir çözüm ekler. Kökleri, tepeleri, dipleri ve kesişimleri işaretler. Taşımak için sürükleyin, yakınlaştırmak için kaydırın ya da kıstırın; değerleri için bir eğrinin üzerine gelin, teğeti için tıklayın. Tablo sekmesi onları listeler.",
+    "draws_up_to_25": "x'in 25'e kadar fonksiyonunu çizer, a x^2 + b'deki a gibi diğer her harf için bir kaydırıcıyla: x^2 – 3, 2sin(x); diziler, a(n) = a(n – 1) + 2 {a(1) = 1}; ve eğim alanları, dy/dx = x – y {y(0) = 1}, bir tık bir çözüm ekler. Kökleri, tepeleri, dipleri ve kesişimleri işaretler. Taşımak için sürükleyin, yakınlaştırmak için kaydırın ya da kıstırın; değerleri için bir eğrinin üzerine gelin, teğeti için tıklayın. Tablo sekmesi onları listeler. Kâğıtta yazdığınız gibi yazın: sin 2x, sin(2x) demektir; e^2x, e^(2x); |x| mutlak değerdir ve mod(x, 3), x mod 3 demektir.",
     "close_graph": "Grafiği kapat",
     "functions_and_view_stay": "Fonksiyonlar ve görünüm bir sonraki sefer için kalır.",
     "clear_functions": "Fonksiyonları temizle",

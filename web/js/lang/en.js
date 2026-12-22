@@ -4734,7 +4734,7 @@ CalcLang.add("en", {
     "lanthanum_to_lutetium_filling": "Lanthanum to lutetium, filling the 4f subshell: the rare earth metals, much alike, most often 3+.",
     "actinide": "Actinide",
     "actinium_to_lawrencium_filling": "Actinium to lawrencium, filling the 5f subshell: all radioactive; only thorium and uranium are common in nature.",
-    "draws_up_to_25": "Draws up to 25 functions of x, with a slider for any other letter, as a in a x^2 + b: x^2 – 3, 2sin(x); sequences, a(n) = a(n – 1) + 2 {a(1) = 1}; and slope fields, dy/dx = x – y {y(0) = 1}, a click adding a solution. Marks roots, highs, lows and crossings. Drag to move, scroll or pinch to zoom; point at a curve for its values, click for its tangent. The Table tab lists them.",
+    "draws_up_to_25": "Draws up to 25 functions of x, with a slider for any other letter, as a in a x^2 + b: x^2 – 3, 2sin(x); sequences, a(n) = a(n – 1) + 2 {a(1) = 1}; and slope fields, dy/dx = x – y {y(0) = 1}, a click adding a solution. Marks roots, highs, lows and crossings. Drag to move, scroll or pinch to zoom; point at a curve for its values, click for its tangent. The Table tab lists them. Type them as on paper: sin 2x is sin(2x), e^2x is e^(2x), |x| is the absolute value and mod(x, 3) is x mod 3.",
     "close_graph": "Close the graph",
     "functions_and_view_stay": "The functions and the view stay for the next time.",
     "clear_functions": "Clear the functions",
