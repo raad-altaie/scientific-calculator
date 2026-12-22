@@ -60,6 +60,9 @@
             -0.26190838401581408670e-4, 0.36899182659531622704e-5
         ],
         // the names a graph's text is read with, the longest first, so sinhx is sinh x and exp is not e × …
+        // what listed takes the commas of: these, or mod(…) and the like where tokens reads them as a function
+        PAIRED = new RegExp('((min|max|sum|prod|integral|integrate|[Σ∑∏∫])|(^|[(,;=<>≤≥+\\-−–*×·⋅/÷^|√∛]|\\b(' +
+            Object.keys(WORDS).concat(Object.keys(GRAPH_WORDS)).join('|') + '))\\s*(mod|gcd|lcm|ncr|npr))\\s*$', 'i'),
         NAMES = new RegExp('^(' + Object.keys(WORDS).concat(Object.keys(GRAPH_WORDS), ['pi', 'e', 'x', 'ncr', 'npr', 'mod', 'gcd', 'lcm', 'min', 'max', 'sum', 'prod', 'integral', 'integrate']).sort(function (a, b) {
             return b.length - a.length;
         }).join('|') + ')', 'i'),
@@ -599,9 +602,10 @@
     }
 
     // s with ; for each comma between the numbers of min(…), max(…), sum(…), prod(…) and integral(…), and of mod(…),
-    // gcd(…), lcm(…), nCr(…) and nPr(…) where they are not between two numbers, x mod (3)
+    // gcd(…), lcm(…), nCr(…) and nPr(…) where they are not between two numbers, x mod (3): at the start, after an
+    // operator, a bar, a root or a function, |mod(x, 3) – 1|, sin mod(x, 3), as tokens reads them
     function listed(s) {
-        var open = [], out = '', k, c, of = /((min|max|sum|prod|integral|integrate|[Σ∑∏∫])|(^|[(,;=<>≤≥+\-−–*×·⋅/÷^])\s*(mod|gcd|lcm|ncr|npr))\s*$/i;
+        var open = [], out = '', k, c, of = PAIRED;
         if (!/(min|max|sum|prod|integral|integrate|mod|gcd|lcm|ncr|npr|[Σ∑∏∫])\s*\(/i.test(s)) return s;
         for (k = 0; k < s.length; k++) {
             c = s.charAt(k);
@@ -660,8 +664,8 @@
     // other letter but e and y is a number of its own, set by a slider: a in ax² + b. defs: the
     // functions of other boxes by their names, f of f(x) = x^2: f(2x) and its slope f′(x) are of
     // it, and a name whose function is not made yet (null) makes the text none for now
-    function tokens(s, table, variable, defs) {
-        var out = [], bars = 0, m, c, prev, word;
+    function tokens(s, table, variable, defs, shutFirst) {
+        var out = [], bars = 0, whole = s, both = false, m, c, prev, word;
         s = lookalikes(s);
         while (s) {
             c = s.charAt(0);
@@ -691,7 +695,7 @@
                 else if (m[1] !== 'ᵧ') out.push({ t: 'fn', v: 'logy', b: m[1].replace(/./g, function (d) { return SUB.indexOf(d); }) });
                 else if (operand(prev)) out.push({ t: 'op', v: 'logy', c: 'logᵧ' }); // 8 logᵧ 2
                 else out.push({ t: 'fn', v: 'logy', b: null }); // logᵧ(8), its base still awaited
-            } else if ((m = (variable ? /^log(₂|2(?=\s*\(|\s+[\da-zA-Zπθ√∛|.])|10(?=\s*\(|\s+[\da-zA-Zπθ√∛|.]))/i : /^log(₂|2(?=\s*\()|10(?=\s*\())/i).exec(s))) {
+            } else if ((m = (variable ? /^log(₂|2(?=\s*\(|\s+(?:[\da-zA-Zπθτ√∛|.]|[-−–](?!\s)))|10(?=\s*\(|\s+(?:[\da-zA-Zπθτ√∛|.]|[-−–](?!\s))))/i : /^log(₂|2(?=\s*\()|10(?=\s*\())/i).exec(s))) {
                 // log2(8), and in a graph log2 x and log2 8 as well, of base 2 as log_2 x is, not log(2) × x; not log2x, which is log(2x)
                 out.push({ t: 'fn', v: m[1] === '10' ? 'log' : 'log2' });
             } else if ((m = /^log_\{?\s*(\d+\.?\d*|\.\d+)\s*\}?/i.exec(s))) { // log_5(x) or log_{5}(x), as typed with no subscripts
@@ -732,14 +736,20 @@
             } else if (variable && c === ';') { // between the numbers of min and max
                 out.push({ t: 'op', v: ';' });
                 m = [c];
-            } else if (variable && c === '|') { // |x - 2| as abs(x - 2): a bar after a value closes the last one open, |x - |x||
-                if (bars && operand(prev)) {
+            } else if (variable && c === '|') {
+                // |x - 2| as abs(x - 2): a bar after a value closes the last one open, |x - |x||; but where a value
+                // follows it as well, it opens one, |2|x| – 3|, unless that leaves bars open: |a|x is |a| × x
+                if (bars && operand(prev) && /^\s*[\w(√∛πτθ.]/.test(s.slice(1))) both = true;
+                if (bars && operand(prev) && (shutFirst || !/^\s*[\w(√∛πτθ.]/.test(s.slice(1)))) {
                     out.push({ t: 'op', v: ')', c: ')' });
                     bars--;
                 } else {
                     out.push({ t: 'fn', v: 'abs' }, { t: 'op', v: '(', c: '(' });
                     bars++;
                 }
+                m = [c];
+            } else if (variable && c === ',') { // a comma left between numbers, as ; is: mod(x, 3) where a comma is the decimal
+                out.push({ t: 'op', v: ';' });
                 m = [c];
             } else if ((m = /^\*\*/.exec(s))) {
                 out.push({ t: 'op', v: '^' });
@@ -753,6 +763,7 @@
         }
         // in a graph a function with no brackets takes all that is multiplied after it, as maths is written
         // and Desmos reads it: sin 2x is sin(2x), not sin(2) × x as the keys of the calculator would have it
+        if (bars && both && !shutFirst) return tokens(whole, table, variable, defs, true);
         if (variable) out.forEach(function (t) { if (t.t === 'fn' || t.v === '^') t.run = true; });
         bind(out);
         return out;
@@ -1308,12 +1319,25 @@
                         return v && (isNaN(v[0]) ? v : times(v, point(1 / Math.log(b[0]))));
                     case 'min': return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), a[2] && b[2]];
                     case 'max': return [Math.max(a[0], b[0]), Math.max(a[1], b[1]), a[2] && b[2]];
+                    case 'mod': return modReach(a, b);
                 }
                 return null;
         }
 
         function point(k) {
             return isFinite(k) ? [k, k, true] : none();
+        }
+        // a mod b, b staying, as mod has it: a less the whole number of b at or below it, from 0 toward b. Of a within
+        // one such step, a less it; else all of 0 to b, with a jump, x mod 3 at 3. Not of a b that moves
+        function modReach(a, b) {
+            var k = b[0], u0 = Math.min(a[0] / k, a[1] / k), u1 = Math.max(a[0] / k, a[1] / k), n = Math.floor(u0), r0, r1;
+            if (b[0] !== b[1] || !k || !isFinite(u0) || !isFinite(u1)) return null;
+            if (Math.floor(u1) === n && u0 - n > 1e-12 && n + 1 - u1 > 1e-12) { // not by a step, as near as numbers tell
+                r0 = a[0] - n * k;
+                r1 = a[1] - n * k;
+                return [Math.min(r0, r1), Math.max(r0, r1), a[2]];
+            }
+            return [Math.min(0, k), Math.max(0, k), false];
         }
         function none() {
             return [NaN, NaN, false];
@@ -1506,6 +1530,12 @@
         }
     }
 
+    // an upright stroke of trace that fills, marked solid (not fill, which every array has), as the graph draws it whatever the curve's style
+    function filling(line) {
+        line.solid = true;
+        return line;
+    }
+
     // The lines as trace draws them, less those hidden under its upright strokes: where a curve goes up
     // and down more than a pixel shows, or is filled between places it has no end, the strokes stand
     // side by side, and a line of it all within them, as high as each and between the first and the
@@ -1514,13 +1544,13 @@
     // strokes is as slow again as the rest. Side by side: no more than 1.5 pixels apart, as the fill
     // has them, the lines being 1.25 pixels wide or more
     function hidden(lines) {
-        var ups = lines.filter(function (l) { return l.length === 4 && l[0] === l[2]; }).map(function (l) {
+        var ups = lines.filter(function (l) { return l.solid === true; }).map(function (l) {
             return { px: l[0], top: Math.min(l[1], l[3]), bottom: Math.max(l[1], l[3]) };
         }).sort(function (a, b) { return a.px - b.px; });
         if (ups.length < 2) return lines;
         return lines.filter(function (line) {
             var lo = Infinity, hi = -Infinity, top = Infinity, bottom = -Infinity, j, m, n;
-            if (line.length === 4 && line[0] === line[2]) return true;
+            if (line.solid === true) return true;
             for (j = 0; j < line.length; j += 2) {
                 lo = Math.min(lo, line[j]);
                 hi = Math.max(hi, line[j]);
@@ -1607,7 +1637,7 @@
                 top = r ? down(r[1]) : Math.min.apply(null, ys), bottom = r ? down(r[0]) : Math.max.apply(null, ys);
             top = Math.max(-4, top - 0.5);
             bottom = Math.min(h + 4, bottom + 0.5);
-            if (top < bottom) lines.push([px, top, px, bottom]);
+            if (top < bottom) lines.push(filling([px, top, px, bottom]));
             from(b);
         }
 
@@ -1719,7 +1749,7 @@
             if (!r || isNaN(r[0])) return;
             top = Math.max(-4, down(r[1]));
             bottom = Math.min(h + 4, down(r[0]));
-            for (px = p.px; top < bottom && px < q.px + 0.75; px += 1.5) lines.push([px, top, px, bottom]);
+            for (px = p.px; top < bottom && px < q.px + 0.75; px += 1.5) lines.push(filling([px, top, px, bottom]));
         });
         lines = hidden(lines);
         lines.rough = late && stop < start + TRACE_TIME;
@@ -3336,7 +3366,7 @@
         }
 
         curves.forEach(function (c, i) {
-            var y = ys[i], highs = [], lows = [], a, b, d, pc = c && c.piece && xs.map(function (x) { return c.piece(x, deg); });
+            var y = ys[i], highs = [], lows = [], drops = [], a, b, d, pc = c && c.piece && xs.map(function (x) { return c.piece(x, deg); });
             if (!c) return;
             if (pc) y = y.map(function (v, k) { return k && pc[k] !== pc[k - 1] ? NaN : v; }); // no top or bend across where its pieces meet
 
@@ -3362,11 +3392,21 @@
                 var s = step(x), y0 = f(x), near = Math.abs(f(x + s * 1e-9) - y0);
                 return !(near > 0.1 * (Math.abs(f(x + s) - y0) + Math.abs(f(x - s) - y0)) + 1e-12 * Math.abs(y0));
             }
-            // a root found, near 0 beside what a step either side is, where the curve goes smoothly or
-            // jumps through 0, as sign(x) does
+            // true if f is on one side of v, or each way the other, ever closer to x: a thousandth, a millionth and a
+            // billionth of a step either side, as a sharp point is however steep, x^(1/21) through 0 or |x|^0.05 at its
+            // bottom, and samples as if at random are not. way: 1 the same side both ways, as of a top, -1 the other
+            function sided(x, v, way) {
+                var s = step(x);
+                return [1e-3, 1e-6, 1e-9].every(function (e) {
+                    var l = f(x - s * e) - v, r = f(x + s * e) - v;
+                    return way > 0 ? l * r > 0 && (l > 0) === (f(x - s * 1e-3) - v > 0) : l * r < 0 && (r > 0) === (f(x + s * 1e-3) - v > 0);
+                });
+            }
+            // a root found, near 0 beside what a step either side is, where the curve goes smoothly, through 0 however
+            // sharply, or jumps through 0, as sign(x) does
             function root(x) {
                 var s = step(x);
-                return !(Math.abs(f(x)) > 1e-3 * (Math.abs(f(x + s)) + Math.abs(f(x - s)))) && (smooth(x) || jumps(x - s, x + s));
+                return !(Math.abs(f(x)) > 1e-3 * (Math.abs(f(x + s)) + Math.abs(f(x - s)))) && (smooth(x) || sided(x, 0, -1) || jumps(x - s, x + s));
             }
 
             if (Date.now() > stop) return;
@@ -3382,9 +3422,21 @@
                 d = y[k + 1];
                 if (!isFinite(a) || !isFinite(b) || !isFinite(d) || Math.abs(b - a) > jump || Math.abs(d - b) > jump) continue;
                 if (Math.abs(b - a) + Math.abs(d - b) <= 1e-15 * Math.max(Math.abs(a), Math.abs(b), Math.abs(d))) continue;
-                if (b > a && b >= d && !jumpsAt(k - 1, k + 1)) highs.push(xs[k]);
-                else if (b < a && b <= d && !jumpsAt(k - 1, k + 1)) lows.push(xs[k]);
+                if (b > a && b >= d) {
+                    if (!jumpsAt(k - 1, k + 1)) highs.push(xs[k]);
+                } else if (b < a && b <= d) {
+                    (jumpsAt(k - 1, k + 1) ? drops : lows).push(xs[k]);
+                }
             }
+            // a lowest point where it jumps, kept only where it is 0, as x mod 3 at 3: a root, not a low
+            if (drops.length <= KEY_MAX) drops.forEach(function (x) {
+                var g = function (q) { var v = f(q); return isFinite(v) ? -v : -Infinity; }, top, best, r;
+                if (Date.now() > stop) return;
+                top = peak(g, x - step(x), x + step(x));
+                best = g(top);
+                r = snap(top, step(top) * 1e-4, function (q) { return g(q) >= best - 1e-15 * Math.max(1, Math.abs(best)); });
+                if (c.at(r, deg, true) === 0) found.push({ t: ['root'], x: r, y: 0, i: i });
+            });
             [[highs, 1, 'max'], [lows, -1, 'min']].forEach(function (kind) {
                 var sign = kind[1];
                 if (kind[0].length > KEY_MAX || Date.now() > stop) return;
@@ -3395,7 +3447,7 @@
                 add(kind[0].filter(function () { return Date.now() <= stop; }).map(function (x) {
                     var top = peak(g, x - step(x), x + step(x)), best = g(top);
                     return snap(top, step(top) * 1e-4, function (q) { return g(q) >= best - 1e-15 * Math.max(1, Math.abs(best)); });
-                }).filter(smooth), function (x) {
+                }).filter(function (x) { return smooth(x) || sided(x, f(x), 1); }), function (x) { // a sharp top too, 2 – |x|^0.05
                     var v = c.at(x, deg, true);
                     return { t: [v === 0 ? 'root' : kind[2]], x: x, y: v, i: i }; // a lowest point at 0, as x² has, is a root
                 });
@@ -3585,7 +3637,7 @@
     // The place on an equation of x and y nearest x, y, seen with pixels ux wide and uy high:
     // Newton's steps down the slope of the difference of its sides, in pixels, then x rounded
     // to what a pixel tells apart where the curve goes more across than up, else y, or by
-    // round(value, pixel) if given, and the other found again by halving, as short as it is as
+    // round(value, pixel, 'x' or 'y') if given, and the other found again by halving, as short as it is as
     // good: (3, 4) on x² + y² = 25, not (2.9996, 4.0003). Null where it is not on the curve, as
     // where its sides only jump past each other, x = 1/y across y = 0
     function onRelation(rel, x, y, ux, uy, deg, round) {
@@ -3614,11 +3666,11 @@
             return +(Math.round(n / q) * q).toPrecision(12);
         };
         if (Math.abs(gy) >= Math.abs(gx)) { // across: x rounded, y found
-            x = round(a * ux, ux);
+            x = round(a * ux, ux, 'x');
             r = settle(function (t) { return rel.at(x, t, deg); }, b * uy, 4 * uy);
             return r === null ? { x: a * ux, y: b * uy } : { x: x, y: r };
         }
-        y = round(b * uy, uy);
+        y = round(b * uy, uy, 'y');
         r = settle(function (t) { return rel.at(t, y, deg); }, a * ux, 4 * ux);
         return r === null ? { x: a * ux, y: b * uy } : { x: r, y: y };
 
@@ -3700,8 +3752,12 @@
     // way, as 1/x across 0, or where it does not settle in 20000 values, as sin(1/x) by 0.
     // Where an end has no value, or no end, as 1/√x and ln x at 0 or 1/√(1 – x²) at ±1, of u
     // from 0 to 1 instead, x = a + (b – a)(3u² – 2u³), its values close to the ends many and its
-    // end smooth: ∫ 1/√x from 0 to 1 is 2, ∫ sin(x)/x from 0 is as near as anywhere. There a piece that
-    // has not settled when it can be halved no more is none: 1/x from 0 has no area
+    // ends smooth: ∫ 1/√x from 0 to 1 is 2, ∫ sin(x)/x from 0 is as near as anywhere. A piece there
+    // that has not settled when it can be halved no more, by more than is nothing to the whole, is
+    // none: 1/x from 0 has no area. By such an end, other than 0, x – 10 is only as near as 10's
+    // rounding, which leaves fewer digits: so worked out again from 11 pieces in place of 16, its values
+    // elsewhere, as many digits as the two agree to; and by an end past ±1.5, no more than 10^-8 √e of it
+    // leaves, the most it was found to be off: 1/√(x – 1000) from 1000 to 6 digits
     var KRONROD = [0.991455371120812639, 0.949107912342758525, 0.864864423359769073, 0.741531185599394440,
             0.586087235467691130, 0.405845151377397167, 0.207784955007898468, 0],
         KRONROD_WEIGHT = [0.022935322010529225, 0.063092092629978553, 0.104790010322250184, 0.140653259715525919,
@@ -3709,47 +3765,67 @@
         GAUSS_WEIGHT = [0, 0.129484966168869693, 0, 0.279705391489276668, 0, 0.381830050505118945, 0, 0.417959183673469388];
 
     function area(c, a, b, deg) {
-        var left = 20000, n = 16, size = 0, sum = 0, w = b - a, ends, lo, hi, d, k, y;
+        var w = b - a, ends, one, two, digits, e;
         function f(x) {
             return c.at(x, deg);
-        }
-        // the curve as it is added up: of x, or with its ends of no value of u, as above
-        function g(u) {
-            return ends ? f(a + w * u * u * (3 - 2 * u)) * 6 * w * u * (1 - u) : f(u);
-        }
-        // the sum of Kronrod and how far Gauss's is from it, from a to b; NaN where a value is none
-        function piece(a, b) {
-            var m = (a + b) / 2, h = (b - a) / 2, kr = 0, ga = 0, k, y;
-            left -= 15;
-            for (k = 0; k < 8; k++) {
-                y = k < 7 ? g(m - h * KRONROD[k]) + g(m + h * KRONROD[k]) : g(m);
-                kr += KRONROD_WEIGHT[k] * y;
-                ga += GAUSS_WEIGHT[k] * y;
-            }
-            return { s: kr * h, off: Math.abs(kr - ga) * h };
-        }
-        function more(a, b, tol, deep) {
-            var p = piece(a, b), m = (a + b) / 2;
-            if (!isFinite(p.s) || left < 0) return NaN;
-            if (p.off <= tol || m <= a || m >= b) return p.s;
-            if (!deep) return ends ? NaN : p.s;
-            return more(a, m, tol / 2, deep - 1) + more(m, b, tol / 2, deep - 1);
         }
         if (!(isFinite(a) && isFinite(b))) return NaN;
         if (a === b) return 0;
         ends = !isFinite(f(a)) || !isFinite(f(b));
-        lo = ends ? 0 : a;
-        hi = ends ? 1 : b;
-        d = (hi - lo) / n;
-        for (k = ends ? 1 : 0; k <= (ends ? 4 * n - 1 : 4 * n); k++) { // how big the values are, for the digits
-            y = g(lo + k * d / 4);
-            size += Math.abs(y) / (4 * n + 1);
+        if (!ends) return added(0);
+        one = added(1);
+        two = isFinite(one) ? added(2) : NaN;
+        if (!isFinite(two)) return NaN;
+        digits = one === two ? 10 : Math.floor(-Math.log10(Math.abs(one - two) / Math.max(Math.abs(one), Math.abs(two))));
+        if (digits < 3) return NaN; // the two not near enough to tell
+        e = Math.max(isFinite(f(a)) ? 0 : Math.abs(a), isFinite(f(b)) ? 0 : Math.abs(b)); // the end of no value farthest from 0
+        if (e > 1.5) digits = Math.min(digits, Math.max(3, Math.floor(-Math.log10(1e-8 * Math.sqrt(e))))); // and no more than its rounding leaves
+        return Math.abs(one) <= 1e-10 * Math.abs(w) * Math.max(Math.abs(one), Math.abs(two), 1e-300) ? 0 : +one.toPrecision(Math.min(10, digits));
+
+        // the sum, of x (kind 0), or of u from 16 pieces (1) or 11 (2); NaN where it has no value or does not settle
+        function added(kind) {
+            var left = 20000, n = kind === 2 ? 11 : 16, size = 0, sum = 0, edge = Math.max(1, Math.abs(a), Math.abs(b)),
+                lo = kind ? 0 : a, hi = kind ? 1 : b, d = (hi - lo) / n, k;
+            // the x of u, near b worked out from b, not rounded onto it
+            function at(u) {
+                return u < 0.5 ? a + w * u * u * (3 - 2 * u) : b - w * (1 - u) * (1 - u) * (1 + 2 * u);
+            }
+            function g(u) {
+                var x, y;
+                if (!kind) return f(u);
+                x = at(u);
+                y = f(x);
+                if ((x === a || x === b) && !isFinite(y)) return 0; // as near an end as numbers go: its share none
+                return y * 6 * w * u * (1 - u);
+            }
+            // the sum of Kronrod and how far Gauss's is from it, from a to b; NaN where a value is none
+            function piece(a, b) {
+                var m = (a + b) / 2, h = (b - a) / 2, kr = 0, ga = 0, k, y;
+                left -= 15;
+                for (k = 0; k < 8; k++) {
+                    y = k < 7 ? g(m - h * KRONROD[k]) + g(m + h * KRONROD[k]) : g(m);
+                    kr += KRONROD_WEIGHT[k] * y;
+                    ga += GAUSS_WEIGHT[k] * y;
+                }
+                return { s: kr * h, off: Math.abs(kr - ga) * h };
+            }
+            function more(a, b, tol, deep) {
+                var p = piece(a, b), m = (a + b) / 2;
+                if (!isFinite(p.s) || left < 0) return NaN;
+                if (p.off <= tol || m <= a || m >= b) return p.s;
+                // by an end of no value, a piece nothing to the whole and as near it as numbers tell: by 10 of 1/√(x – 10),
+                // its x – 10 only as near as 10's rounding, halved on it would not settle; none of one that is something, as by 0 of 1/x
+                if (kind && p.off <= 1e-11 * size && Math.abs(at(b) - at(a)) <= 1e-9 * edge) return p.s;
+                if (!deep) return kind && p.off > 1e-11 * size ? NaN : p.s;
+                return more(a, m, tol / 2, deep - 1) + more(m, b, tol / 2, deep - 1);
+            }
+            for (k = kind ? 1 : 0; k <= (kind ? 4 * n - 1 : 4 * n); k++) size += Math.abs(g(lo + k * d / 4)) / (4 * n + 1); // how big the values are, for the digits
+            if (!isFinite(size)) return NaN;
+            size *= Math.abs(hi - lo);
+            for (k = 0; k < n; k++) sum += more(lo + k * d, k === n - 1 ? hi : lo + (k + 1) * d, 1e-11 * size / n, 30);
+            if (!isFinite(sum)) return NaN;
+            return kind ? sum : Math.abs(sum) <= 1e-10 * size ? 0 : +sum.toPrecision(10);
         }
-        if (!isFinite(size)) return NaN;
-        size *= Math.abs(hi - lo);
-        for (k = 0; k < n; k++) sum += more(lo + k * d, k === n - 1 ? hi : lo + (k + 1) * d, 1e-11 * size / n, 30);
-        if (!isFinite(sum)) return NaN;
-        return Math.abs(sum) <= 1e-10 * size ? 0 : +sum.toPrecision(10);
     }
 
     // Where a region is in y at x, between lo and hi, in is how far into it a place is (within):

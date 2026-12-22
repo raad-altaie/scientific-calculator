@@ -611,6 +611,29 @@ dels.forEach(function (c) {
         Engine.area(Engine.graph('1/sqrt(x)', false, {}), 1, 0, 0) === -2 && isNaN(Engine.area(Engine.graph('1/x', false, {}), 0, 1, 0)) &&
         isNaN(Engine.area(Engine.graph('sqrt(x)', false, {}), -1, 1, 0)) && Engine.area(Engine.graph('x^2', false, {}), 0, 3, 0) === 9,
         'area: to an end of no value or no end, ∫ 1/√x from 0 to 1 is 2, ∫ ln x is -1; none of 1/x from 0, nor where it has no value on the way');
+    check(Engine.area(Engine.graph('ln(1 - x)', false, {}), 0, 1, 0) === -1 && Engine.area(Engine.graph('ln(x - 2)', false, {}), 2, 3, 0) === -1 &&
+        Engine.area(Engine.graph('1/sqrt(x - 10)', false, {}), 10, 11, 0) === 2 && Engine.area(Engine.graph('1/sqrt(1000 - x)', false, {}), 999, 1000, 0) === 2 &&
+        isNaN(Engine.area(Engine.graph('1/(x - 2)', false, {}), 2, 3, 0)),
+        'area: to an end of no value other than 0, ln(1 - x) by 1, 1/√(x - 10) by 10, as many digits as its rounding leaves; none of 1/(x - 2) from 2');
+    check(['|mod(x, 3) - 1|', 'sin mod(x, 3)', '√mod(x, 3)'].every(function (t) { return !!Engine.graph(t, false, {}); }) &&
+        Engine.graph('mod(x, 3)', true, {}).at(7.5, 0) === 1.5 && Engine.graph('max(x, 0)', true, {}).at(-2, 0) === 0,
+        'graphed: mod(…) after a bar, a root or a function; mod(x, 3) and max(x, 0) where a comma is the decimal');
+    check(Engine.graph('|2|x| - 3|', false, {}).at(1, 0) === 1 && Engine.graph('|a|x + 1', false, { a: -2 }).at(3, 0) === 7 &&
+        Engine.graph('|x|x', false, {}).at(-2, 0) === -4 && Engine.graph('|x||x - 1|', false, {}).at(-1, 0) === 2,
+        'graphed: a bar with a value after it opens one, |2|x| - 3|, unless that leaves bars open: |a|x + 1 is |a| × x + 1');
+    check(Engine.keyPoints([Engine.graph('x^(1/21)', false, {})], { x0: -10, x1: 10, y0: -7, y1: 7 }, 0).some(function (p) { return p.x === 0 && p.t.indexOf('root') > -1; }) &&
+        Engine.keyPoints([Engine.graph('2 - abs(x)^0.05', false, {})], { x0: -10, x1: 10, y0: -7, y1: 7 }, 0).some(function (p) { return p.x === 0 && p.t.indexOf('max') > -1; }) &&
+        !Engine.keyPoints([Engine.graph('x mod 3', false, {})], { x0: -10, x1: 10, y0: -7, y1: 7 }, 0).some(function (p) { return p.t.indexOf('infl') > -1; }),
+        'marks: the root of x^(1/21) and the top of 2 - |x|^0.05 however sharp; no bends on the steps of x mod 3');
+    (function () {
+        var w = 710, h = 700, plain = Engine.trace(Engine.graph('x^2', false, {}), { x0: -10, x1: 10, y0: -7, y1: 7, w: w, h: h }, 0),
+            far = Engine.trace(Engine.graph('tan x', false, {}), { x0: -w / 2 * 6.2, x1: w / 2 * 6.2, y0: -h / 2 * 6.2, y1: h / 2 * 6.2, w: w, h: h }, 0);
+        check(plain.every(function (l) { return l.solid !== true; }) && far.length < 1500 &&
+            far.filter(function (l) { return l.solid === true; }).length > far.length - 10,
+            'trace: only the strokes that fill are marked solid, x² none; tan x far out its fill, the lines hidden under it gone', far.length);
+    })();
+    check(Math.abs(Engine.graph('log2 -x', false, {}).at(-8, 0) - 3) < 1e-15 && Math.abs(Engine.graph('log2 - x', false, {}).at(1, 0) - Math.log10(2) + 1) < 1e-15,
+        'graphed: log2 -x of base 2, log2 - x still log(2) - x');
     check(e.paste('sin 30 × 2', 1, true) && (run(e, '='), e.value === '1'), 'pasted in the calculator, Deg: sin 30 × 2 still sin(30) × 2', state(e));
     run(e, 'AC');
 })();
@@ -2776,7 +2799,9 @@ dels.forEach(function (c) {
         check(reach('sqrt(x)', -1, 4) === '[0,2,false]' && reach('ln(x)', -2, -1) === '[null,null,false]',
             'reach: √x has a value only from 0, ln x none below it');
         check(reach('floor(x)', 0.2, 0.8) === '[0,0,true]' && reach('floor(x)', 0.5, 1.5) === '[0,1,false]', 'reach: floor jumps at 1');
-        check(Engine.graph('x mod 3').reach(0, 1, 0) === null, 'reach: none known for mod, which is traced from its values alone');
+        check(JSON.stringify(Engine.graph('x mod 3').reach(0.2, 0.8, 0)) === '[0.2,0.8,true]' && JSON.stringify(Engine.graph('x mod 3').reach(2.5, 3.5, 0)) === '[0,3,false]' &&
+            JSON.stringify(Engine.graph('x mod -3').reach(2.5, 3.5, 0)) === '[-3,0,false]' && Engine.graph('x mod a', false, { a: 3 }).reach(0, 1, 0) !== undefined,
+            'reach: x mod 3 is x less a whole number of 3 within a step, all of 0 to 3 with a jump across one; toward the divisor of one below 0');
         check(JSON.stringify(Engine.graph('x^3').slopeReach(1, 2, 0)) === '[3,12,true]' && reach('x^2 {x > 0}', -2, -1) === '[null,null,false]' &&
             JSON.stringify(Engine.graph('x^2 {x > 0}').reach(-1, 1, 0)) === '[0,1,false]', 'reach: the slope of x³ from 1 to 2, and x² kept to x > 0');
         check(!isFinite(Engine.graph('tan(x)').slopeReach(1, 2, 0)[1]) && JSON.stringify(Engine.graph('d/dx(ln(x))').reach(1, 2, 0)) === '[0.5,1,true]',
@@ -2853,7 +2878,8 @@ dels.forEach(function (c) {
         r = contour('x^2 + y^2 < 9 {y > 0}', 0.1);
         area = r && r.shade.every(function (poly) { return poly.every(function (n, k) { return k % 2 === 0 || n <= 63; }); }); // to within a square of 3 pixels
         check(area && r.shade.length > 0, 'contour: x² + y² < 9 {y > 0} shaded only above the x axis, as near as its squares tell');
-        check(contour('x mod 2 = y', 0.1) === null, 'contour: none for mod, whose reach is not known, drawn the old way');
+        r = contour('x mod 2 = y', 0.1);
+        check(r && r.parts[0].lines.length > 0, 'contour: x mod 2 = y traced by its reach, as floor is');
     })();
 
     // the points marked on the curves: the kinds of each, its x and y, as text to compare

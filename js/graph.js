@@ -2724,16 +2724,10 @@
                 ctx.fill();
             }
 
-            // of each line traced, true if it is an upright stroke with another 1.5 pixels or less beside it,
-            // as the engine stands them to fill: not one alone, as a curve's own line straight up may be
+            // of each line traced, true if it is an upright stroke that fills, as the engine marks them: not a
+            // curve's own line straight up, which keeps its style
             function blanket(lines) {
-                var ups = [], out = lines.map(function () { return false; });
-                lines.forEach(function (line, n) { if (line.length === 4 && line[0] === line[2]) ups.push(n); });
-                ups.sort(function (a, b) { return lines[a][0] - lines[b][0]; });
-                ups.forEach(function (n, k) {
-                    out[n] = k > 0 && lines[n][0] - lines[ups[k - 1]][0] <= 1.5 + 1e-6 || k < ups.length - 1 && lines[ups[k + 1]][0] - lines[n][0] <= 1.5 + 1e-6;
-                });
-                return out;
+                return lines.map(function (line) { return line.solid === true; });
             }
 
             // a line stroked as the style of its curve has it: its width, and dashed or dotted, the dashes as
@@ -2755,8 +2749,8 @@
             // a mark within markReach; else the place itself, its x and y rounded to what a pixel tells apart (spot)
             function graphPoint(at, reach, markReach, near) {
                 var v = viewNow(), x = graphNice(graphX(v, at.x), pixelX(v, graphX(v, at.x)), near, graphLook.logx), best = null, far;
-                function nice(n, u) {
-                    return graphNice(n, u, near, graphLook.logx && graphLook.logy); // of x or y, whichever it is: above 0 only where both are on log scales
+                function nice(n, u, axis) { // of x or y, as onRelation says: above 0 on a log scale
+                    return graphNice(n, u, near, axis === 'y' ? graphLook.logy : graphLook.logx);
                 }
                 graphMarks.forEach(function (p) {
                     var d = Math.hypot(plotX(v, p.x) - at.x, plotY(v, p.y) - at.y);
@@ -2973,7 +2967,7 @@
             // inserted is the whole number
             function graphValue(p, k, u) {
                 var n = String(+p[k].toPrecision(13));
-                if (u && !(k === 'y' && !p.spot && ((app.fracMode && CalcEngine.fraction(p[k])) || (app.dmsMode && CalcEngine.dms(p[k]))))) n = String(graphRound(p[k], u, k === 'x' ? graphLook.logx : k === 'y' && graphLook.logy));
+                if (u && !(k === 'y' && !p.spot && ((app.fracMode && CalcEngine.fraction(p[k])) || (app.dmsMode && CalcEngine.dms(p[k]))))) n = String(graphRound(p[k], u, k === 'y' ? graphLook.logy : /^[xab]$/.test(k) && graphLook.logx)); // a and b, an area's ends, are of x
                 return p.spot || k === 'x' || k === 'a' || k === 'b' ? shownResult({ value: n }, n).html : statsValue(p[k]).html;
             }
 
