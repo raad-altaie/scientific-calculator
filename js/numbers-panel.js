@@ -71,7 +71,7 @@
                 computer: [
                     { id: 'bits', t: 'Bases', f: '0xFF AND 0b1010', d: 'Whole numbers as a computer keeps them, in 8, 16, 32, 64 or 128 bits: decimal, 0x hexadecimal, 0b binary or 0o octal, with + – × ÷ mod AND OR XOR NOT NAND NOR XNOR, &lt;&lt; &gt;&gt; and ROL ROR, which turn the bits round. Each result in every base, and its bytes big-endian and little-endian, and swapped.',
                         fields: [{ k: 'e', l: 'Number', ph: '0xFF AND 0b1010', fn: true }, { k: 'bits', l: 'Bits', choice: ['8', '16', '32', '64', '128'], at: 2 }], run: runBits, example: { e: '0xFF AND 0b1010' } },
-                    { id: 'bitview', waits: true, t: 'Bits', f: 'b<sub>7</sub> … b<sub>1</sub> b<sub>0</sub>', d: 'The bits of a whole number, each turned over with a click; how many are 1, the 0s before and after them, and the highest and lowest bit that is 1. Empty, it is 0, to click a number together.',
+                    { id: 'bitview', waits: true, t: 'Bits', f: 'b<sub>7</sub> … b<sub>1</sub> b<sub>0</sub>', d: 'The bits of a whole number, each turned over with a click; how many are 1, the 0s before and after them, and the highest and lowest bit that is 1.',
                         fields: [{ k: 'e', l: 'Number', ph: '0', fn: true }, { k: 'bits', l: 'Bits', choice: ['8', '16', '32', '64', '128'], at: 2 }], run: runBitView, example: { e: '32182' } }, // 0111 1101 1011 0110: eleven 1s, and 0s before and after them
                     { id: 'logic', t: 'Truth table', f: ['AB + C\'', 'Σm(1, 3, 5)'], d: 'A function of logic of up to 8 variables: A AND NOT B, AB + C\', two side by side ANDed and \' for NOT, (A + B)(A\' + C), ' +
                         'A XOR B, !a | b & c, NAND, NOR and XNOR; or of its rows, Σm(1, 3, 5) + d(7), d those that may be either, or ΠM(0, 2). F(A, B, C) = before it gives the variables their order. ' +
@@ -259,10 +259,11 @@
 
             // The bits of a whole number to turn over with a click, a row of up to 16 for each, and how
             // many are 1 and where. A bit turned over writes the number again as it was typed, 0x for 0x,
-            // or in hexadecimal for a calculation; empty, in binary up to 16 bits
+            // or in hexadecimal for a calculation
             function runBitView(n, raw) {
-                var bits = n.bits, r = raw.e ? CalcMaths.bitwise(raw.e, bits) : [8, 16, 32, 64, 128].indexOf(bits) > -1 ? { value: BigInt(0) } : { error: 'bits' },
+                var bits = n.bits, r = raw.e ? CalcMaths.bitwise(raw.e, bits) : null,
                     c, none = [{ l: 'Bits', v: NaN, wide: true }];
+                if (!r) return { rows: none }; // nothing typed: no bits yet, its Example to start from
                 if (r.error) {
                     return { rows: none, bad: r.error === 'expression' ? ['e'] : [], warn: true, note: {
                         expression: 'A whole number, 255, 0xFF, 0b1010 or 0o17, or a calculation of them.',
@@ -273,8 +274,8 @@
                 c = CalcMaths.bitCount(r.value, bits);
                 return {
                     rows: [{ l: 'Bits', flip: { v: r.value, n: bits, k: 'e', set: function (b) {
-                        var v = CalcMaths.flipBit(r.value, bits, b), u = BigInt.asUintN(bits, v), m = /^\s*-?(0x|0b|0o)?[0-9a-f]+\s*$/i.exec(raw.e || ''),
-                            how = m ? (m[1] || '').toLowerCase() : raw.e ? '0x' : bits <= 16 ? '0b' : '0x';
+                        var v = CalcMaths.flipBit(r.value, bits, b), u = BigInt.asUintN(bits, v), m = /^\s*-?(0x|0b|0o)?[0-9a-f]+\s*$/i.exec(raw.e),
+                            how = m ? (m[1] || '').toLowerCase() : '0x';
                         return how === '0x' ? '0x' + u.toString(16).toUpperCase() : how === '0b' ? '0b' + u.toString(2) : how === '0o' ? '0o' + u.toString(8) : String(v);
                     } }, wide: true },
                         Math.abs(Number(r.value)) <= Number.MAX_SAFE_INTEGER ? { l: 'Decimal', v: Number(r.value) } : { l: 'Decimal', text: String(r.value), wide: bits === 128 },

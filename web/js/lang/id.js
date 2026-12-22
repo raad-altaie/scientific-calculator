@@ -4099,7 +4099,7 @@ CalcLang.add("id", {
     "number": "Bilangan",
     "0xff_and_0b1010": "0xFF AND 0b1010",
     "bits": "Bit",
-    "bits_of_whole_number": "Bit-bit suatu bilangan bulat, masing-masing bisa dibalik dengan klik; berapa yang bernilai 1, angka 0 sebelum dan sesudahnya, serta bit 1 tertinggi dan terendah. Jika kosong, nilainya 0, untuk menyusun bilangan dengan klik.",
+    "bits_of_whole_number": "Bit-bit suatu bilangan bulat, masing-masing bisa dibalik dengan klik; berapa yang bernilai 1, angka 0 sebelum dan sesudahnya, serta bit 1 tertinggi dan terendah.",
     "truth_table": "Tabel kebenaran",
     "function_of_logic_of": "Fungsi logika hingga 8 variabel: A AND NOT B, AB + C', dua huruf berdampingan berarti AND dan ' untuk NOT, (A + B)(A' + C), A XOR B, !a | b & c, NAND, NOR, dan XNOR; atau dari baris-barisnya, Σm(1, 3, 5) + d(7), d untuk yang boleh bernilai apa saja, atau ΠM(0, 2). F(A, B, C) = di depannya menentukan urutan variabel. Tabel kebenaran, minterm dan maxterm-nya, serta bentuk paling sederhananya, menurut Quine-McCluskey, sebagai jumlah hasil kali dan hasil kali jumlah; untuk 2 sampai 4 variabel, peta Karnaugh-nya digambar, dengan setiap hasil kali dilingkari.",
     "expression": "Ekspresi",

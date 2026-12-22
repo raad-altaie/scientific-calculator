@@ -4098,7 +4098,7 @@ CalcLang.add("en", {
     "number": "Number",
     "0xff_and_0b1010": "0xFF AND 0b1010",
     "bits": "Bits",
-    "bits_of_whole_number": "The bits of a whole number, each turned over with a click; how many are 1, the 0s before and after them, and the highest and lowest bit that is 1. Empty, it is 0, to click a number together.",
+    "bits_of_whole_number": "The bits of a whole number, each turned over with a click; how many are 1, the 0s before and after them, and the highest and lowest bit that is 1.",
     "truth_table": "Truth table",
     "function_of_logic_of": "A function of logic of up to 8 variables: A AND NOT B, AB + C', two side by side ANDed and ' for NOT, (A + B)(A' + C), A XOR B, !a | b & c, NAND, NOR and XNOR; or of its rows, Σm(1, 3, 5) + d(7), d those that may be either, or ΠM(0, 2). F(A, B, C) = before it gives the variables their order. Its truth table, its minterms and maxterms, and it made as small as it can be, by Quine and McCluskey, as a sum of products and as a product of sums; of 2 to 4 variables its Karnaugh map drawn, each product ringed.",
     "expression": "Expression",

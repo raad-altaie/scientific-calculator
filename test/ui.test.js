@@ -1292,8 +1292,10 @@ async function numbersPanel(page, at) {
     check(/ROL ROR\.$/.test(await page.calc(note)), t + 'what is not one says ROL and ROR as well', await page.calc(note));
     await card('Bits');
     await page.click(on + ' .calc-sv-opt[data-c="0"]');
+    check(await page.calc('document.querySelector("' + on + ' .calc-sv-results").hidden') === true, t + 'bits: empty, no results till a number is typed');
+    await set(0, '0b0');
     check(await page.calc('document.querySelectorAll("' + on + ' .calc-sv-bit").length') === 8 && await page.calc('document.querySelectorAll("' + on + ' .calc-sv-bit.calc-on").length') === 0,
-        t + 'bits: empty is 0, eight bits to click');
+        t + 'bits: 0b0, eight bits to click');
     await page.click(on + ' .calc-sv-bit[data-b="7"]');
     await page.click(on + ' .calc-sv-bit[data-b="0"]');
     got = await page.calc(tiles);

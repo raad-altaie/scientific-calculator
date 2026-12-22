@@ -4099,7 +4099,7 @@ CalcLang.add("de", {
     "number": "Zahl",
     "0xff_and_0b1010": "0xFF AND 0b1010",
     "bits": "Bits",
-    "bits_of_whole_number": "Die Bits einer ganzen Zahl, jedes per Klick umschaltbar; wie viele 1 sind, die Nullen davor und danach, und das höchste und niedrigste gesetzte Bit. Leer ist es 0, um eine Zahl zusammenzuklicken.",
+    "bits_of_whole_number": "Die Bits einer ganzen Zahl, jedes per Klick umschaltbar; wie viele 1 sind, die Nullen davor und danach, und das höchste und niedrigste gesetzte Bit.",
     "truth_table": "Wahrheitstabelle",
     "function_of_logic_of": "Eine logische Funktion mit bis zu 8 Variablen: A AND NOT B, AB + C', zwei nebeneinander als AND und ' für NOT, (A + B)(A' + C), A XOR B, !a | b & c, NAND, NOR und XNOR; oder aus ihren Zeilen, Σm(1, 3, 5) + d(7), d die beliebigen, oder ΠM(0, 2). F(A, B, C) = davor legt die Reihenfolge der Variablen fest. Ihre Wahrheitstabelle, Minterme und Maxterme, und sie minimiert nach Quine und McCluskey, als disjunktive und als konjunktive Normalform; bei 2 bis 4 Variablen ihr KV-Diagramm gezeichnet, jeder Term umkreist.",
     "expression": "Ausdruck",

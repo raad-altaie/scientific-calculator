@@ -4099,7 +4099,7 @@ CalcLang.add("tr", {
     "number": "Sayı",
     "0xff_and_0b1010": "0xFF AND 0b1010",
     "bits": "Bitler",
-    "bits_of_whole_number": "Bir tam sayının bitleri, her biri tıklanarak çevrilir; kaçının 1 olduğu, öncesindeki ve sonrasındaki 0'lar, ve 1 olan en yüksek ve en düşük bit. Boşken 0'dır, tıklayarak bir sayı oluşturmak için.",
+    "bits_of_whole_number": "Bir tam sayının bitleri, her biri tıklanarak çevrilir; kaçının 1 olduğu, öncesindeki ve sonrasındaki 0'lar, ve 1 olan en yüksek ve en düşük bit.",
     "truth_table": "Doğruluk tablosu",
     "function_of_logic_of": "En çok 8 değişkenli bir mantık fonksiyonu: A AND NOT B, AB + C', yan yana iki değişken AND ve NOT için ', (A + B)(A' + C), A XOR B, !a | b & c, NAND, NOR ve XNOR; ya da satırlarıyla, Σm(1, 3, 5) + d(7), d ikisi de olabilenler, veya ΠM(0, 2). Önüne F(A, B, C) = yazmak değişkenlerin sırasını belirler. Doğruluk tablosu, mintermleri ve maxtermleri, ve Quine-McCluskey yöntemiyle en sade hali, çarpımlar toplamı ve toplamlar çarpımı olarak; 2-4 değişken için Karnaugh haritası çizilir, her çarpım halkalanır.",
     "expression": "İfade",

@@ -4406,9 +4406,9 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
                 out.rows.filter(drawnRow).concat(out.rows.filter(function (r) { return !drawnRow(r); }));
             // nothing typed or picked in its boxes yet: no results that have no value, only what it shows of itself, as a
             // worksheet of the ways chosen
-            if (tool.waits && !fields.some(mine)) out.rows = out.rows.filter(function (r) { return r.flip; }); // what its empty boxes stand for is no result; bits to click are kept, as a box is
+            if (tool.waits && !fields.some(mine)) out.rows = []; // what its empty boxes stand for is no result
             if (!fields.some(mine)) out.rows = out.rows.filter(function (r) {
-                return r.flip || (r.text !== undefined ? !/^–?$/.test(String(r.text).replace(/<[^>]*>/g, '').trim()) || /<svg/.test(r.text) : !!r.m || r.html !== undefined || isFinite(r.v));
+                return r.text !== undefined ? !/^–?$/.test(String(r.text).replace(/<[^>]*>/g, '').trim()) || /<svg/.test(r.text) : !!r.m || r.html !== undefined || isFinite(r.v);
             });
             rows = out.rows;
             item.querySelector('.calc-sv-results').hidden = !out.rows.length;

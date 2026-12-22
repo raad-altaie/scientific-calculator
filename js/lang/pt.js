@@ -4099,7 +4099,7 @@ CalcLang.add("pt", {
     "number": "Número",
     "0xff_and_0b1010": "0xFF AND 0b1010",
     "bits": "Bits",
-    "bits_of_whole_number": "Os bits de um número inteiro, cada um invertido com um clique; quantos são 1, os 0s antes e depois deles, e o bit 1 mais alto e o mais baixo. Vazio, é 0, para montar um número com cliques.",
+    "bits_of_whole_number": "Os bits de um número inteiro, cada um invertido com um clique; quantos são 1, os 0s antes e depois deles, e o bit 1 mais alto e o mais baixo.",
     "truth_table": "Tabela-verdade",
     "function_of_logic_of": "Uma função lógica de até 8 variáveis: A AND NOT B, AB + C', duas lado a lado são AND e ' é NOT, (A + B)(A' + C), A XOR B, !a | b & c, NAND, NOR e XNOR; ou por suas linhas, Σm(1, 3, 5) + d(7), d as indiferentes, ou ΠM(0, 2). F(A, B, C) = antes dela dá a ordem das variáveis. Sua tabela-verdade, seus mintermos e maxtermos, e ela simplificada ao máximo, por Quine-McCluskey, como soma de produtos e como produto de somas; de 2 a 4 variáveis, seu mapa de Karnaugh desenhado, com cada produto circulado.",
     "expression": "Expressão",
