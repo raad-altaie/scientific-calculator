@@ -4724,7 +4724,7 @@ async function search(page) {
     check(await page.ev('document.querySelector(".calc-find-panel").classList.contains("calc-open") && document.querySelector(".calc-find").hidden &&' +
         ' document.activeElement === document.querySelector(".calc-find-panel .calc-find-input")'), t + 'it opens from the calculator, a panel over the keys');
     check(await page.ev('document.querySelector(".calc-find-panel .calc-solve-tab").textContent === "Search" && !!document.querySelector(".calc-find-panel .calc-panel-size") &&' +
-        ' document.querySelectorAll(".calc-find-panel .calc-find-icon svg").length === 10 && !document.querySelector(".calc-find-panel .calc-find-where")'),
+        ' document.querySelectorAll(".calc-find-panel .calc-find-icon svg").length === 9 && !document.querySelector(".calc-find-panel .calc-find-where")'),
         t + 'its head: Search, pop out and close; the tools listed with their icons');
     await page.type('ohm');
     await page.type('\r');
@@ -4762,6 +4762,14 @@ async function search(page) {
     check(await page.until('!document.querySelector(".calc-find").hidden && document.querySelector(".calc-find-input").value === "ohm"') &&
         await page.ev('localStorage.getItem("findOpen") === null && document.querySelector(".calc-find-box").contains(document.querySelector(".calc-find-list"))'),
         t + 'which opens the search beside the rail, with what was typed');
+    await page.key('Escape', 27);
+    check(await page.ev('document.querySelector(".calc-find").hidden && document.querySelector(".calc-find-btn").offsetWidth > 0'), t + 'in Advanced, its icon on the calculator too, as the rail\'s');
+    await page.click('.calc-find-btn');
+    check(await page.ev('!document.querySelector(".calc-find").hidden && !document.querySelector(".calc-find-panel").classList.contains("calc-open") &&' +
+        ' document.querySelector(".calc-find-btn").classList.contains("calc-on") && document.activeElement === document.querySelector(".calc-find-input")'),
+        t + 'which opens the search beside the rail, not the panel over the keys, its icon lit');
+    await page.key('Escape', 27);
+    check(await page.ev('document.querySelector(".calc-find").hidden && !document.querySelector(".calc-find-btn").classList.contains("calc-on")'), t + 'and no longer lit once it closes');
 
     await page.go(page.base + '/popup.html?panel=phys', [1100, 760]);
     check(await page.ev('document.querySelector(".calc-go-find").previousElementSibling.dataset.go === "calc" && document.querySelector(".calc-go-find").offsetWidth > 0'),

@@ -171,11 +171,6 @@
     display: none;
 }
 
-/* beside the rail, which has its own */
-#calculator.calc-home .calc-find-btn {
-    display: none;
-}
-
 #calculator .calc-tools svg {
     display: block;
 }
@@ -5306,7 +5301,8 @@
 #calculator .calc-notes-side .calc-notes-list {
     padding-top: 6px;
     padding-bottom: 12px;
-    padding-inline-end: 7px;
+    padding-inline-end: 10px; /* the note open, 7px out at each side, 3px from the scrollbar, as the cards' */
+    scrollbar-gutter: auto; /* and from the edge where there is none, as theirs */
 }
 
 #calculator .calc-notes-side .calc-note {
@@ -10071,12 +10067,15 @@
     --calc-side: min(var(--calc-side-w, 376px), max(376px, min(50%, 100% - 456px)), 50% - 18px);
 }
 
-/* at the left of the page, as the big graph's boxes: the rows 345px, 7px, the scrollbar 8px */
+/* at the left of the page, as the big graph's boxes: the rows, 10px, the scrollbar 8px; the one chosen, 7px out at
+   each side, 3px from it, not against it. No room kept for a scrollbar that is not there: a list that does not scroll
+   has its cards out to where it would be, the one chosen 3px from the edge, as the formulas' from their scrollbar */
 #calculator.calc-panel-big .calc-big-on :is(.calc-sv-list, .calc-fx-list).calc-side {
     width: var(--calc-side);
     max-width: none;
     margin-left: 0;
-    padding: 12px 7px 12px 16px;
+    padding: 12px 10px 12px 16px;
+    scrollbar-gutter: auto;
     overflow-x: hidden; /* dragged wider, the one chosen, a little bigger, has no scrollbar under the list */
 }
 
@@ -10411,7 +10410,7 @@
        list under it, apart from it, the cards scrolling in the list alone and not behind the search */
     #calculator.calc-panel-big .calc-fx.calc-big-on:has(.calc-fx-list.calc-side) .calc-search,
     #calculator.calc-panel-big .calc-conv.calc-big-on:has(.calc-conv-units.calc-side) .calc-search {
-        width: calc(var(--calc-side) - 30px);
+        width: calc(var(--calc-side) - 33px); /* its right with the cards' under it, as the list keeps 10px and the scrollbar 8px */
         max-width: none;
         margin-top: 12px;
         margin-bottom: 8px;
@@ -11119,7 +11118,7 @@
 .lang-rtl #calculator.calc-panel-big .calc-big-on :is(.calc-sv-list, .calc-fx-list).calc-side {
     margin-right: 0;
     margin-left: auto;
-    padding: 12px 16px 12px 7px;
+    padding: 12px 16px 12px 10px;
 }
 
 .lang-rtl #calculator .calc-side :is(.calc-sv-form, .calc-fx-form) {
@@ -11289,7 +11288,7 @@
 
     #calculator.calc-panel-big .calc-big-on :is(.calc-sv-list, .calc-fx-list).calc-side,
     .lang-rtl #calculator.calc-panel-big .calc-big-on :is(.calc-sv-list, .calc-fx-list).calc-side {
-        padding-inline-end: 15px;
+        padding-inline-end: 18px;
     }
 
     @container calculator (min-width: 760px) {

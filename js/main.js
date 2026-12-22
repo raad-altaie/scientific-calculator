@@ -42,7 +42,7 @@
         copying = null, // text a history button is copying, in place of the main line
         past = root.querySelector('.calc-past:not(.calc-stats):not(.calc-fx):not(.calc-conv):not(.calc-graph):not(.calc-solve):not(.calc-numbers):not(.calc-chem):not(.calc-phys):not(.calc-bio):not(.calc-find-panel):not(.calc-notes-panel)'), // the history, over the keys
         findPanel = root.querySelector('.calc-find-panel'), // the search, over the keys
-        findCalc = root.querySelector('.calc-find-btn'), // and its button, beside the history
+        findCalc = root.querySelector('.calc-find-btn'), // and its button, beside the history, in Advanced too, as the rail's
         pastList = past.querySelector('.calc-past-list'),
         pastButton = root.querySelector('.calc-hist'),
         pastExport = past.querySelector('.calc-past-export'), // the history copied or saved: a menu of how
@@ -1301,7 +1301,7 @@
         if (el === pastButton) return CalcTips[past.classList.contains('calc-open') ? 'history close' : 'history'];
         if (varList.contains(el)) return letterTip(el);
         if (el === findCalc) {
-            if (findPanel.classList.contains('calc-open')) return CalcTips['search close'];
+            if (findShowing()) return CalcTips['search close'];
             return { t: CalcTips['search'].t, d: CalcTips['search'].d, k: mac ? '⌘K' : CalcTips['search'].k };
         }
         if (el === pastExport) return CalcTips['history export'];
@@ -7085,7 +7085,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         findBox.hidden = !open || small;
         findPanel.classList.toggle('calc-open', small);
         findButton.classList.toggle('calc-find-on', open && !small);
-        findCalc.classList.toggle('calc-on', small);
+        findCalc.classList.toggle('calc-on', !!open); // lit while it is open, over the keys or beside the rail
         if (open) {
             findAll = findIndex();
             findInput.value = q || '';
@@ -7273,6 +7273,15 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         e.preventDefault();
         e.stopPropagation();
         showFind(!findShowing());
+    }, true);
+
+    // Esc closes it wherever the focus is, as it opened with the window and the focus is not in its box: not the
+    // calculator's Esc, nor a panel's; a menu open over it closes first
+    document.addEventListener('keydown', function (e) {
+        if (e.key !== 'Escape' || !findShowing() || !menu.hidden) return;
+        e.preventDefault();
+        e.stopPropagation();
+        showFind(false);
     }, true);
 
     // what is popped out goes in, or the calculator pops out: the search closes, as what it opens in has gone
