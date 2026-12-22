@@ -606,6 +606,11 @@ dels.forEach(function (c) {
         'graphed: mod(x, 3), gcd, lcm and nCr written as Desmos does, ; between where a comma is a decimal; x mod 3 as it was');
     check(Math.abs(Engine.graph('sin τx', false, {}).at(0.25, 0) - 1) < 1e-15 && Engine.graph('2τ', false, {}).at(0, 0) === 4 * Math.PI,
         'graphed: τ as 2π');
+    check(Engine.area(Engine.graph('1/sqrt(x)', false, {}), 0, 1, 0) === 2 && Engine.area(Engine.graph('ln x', false, {}), 0, 1, 0) === -1 &&
+        Engine.area(Engine.graph('1/sqrt(1 - x^2)', false, {}), -1, 1, 0) === 3.141592654 && Engine.area(Engine.graph('sin(x)/x', false, {}), 0, 1, 0) === 0.9460830704 &&
+        Engine.area(Engine.graph('1/sqrt(x)', false, {}), 1, 0, 0) === -2 && isNaN(Engine.area(Engine.graph('1/x', false, {}), 0, 1, 0)) &&
+        isNaN(Engine.area(Engine.graph('sqrt(x)', false, {}), -1, 1, 0)) && Engine.area(Engine.graph('x^2', false, {}), 0, 3, 0) === 9,
+        'area: to an end of no value or no end, ∫ 1/√x from 0 to 1 is 2, ∫ ln x is -1; none of 1/x from 0, nor where it has no value on the way');
     check(e.paste('sin 30 × 2', 1, true) && (run(e, '='), e.value === '1'), 'pasted in the calculator, Deg: sin 30 × 2 still sin(30) × 2', state(e));
     run(e, 'AC');
 })();

@@ -3697,7 +3697,11 @@
     // it down. Gauss and Kronrod's 15 values on each of 16 pieces, a piece halved again until
     // its two sums agree to 11 digits of the whole, or it is too small to halve; to 10 digits,
     // and 0 where it is 0 as far as that tells. None (NaN) where the curve has no value on the
-    // way, as 1/x across 0, or where it does not settle in 20000 values, as sin(1/x) by 0
+    // way, as 1/x across 0, or where it does not settle in 20000 values, as sin(1/x) by 0.
+    // Where an end has no value, or no end, as 1/√x and ln x at 0 or 1/√(1 – x²) at ±1, of u
+    // from 0 to 1 instead, x = a + (b – a)(3u² – 2u³), its values close to the ends many and its
+    // end smooth: ∫ 1/√x from 0 to 1 is 2, ∫ sin(x)/x from 0 is as near as anywhere. There a piece that
+    // has not settled when it can be halved no more is none: 1/x from 0 has no area
     var KRONROD = [0.991455371120812639, 0.949107912342758525, 0.864864423359769073, 0.741531185599394440,
             0.586087235467691130, 0.405845151377397167, 0.207784955007898468, 0],
         KRONROD_WEIGHT = [0.022935322010529225, 0.063092092629978553, 0.104790010322250184, 0.140653259715525919,
@@ -3705,16 +3709,20 @@
         GAUSS_WEIGHT = [0, 0.129484966168869693, 0, 0.279705391489276668, 0, 0.381830050505118945, 0, 0.417959183673469388];
 
     function area(c, a, b, deg) {
-        var left = 20000, n = 16, d = (b - a) / n, size = 0, sum = 0, k;
+        var left = 20000, n = 16, size = 0, sum = 0, w = b - a, ends, lo, hi, d, k, y;
         function f(x) {
             return c.at(x, deg);
+        }
+        // the curve as it is added up: of x, or with its ends of no value of u, as above
+        function g(u) {
+            return ends ? f(a + w * u * u * (3 - 2 * u)) * 6 * w * u * (1 - u) : f(u);
         }
         // the sum of Kronrod and how far Gauss's is from it, from a to b; NaN where a value is none
         function piece(a, b) {
             var m = (a + b) / 2, h = (b - a) / 2, kr = 0, ga = 0, k, y;
             left -= 15;
             for (k = 0; k < 8; k++) {
-                y = k < 7 ? f(m - h * KRONROD[k]) + f(m + h * KRONROD[k]) : f(m);
+                y = k < 7 ? g(m - h * KRONROD[k]) + g(m + h * KRONROD[k]) : g(m);
                 kr += KRONROD_WEIGHT[k] * y;
                 ga += GAUSS_WEIGHT[k] * y;
             }
@@ -3723,15 +3731,23 @@
         function more(a, b, tol, deep) {
             var p = piece(a, b), m = (a + b) / 2;
             if (!isFinite(p.s) || left < 0) return NaN;
-            if (p.off <= tol || !deep || m <= a || m >= b) return p.s;
+            if (p.off <= tol || m <= a || m >= b) return p.s;
+            if (!deep) return ends ? NaN : p.s;
             return more(a, m, tol / 2, deep - 1) + more(m, b, tol / 2, deep - 1);
         }
         if (!(isFinite(a) && isFinite(b))) return NaN;
         if (a === b) return 0;
-        for (k = 0; k <= 4 * n; k++) size += Math.abs(f(a + k * d / 4)) / (4 * n + 1); // how big the values are, for the digits
+        ends = !isFinite(f(a)) || !isFinite(f(b));
+        lo = ends ? 0 : a;
+        hi = ends ? 1 : b;
+        d = (hi - lo) / n;
+        for (k = ends ? 1 : 0; k <= (ends ? 4 * n - 1 : 4 * n); k++) { // how big the values are, for the digits
+            y = g(lo + k * d / 4);
+            size += Math.abs(y) / (4 * n + 1);
+        }
         if (!isFinite(size)) return NaN;
-        size *= Math.abs(b - a);
-        for (k = 0; k < n; k++) sum += more(a + k * d, k === n - 1 ? b : a + (k + 1) * d, 1e-11 * size / n, 30);
+        size *= Math.abs(hi - lo);
+        for (k = 0; k < n; k++) sum += more(lo + k * d, k === n - 1 ? hi : lo + (k + 1) * d, 1e-11 * size / n, 30);
         if (!isFinite(sum)) return NaN;
         return Math.abs(sum) <= 1e-10 * size ? 0 : +sum.toPrecision(10);
     }
