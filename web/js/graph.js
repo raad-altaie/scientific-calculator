@@ -117,6 +117,7 @@
                 GRAPH_LOG_SPAN = 600, // and the most across it, as numbers go from 10^-307 to 10^308
                 GRAPH_DRAW_TIME = 300, // milliseconds all the curves of a drawing are traced in, as it is dragged
                 GRAPH_STILL = 250, // and how long it is still before those traced roughly are traced in full
+                GRAPH_MARKS_SLOW = 30, // milliseconds past which the marks, found again, wait as the view moves
                 GRAPH_INK = { grid: 'rgba(51, 68, 59, 0.16)', minor: 'rgba(51, 68, 59, 0.07)', axis: '#33443b', text: '#33443b', paper: '#b6d1c2' },
                 // the colors of the curves, one for each box, each as far from the others as the green lets them be: navy, red,
                 // green, purple, orange, teal, plum, gold, fuchsia, olive brown, azure, rust, lime, scarlet, blue, sea green, moss,
@@ -1344,24 +1345,26 @@
                 return step;
             }
 
-            // an x of the pointer, rounded to what a pixel tells apart: 1.53, not 1.5327869
-            function graphRound(x, u) {
-                var q = Math.pow(10, Math.floor(Math.log10(u)));
-                return +(Math.round(x / q) * q).toPrecision(12);
+            // an x of the pointer, rounded to what a pixel tells apart: 1.53, not 1.5327869; log: of an axis on a
+            // log scale, never to 0 or below, a pixel there being wider than x when far out: 10^47, not 0
+            function graphRound(x, u, log) {
+                var q = Math.pow(10, Math.floor(Math.log10(u))), r = +(Math.round(x / q) * q).toPrecision(12);
+                return log && !(r > 0) ? +x.toPrecision(1) : r;
             }
 
             // x or y of a place pointed at or clicked, a pixel being u: a round number within 3 pixels, or
             // near of them, the roundest, of 1, 2 or 5 times a power of ten no closer than 10 pixels apart:
-            // 2 and not 2.04; else as graphRound has it
-            function graphNice(x, u, near) {
+            // 2 and not 2.04; else as graphRound has it. log: of an axis on a log scale, never 0 or below,
+            // where far out a pixel is wider than x itself: 10^47 and not 0
+            function graphNice(x, u, near, log) {
                 var s = gridStep(u, false), r, m;
                 while (s >= 10 * u * (1 - 1e-9)) {
                     r = Math.round(x / s) * s;
-                    if (Math.abs(r - x) <= (near || 3) * u) return +r.toPrecision(12);
+                    if (Math.abs(r - x) <= (near || 3) * u && !(log && r <= 0)) return +r.toPrecision(12);
                     m = Math.round(s / Math.pow(10, Math.floor(Math.log10(s)) ));
                     s = m === 5 ? s * 0.4 : s / 2;
                 }
-                return graphRound(x, u);
+                return graphRound(x, u, log);
             }
 
             // how round n is, a pixel being u: the coarsest 1, 2 or 5 times a power of ten it is a whole
@@ -1378,7 +1381,7 @@
 
             function drawGraph() {
                 var w = graphPlot.clientWidth, h = graphPlot.clientHeight, r = Math.max(graphSharp, (window.devicePixelRatio || 1) * scale()),
-                    ctx = graphDrawTo || graphCanvas.getContext('2d', { willReadFrequently: true }), v, key;
+                    ctx = graphDrawTo || graphCanvas.getContext('2d', { willReadFrequently: true }), v, key, same;
                 if (!graph.classList.contains('calc-open') || !w || !h) return;
                 graphWidth = w;
                 v = viewNow();
@@ -1408,14 +1411,20 @@
                 if (Object.keys(graphPlay).length) { // while sliders play the marks wait, found again as they stop: finding them each frame is too slow
                     graphMarks = dataMarks();
                 } else {
-                    if (!graphMarksKept || graphMarksKept.key !== key || graphMarksKept.rough && !graphUntil) {
-                        graphMarksKept = { key: key, rough: false };
+                    // Only the view moved, as it is dragged or zoomed, and the marks were slow to find, as of a sum
+                    // of 200 terms: those found stay where they are, as they are, and are found again as it is still
+                    same = [graphVersion, deg, JSON.stringify(graphVars), graphLook.logx, graphLook.logy].join();
+                    if (graphMarksKept && graphMarksKept.key !== key && graphUntil && graphMarksKept.same === same && graphMarksKept.took > GRAPH_MARKS_SLOW) {
+                        graphMarksKept.rough = true;
+                    } else if (!graphMarksKept || graphMarksKept.key !== key || graphMarksKept.rough && !graphUntil) {
+                        graphMarksKept = { key: key, same: same, rough: false, took: Date.now() };
                         graphMarksKept.marks = graphLayers().reduce(function (all, fns, f) { // of a list, of each of its curves, f its place
                             var found = CalcEngine.keyPoints(fns, { x0: graphX(v, 0), x1: graphX(v, w), y0: graphY(v, h), y1: graphY(v, 0), logx: graphLook.logx, until: graphUntil },
                                 deg, f ? [] : graphRels, f ? [] : graphPlanes);
                             if (found.rough) graphMarksKept.rough = true;
                             return all.concat(found.map(function (m) { if (f) m.f = f; return m; }));
                         }, []);
+                        graphMarksKept.took = Date.now() - graphMarksKept.took;
                     }
                     if (graphMarksKept.rough) graphRough = true;
                     graphMarks = graphBusy(graphMarksKept.marks).concat(dataMarks());
@@ -1847,7 +1856,7 @@
                     return (c.kept ? c.kept.sols : []).some(function (s) {
                         var stop = [s.back, s.ahead].filter(function (q) { return q && q.x >= from && q.x <= to && q.y >= bottom && q.y <= top; })[0];
                         if (!stop) return false;
-                        out = tr('The solution through {s} stops at x = {x}: {v}', { s: startText(s), x: local(String(graphNice(stop.x, pixelX(v, stop.x)))), v: {
+                        out = tr('The solution through {s} stops at x = {x}: {v}', { s: startText(s), x: local(String(graphNice(stop.x, pixelX(v, stop.x), 0, graphLook.logx))), v: {
                             none: tr('its slope has no value there.'),
                             large: tr('it grows too large to draw.'),
                             steep: tr('it goes straight up or down there.'),
@@ -2063,7 +2072,7 @@
             // x n pixels on from x, to what a pixel tells apart there
             function traceX(v, x, n) {
                 x = valueX(scaleX(x) + n * v.ux);
-                return graphRound(x, pixelX(v, x));
+                return graphRound(x, pixelX(v, x), graphLook.logx);
             }
 
             // The point clicked on a curve, traced by the arrow keys: ← and → move it along the curve,
@@ -2686,21 +2695,45 @@
             // A curve, dashed for the slope of one, as the engine traces it: broken at its jumps, on to
             // the edge where it has no end, and a solid stroke where it goes up and down faster than a
             // pixel shows, as tan x far out does. Its lines are kept while the view, the unit and its letters stay,
-            // unless they were traced roughly, out of the drawing's time, and it is now still
+            // unless they were traced roughly, out of the drawing's time, and it is now still.
+            // Those upright strokes side by side are one solid fill, a blanket, whatever its style: dashed or
+            // dotted, each of a thousand of them as tan x has far out would be cut in a hundred dots, as slow
+            // as to freeze the drag, and all to fill the same
             function drawCurve(ctx, v, w, h, fn, color, dashed, style) {
-                var key = [v.x, v.y, v.ux, v.uy, w, h, deg, graphLook.logx, graphLook.logy].concat((fn.letters || []).map(function (k) { return graphVars[k]; })).join();
+                var key = [v.x, v.y, v.ux, v.uy, w, h, deg, graphLook.logx, graphLook.logy].concat((fn.letters || []).map(function (k) { return graphVars[k]; })).join(),
+                    width = GRAPH_WIDTHS[style ? style.w : 1];
                 if (!fn.traced || fn.traced.key !== key || fn.traced.lines.rough && !graphUntil) {
                     fn.traced = { key: key, lines: CalcEngine.trace(logCurve(fn), drawBox(v, w, h), deg) };
+                    fn.traced.blanket = blanket(fn.traced.lines);
                 }
                 if (fn.traced.lines.rough) graphRough = true;
                 ctx.beginPath();
-                fn.traced.lines.forEach(function (line) {
+                fn.traced.lines.forEach(function (line, n) {
                     var k;
+                    if (fn.traced.blanket[n]) return;
                     ctx.moveTo(line[0], line[1]);
                     for (k = 2; k < line.length; k += 2) ctx.lineTo(line[k], line[k + 1]);
                 });
                 ctx.strokeStyle = color;
                 strokeAs(ctx, style, dashed);
+                ctx.beginPath();
+                fn.traced.lines.forEach(function (line, n) { // as a stroke of it, its ends square, would be
+                    if (fn.traced.blanket[n]) ctx.rect(line[0] - width / 2, Math.min(line[1], line[3]), width, Math.abs(line[3] - line[1]));
+                });
+                ctx.fillStyle = color;
+                ctx.fill();
+            }
+
+            // of each line traced, true if it is an upright stroke with another 1.5 pixels or less beside it,
+            // as the engine stands them to fill: not one alone, as a curve's own line straight up may be
+            function blanket(lines) {
+                var ups = [], out = lines.map(function () { return false; });
+                lines.forEach(function (line, n) { if (line.length === 4 && line[0] === line[2]) ups.push(n); });
+                ups.sort(function (a, b) { return lines[a][0] - lines[b][0]; });
+                ups.forEach(function (n, k) {
+                    out[n] = k > 0 && lines[n][0] - lines[ups[k - 1]][0] <= 1.5 + 1e-6 || k < ups.length - 1 && lines[ups[k + 1]][0] - lines[n][0] <= 1.5 + 1e-6;
+                });
+                return out;
             }
 
             // a line stroked as the style of its curve has it: its width, and dashed or dotted, the dashes as
@@ -2721,9 +2754,9 @@
             // reach above or below it, the nearest, at its x, a round one within near pixels (graphNice); else
             // a mark within markReach; else the place itself, its x and y rounded to what a pixel tells apart (spot)
             function graphPoint(at, reach, markReach, near) {
-                var v = viewNow(), x = graphNice(graphX(v, at.x), pixelX(v, graphX(v, at.x)), near), best = null, far;
+                var v = viewNow(), x = graphNice(graphX(v, at.x), pixelX(v, graphX(v, at.x)), near, graphLook.logx), best = null, far;
                 function nice(n, u) {
-                    return graphNice(n, u, near);
+                    return graphNice(n, u, near, graphLook.logx && graphLook.logy); // of x or y, whichever it is: above 0 only where both are on log scales
                 }
                 graphMarks.forEach(function (p) {
                     var d = Math.hypot(plotX(v, p.x) - at.x, plotY(v, p.y) - at.y);
@@ -2805,7 +2838,7 @@
                     }
                     best = { d: close.d, p: { i: i, u: r.u, x: r.x, y: r.y } };
                 });
-                return best ? best.p : far ? far.p : { x: x, y: graphNice(graphY(v, at.y), pixelY(v, graphY(v, at.y)), near), spot: true };
+                return best ? best.p : far ? far.p : { x: x, y: graphNice(graphY(v, at.y), pixelY(v, graphY(v, at.y)), near, graphLook.logy), spot: true };
             }
 
             // The point of a curve y = f(x) a click near it most likely means, within near pixels of where the
@@ -2940,7 +2973,7 @@
             // inserted is the whole number
             function graphValue(p, k, u) {
                 var n = String(+p[k].toPrecision(13));
-                if (u && !(k === 'y' && !p.spot && ((app.fracMode && CalcEngine.fraction(p[k])) || (app.dmsMode && CalcEngine.dms(p[k]))))) n = String(graphRound(p[k], u));
+                if (u && !(k === 'y' && !p.spot && ((app.fracMode && CalcEngine.fraction(p[k])) || (app.dmsMode && CalcEngine.dms(p[k]))))) n = String(graphRound(p[k], u, k === 'x' ? graphLook.logx : k === 'y' && graphLook.logy));
                 return p.spot || k === 'x' || k === 'a' || k === 'b' ? shownResult({ value: n }, n).html : statsValue(p[k]).html;
             }
 
@@ -3235,7 +3268,7 @@
             // letters moves as they let it, (a, 2) only across. A table of the box shows it
             function dragPoint(d, at) {
                 var v = viewNow(), list = graphData[d.i], q = list && list[d.j], box = graphInputs[d.i], text = box.value.trim(),
-                    n = [graphNice(graphX(v, at.x - d.dx), pixelX(v, graphX(v, at.x - d.dx))), graphNice(graphY(v, at.y - d.dy), pixelY(v, graphY(v, at.y - d.dy)))], row;
+                    n = [graphNice(graphX(v, at.x - d.dx), pixelX(v, graphX(v, at.x - d.dx)), 0, graphLook.logx), graphNice(graphY(v, at.y - d.dy), pixelY(v, graphY(v, at.y - d.dy)), 0, graphLook.logy)], row;
                 if (!q) return;
                 if (!q.letter) {
                     q.x = n[0];
@@ -3450,7 +3483,7 @@
                 if (graphWindow.hidden || typing > -1 && !squareOn()) return;
                 [graphX(v, 0), graphX(v, w), graphY(v, h), graphY(v, 0)].forEach(function (n, k) {
                     if (typing > -1 && (k < 2) === (typing < 2)) return;
-                    graphEnds[k].value = local(String(graphRound(n, k < 2 ? pixelX(v, n) : pixelY(v, n))));
+                    graphEnds[k].value = local(String(graphRound(n, k < 2 ? pixelX(v, n) : pixelY(v, n), k < 2 ? graphLook.logx : graphLook.logy)));
                     graphEnds[k].parentNode.classList.remove('calc-bad');
                 });
             }

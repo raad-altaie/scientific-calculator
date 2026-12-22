@@ -1420,6 +1420,40 @@
         }
     }
 
+    // The lines as trace draws them, less those hidden under its upright strokes: where a curve goes up
+    // and down more than a pixel shows, or is filled between places it has no end, the strokes stand
+    // side by side, and a line of it all within them, as high as each and between the first and the
+    // last, is not seen. Of tan x and its slope, from where those places are a pixel or so apart, the
+    // pieces between them go up the whole plot, thousands of them in all, and stroking them under the
+    // strokes is as slow again as the rest. Side by side: no more than 1.5 pixels apart, as the fill
+    // has them, the lines being 1.25 pixels wide or more
+    function hidden(lines) {
+        var ups = lines.filter(function (l) { return l.length === 4 && l[0] === l[2]; }).map(function (l) {
+            return { px: l[0], top: Math.min(l[1], l[3]), bottom: Math.max(l[1], l[3]) };
+        }).sort(function (a, b) { return a.px - b.px; });
+        if (ups.length < 2) return lines;
+        return lines.filter(function (line) {
+            var lo = Infinity, hi = -Infinity, top = Infinity, bottom = -Infinity, j, m, n;
+            if (line.length === 4 && line[0] === line[2]) return true;
+            for (j = 0; j < line.length; j += 2) {
+                lo = Math.min(lo, line[j]);
+                hi = Math.max(hi, line[j]);
+                top = Math.min(top, line[j + 1]);
+                bottom = Math.max(bottom, line[j + 1]);
+            }
+            for (m = 0, n = ups.length - 1; m < n;) { // the last stroke at lo or before it
+                j = (m + n + 1) >> 1;
+                if (ups[j].px <= lo + 1e-6) m = j; else n = j - 1;
+            }
+            if (!(ups[m].px <= lo + 1e-6)) return true;
+            for (j = m; j < ups.length; j++) { // each as high as the line, side by side, on to hi or past it
+                if (!(ups[j].top <= top + 1e-6 && bottom <= ups[j].bottom + 1e-6) || (j > m && ups[j].px - ups[j - 1].px > 1.5 + 1e-6)) return true;
+                if (ups[j].px >= hi - 1e-6) return false;
+            }
+            return true;
+        });
+    }
+
     // The lines that draw a curve of x in a view: x from x0 to x1 across w pixels, y from y0 at
     // the bottom to y1 at the top up h, each as the places [px, py, px, py, …] it goes through,
     // down from the top left. From two values a pixel, and halved between two where the curve
@@ -1544,17 +1578,27 @@
         // a break between a and b, as near together as they need to be. Where the curve has no
         // end there, the line on each side goes on to the edge of the view the way it is going.
         // Not where both have values less than a pixel apart: its reach was only too wide, as of
-        // 1 over tan x at 90°, where tan x has no end but 1 over it is 0
+        // 1 over tan x at 90°, where tan x has no end but 1 over it is 0. Nor where the other side has
+        // no value and the curve does not grow steeper toward it, as one ending only where its values
+        // pass what numbers reach: 1/√(1 + (x/1000)²) on log scales stops at 10^157, where (x/1000)²
+        // is past 10^308, going straight; its reach, worked out past them, says it may go down to 0
         function end(a, b, r) {
             var gap = b.x - a.x, p;
+            // true if q, by a place with no value, goes ever steeper toward it, as ln x does by 0: over
+            // the gap to it, or a hundredth of a pixel, more than over as much on from it, the way dir goes;
+            // not less, where the gap is as small as numbers go and the values differ only by their rounding
+            function steeper(q, dir) {
+                var d = dir * Math.max(gap, kx / 100), p1 = place(q.x + d), p2 = place(q.x + 2 * d);
+                return Math.abs(q.py - p1.py) > 1.2 * Math.abs(p1.py - p2.py);
+            }
             if (isFinite(a.py) && isFinite(b.py) && a.k === b.k && Math.abs(a.py - b.py) <= 1) return to(b);
             if (r && !isNaN(r[0]) && !isFinite(r[1] - r[0])) ends.push({ px: (a.px + b.px) / 2, x0: a.x, x1: b.x }); // where it has no end
-            if (isFinite(a.py) && seen(a) && r && !isFinite(r[0] - r[1])) {
+            if (isFinite(a.py) && seen(a) && r && !isFinite(r[0] - r[1]) && (isFinite(b.py) || steeper(a, -1))) {
                 p = place(a.x - gap);
                 if (p.py > a.py && r[1] === Infinity) to({ px: a.px, py: -1e9 });
                 else if (p.py < a.py && r[0] === -Infinity) to({ px: a.px, py: 1e9 });
             }
-            if (isFinite(b.py) && seen(b) && r && !isFinite(r[0] - r[1])) {
+            if (isFinite(b.py) && seen(b) && r && !isFinite(r[0] - r[1]) && (isFinite(a.py) || steeper(b, 1))) {
                 p = place(b.x + gap);
                 if (p.py > b.py && r[1] === Infinity) from({ px: b.px, py: -1e9 });
                 else if (p.py < b.py && r[0] === -Infinity) from({ px: b.px, py: 1e9 });
@@ -1591,6 +1635,7 @@
             bottom = Math.min(h + 4, down(r[0]));
             for (px = p.px; top < bottom && px < q.px + 0.75; px += 1.5) lines.push([px, top, px, bottom]);
         });
+        lines = hidden(lines);
         lines.rough = late && stop < start + TRACE_TIME;
         return lines;
     }
@@ -3167,10 +3212,11 @@
 
     // n + 1 places across the view from x0 to x1, evenly apart, or with view.logx evenly apart in x's
     // power of ten, as a log axis has them, so its small end is looked at as closely as its large:
-    // xs, and step, how far apart they are about x
+    // xs, and step, how far apart they are about x. The ratio of the ends from their powers of ten:
+    // from 10^-243 to 10^240, as far out as a log axis goes, x1 / x0 itself is past what numbers reach
     function sampleX(view, n) {
-        var log = view.logx && view.x0 > 0 && isFinite(view.x1 / view.x0), dx = (view.x1 - view.x0) / n,
-            r = log && Math.pow(view.x1 / view.x0, 1 / n), xs = [], k;
+        var log = view.logx && view.x0 > 0 && view.x1 < Infinity, dx = (view.x1 - view.x0) / n,
+            r = log && Math.pow(10, (Math.log10(view.x1) - Math.log10(view.x0)) / n), xs = [], k;
         for (k = 0; k <= n; k++) xs.push(log ? view.x0 * Math.pow(r, k) : view.x0 + k * dx);
         if (log) xs[n] = view.x1;
         return { xs: xs, log: log, step: log ? function (x) { return Math.abs(x) * (r - 1); } : function () { return dx; } };
@@ -3211,19 +3257,47 @@
             function f(x) {
                 return c.at(x, deg);
             }
+            // true if the curve may jump between a and b and stays within bounds, as its reach tells: the
+            // step of floor x, ceil x or x mod 3, where a sample on each side looks like a top or a bend.
+            // Not where it may have no end, as sin(x)/x by 0, which only its reach cannot tell
+            function jumps(a, b) {
+                var r = c.reach && c.reach(a, b, deg);
+                return !!r && !r[2] && isFinite(r[0]) && isFinite(r[1]);
+            }
+            function jumpsAt(k0, k1) {
+                return jumps(xs[Math.max(0, k0)], xs[Math.min(n, k1)]);
+            }
+            // true if the curve goes smoothly at x, as far as the samples tell: a billionth of a step on it
+            // changes it no more than a tenth of what a step does, as even the sharp point of |x|^0.1 at 0
+            // does. Not where a step holds more turns than the samples tell apart, as sin x has far out on
+            // a log scale, a step there of 10^60: the samples are as if at random, and a root, a top or a
+            // bend found between them is none, or one of thousands as like it
+            function smooth(x) {
+                var s = step(x), y0 = f(x), near = Math.abs(f(x + s * 1e-9) - y0);
+                return !(near > 0.1 * (Math.abs(f(x + s) - y0) + Math.abs(f(x - s) - y0)) + 1e-12 * Math.abs(y0));
+            }
+            // a root found, near 0 beside what a step either side is, where the curve goes smoothly or
+            // jumps through 0, as sign(x) does
+            function root(x) {
+                var s = step(x);
+                return !(Math.abs(f(x)) > 1e-3 * (Math.abs(f(x + s)) + Math.abs(f(x - s)))) && (smooth(x) || jumps(x - s, x + s));
+            }
 
             if (Date.now() > stop) return;
-            add(zeros(f, xs, y, tol), function (x) { return { t: ['root'], x: x, y: 0, i: i }; });
+            add(zeros(f, xs, y, tol).filter(root), function (x) { return { t: ['root'], x: x, y: 0, i: i }; });
 
             // three samples, the middle one higher or lower than both its neighbours, with no jump
-            // between them: the golden section finds the top, or the bottom, between the outer two
+            // between them: the golden section finds the top, or the bottom, between the outer two.
+            // Not where they differ by no more than their rounding, as 1/√(1 + (x/1000)²) is 1 and a
+            // hair under it by turns near 0 on a log scale: no top or bottom there, only the last digit
             for (k = 1; k < n; k++) {
                 a = y[k - 1];
                 b = y[k];
                 d = y[k + 1];
                 if (!isFinite(a) || !isFinite(b) || !isFinite(d) || Math.abs(b - a) > jump || Math.abs(d - b) > jump) continue;
-                if (b > a && b >= d) highs.push(xs[k]);
-                else if (b < a && b <= d) lows.push(xs[k]);
+                if (Math.abs(b - a) + Math.abs(d - b) <= 1e-15 * Math.max(Math.abs(a), Math.abs(b), Math.abs(d))) continue;
+                if (b > a && b >= d && !jumpsAt(k - 1, k + 1)) highs.push(xs[k]);
+                else if (b < a && b <= d && !jumpsAt(k - 1, k + 1)) lows.push(xs[k]);
             }
             [[highs, 1, 'max'], [lows, -1, 'min']].forEach(function (kind) {
                 var sign = kind[1];
@@ -3235,7 +3309,7 @@
                 add(kind[0].filter(function () { return Date.now() <= stop; }).map(function (x) {
                     var top = peak(g, x - step(x), x + step(x)), best = g(top);
                     return snap(top, step(top) * 1e-4, function (q) { return g(q) >= best - 1e-15 * Math.max(1, Math.abs(best)); });
-                }), function (x) {
+                }).filter(smooth), function (x) {
                     var v = c.at(x, deg, true);
                     return { t: [v === 0 ? 'root' : kind[2]], x: x, y: v, i: i }; // a lowest point at 0, as x² has, is a root
                 });
@@ -3246,7 +3320,8 @@
             // then more finely. Not of a slope found by steps, whose bends its rounding makes
             if (!c.rough) {
                 bends(y).forEach(function (h) {
-                    var r = Date.now() <= stop ? bisect(function (x) { return bend(x, step(x)); }, xs[h[0]], xs[h[1]], h[2]) : null, lo, hi, s;
+                    var r = Date.now() <= stop && !jumpsAt(h[0] - 1, h[1] + 1) ? // a step is no bend
+                            bisect(function (x) { return bend(x, step(x)); }, xs[h[0]], xs[h[1]], h[2]) : null, lo, hi, s;
                     if (r === null || !(Math.abs(bend(r, step(r))) <= h[3])) return;
                     s = step(r);
                     lo = fine(r - s);
@@ -3256,11 +3331,18 @@
                     r = snap(r, s * 1e-6, function (q) { // as small, or as small as its rounding tells: 2, not 1.999999999987
                         return Math.abs(fine(q)) <= Math.max(hi, 2e-14 * (Math.abs(f(q - s / 2)) + Math.abs(f(q)) + Math.abs(f(q + s / 2))));
                     });
-                    found.push({ t: ['infl'], x: r, y: c.at(r, deg, true), i: i });
+                    if (smooth(r) && !sameBend(r, s)) found.push({ t: ['infl'], x: r, y: c.at(r, deg, true), i: i });
                 });
             }
             function bend(x, s) {
                 return f(x - s) - 2 * f(x) + f(x + s);
+            }
+            // true if the curve bends the same way a tenth of a step either side of x, clearly more than
+            // its rounding: no bend the other way there, only one found by a sharp point beside it, as
+            // √|x| has at 0, which a step across makes look like one at 0.02
+            function sameBend(x, s) {
+                var l = bend(x - s / 10, s / 100), q = bend(x + s / 10, s / 100), tiny = 1e-12 * Math.abs(f(x));
+                return l * q > 0 && Math.abs(l) > tiny && Math.abs(q) > tiny;
             }
             // the bend with a quarter of the step, and the part of it that the step makes taken away
             function fine(x) {
@@ -3516,8 +3598,12 @@
         n = at(h / 2);
         if (!isFinite(gap) || !isFinite(near) || !isFinite(m) || !isFinite(n)) return undefined;
         if (gap > 1e-6 * size && near > gap / 2) return undefined; // a corner, or too far to tell
-        if (Math.abs(n) <= 1e-10 * Math.abs(y) / h) return 0;
-        digits = Math.floor(-Math.log10(Math.abs(m - n) / Math.abs(n)));
+        // 0 as far as the values' rounding tells, some 10^-16 of them over h: not more, or a slope as
+        // gentle as 1/√(1 + (x/1000)²) has at 1, -10^-6, would be 0
+        if (Math.abs(n) <= 1e-12 * Math.abs(y) / h) return 0;
+        // as many digits as the two agree to, and no more than the rounding leaves: -10^-7 of values
+        // near 1, 10^-4 apart, is good to 4, however many more the two share
+        digits = Math.floor(-Math.log10(Math.max(Math.abs(m - n), 4e-16 * size / h) / Math.abs(n)));
         return digits < 3 ? undefined : +n.toPrecision(Math.min(10, digits));
     }
 
