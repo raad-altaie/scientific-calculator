@@ -567,6 +567,47 @@ dels.forEach(function (c) {
     check(e.paste('sec(90)', 1, true) && e.error, 'pasted in Deg: sec(90) has no value, as tan(90)', state(e));
     check(Engine.graph('sec(x)', false, {}).angles && Math.abs(Engine.graph('cot(x)', false, {}).at(1, 0) - 1 / Math.tan(1)) < 1e-12 &&
         Engine.graph('log_3(x)', false, {}).at(9) === 2 && Engine.graph('sgn(x)', false, {}).at(-0.5) === -1, 'graphed: sec, cot, log_3 and sgn');
+    check(Engine.graph('|x - 2| + 1', false, {}).at(-1) === 4 && Engine.graph('2|x|', false, {}).at(-3) === 6 &&
+        Engine.graph('|x||x - 1|', false, {}).at(-1) === 2 && Engine.graph('|x - |x - 3||', false, {}).at(-1) === 5 &&
+        Engine.graph('ln|x|', false, {}).at(-Math.E) === 1 && !!Engine.relation('y < |x|', false, {}),
+        'graphed: |x| as abs(x), a bar after a value closing the last one open: |x - |x - 3||, |x||x - 1|');
+    check(Engine.graph('log2 x', false, {}).at(8) === 3 && Engine.graph('log2 8', false, {}).at(0) === 3 &&
+        Engine.graph('log10 x', false, {}).at(100) === 2 && Engine.graph('log2 |x|', false, {}).at(-4) === 2 &&
+        Math.abs(Engine.graph('log2x', false, {}).at(4) - Math.log10(8)) < 1e-15,
+        'graphed: log2 x and log2 8 of base 2, as log_2 x; log2x as log 2x, log(2x)');
+    check(Math.abs(Engine.graph('sin 2x', false, {}).at(0.3, 0) - Math.sin(0.6)) < 1e-15 &&
+        Math.abs(Engine.graph('sin 2x + 1', false, {}).at(0.3, 0) - Math.sin(0.6) - 1) < 1e-15 &&
+        Math.abs(Engine.graph('sin x cos x', false, {}).at(0.3, 0) - Math.sin(0.3) * Math.cos(0.3)) < 1e-15 &&
+        Math.abs(Engine.graph('sin x^2', false, {}).at(0.3, 0) - Math.sin(0.09)) < 1e-15 &&
+        Math.abs(Engine.graph('sin -2x', false, {}).at(0.3, 0) + Math.sin(0.6)) < 1e-15 &&
+        Math.abs(Engine.graph('a sin b x', false, { a: 2, b: 3 }).at(0.3, 0) - 2 * Math.sin(0.9)) < 1e-15 &&
+        Math.abs(Engine.graph('sin x / 2', false, {}).at(0.3, 0) - Math.sin(0.3) / 2) < 1e-15 &&
+        Math.abs(Engine.graph('sin 2(x', false, {}).at(0.3, 0) - Math.sin(0.6)) < 1e-15 &&
+        Math.abs(Engine.plane('r = 2 sin 3θ', false, {}, {}).at(0.3, 0)[0] - 2 * Math.sin(0.9) * Math.cos(0.3)) < 1e-12,
+        'graphed: a function with no brackets takes all multiplied after it, as Desmos: sin 2x is sin(2x), sin x cos x is sin(x) cos(x), sin x^2 is sin(x²)');
+    check(Math.abs(Engine.graph('arcsec x', false, {}).at(2, 0) - Math.PI / 3) < 1e-15 && Math.abs(Engine.graph('arccsc x', false, {}).at(2, 0) - Math.PI / 6) < 1e-15 &&
+        Math.abs(Engine.graph('arccot x', false, {}).at(-1, 0) - 3 * Math.PI / 4) < 1e-15 && Math.abs(Engine.graph('arccot x', false, {}).at(0, 0) - Math.PI / 2) < 1e-15 &&
+        Math.abs(Engine.graph('arcsinh x', false, {}).at(-1.7, 0) - Math.asinh(-1.7)) < 1e-15,
+        'graphed: arcsec, arccsc and arccot, arccot from 0 to π with no jump at 0; arcsinh as asinh');
+    check(Engine.graph('asec x', false, {}).letters.join() === 'a' && Engine.graph('arc x', false, {}).letters.join() === 'a,r,c' &&
+        Math.abs(Engine.graph('asec x', false, { a: 2 }).at(0.5, 0) - 2 / Math.cos(0.5)) < 1e-15,
+        'graphed: asec x still a × sec x, its a a slider, as arc x is a × r × c × x');
+    check(Math.abs(Engine.graph('sin^2 x + cos^2 x', false, {}).at(0.7, 0) - 1) < 1e-15 && Math.abs(Engine.graph('sin²x', false, {}).at(0.7, 0) - Math.sin(0.7) * Math.sin(0.7)) < 1e-15 &&
+        Math.abs(Engine.graph('cos^3 2x', false, {}).at(0.4, 0) - Math.pow(Math.cos(0.8), 3)) < 1e-15 && Math.abs(Engine.graph('tan^-1 x', false, {}).at(1, 0) - Math.PI / 4) < 1e-15,
+        'graphed: sin^2 x and sin²x as (sin x)², as Desmos; tan^-1 x still arctan');
+    check(Math.abs(Engine.graph('e^2x', false, {}).at(0.3, 0) - Math.exp(0.6)) < 1e-15 && Math.abs(Engine.graph('e^-2x', false, {}).at(0.3, 0) - Math.exp(-0.6)) < 1e-15 &&
+        Math.abs(Engine.graph('2^3x', false, {}).at(0.5, 0) - Math.pow(2, 1.5)) < 1e-14 && Math.abs(Engine.graph('e^2 sin x', false, {}).at(0.5, 0) - Math.exp(2) * Math.sin(0.5)) < 1e-14 &&
+        Engine.graph('a^2x', false, { a: 1.5 }).at(2, 0) === 4.5 && Math.abs(Engine.graph('e^x a', false, { a: 1.5 }).at(1, 0) - Math.E * 1.5) < 1e-15 &&
+        Engine.relation('x^2y = 1', false, {}).at(2, 0.25, 0) === 0,
+        'graphed: e^2x as e^(2x), a power of a number or e taking its coefficient, as Desmos; a^2x, e^x a and x^2y as they were');
+    check(Engine.graph('mod(x, 3)', false, {}).at(7.5, 0) === 1.5 && Engine.graph('gcd(x, 12)', false, {}).at(8, 0) === 4 && Engine.graph('lcm(x, 4)', false, {}).at(6, 0) === 12 &&
+        Engine.graph('nCr(5, x)', false, {}).at(2, 0) === 10 && Engine.graph('2 + mod(x, 3)', false, {}).at(4, 0) === 3 && Engine.graph('mod(x; 3)', true, {}).at(7.5, 0) === 1.5 &&
+        Engine.graph('x mod 3', false, {}).at(7.5, 0) === 1.5 && Engine.graph('x mod (3)', false, {}).at(7.5, 0) === 1.5,
+        'graphed: mod(x, 3), gcd, lcm and nCr written as Desmos does, ; between where a comma is a decimal; x mod 3 as it was');
+    check(Math.abs(Engine.graph('sin τx', false, {}).at(0.25, 0) - 1) < 1e-15 && Engine.graph('2τ', false, {}).at(0, 0) === 4 * Math.PI,
+        'graphed: τ as 2π');
+    check(e.paste('sin 30 × 2', 1, true) && (run(e, '='), e.value === '1'), 'pasted in the calculator, Deg: sin 30 × 2 still sin(30) × 2', state(e));
+    run(e, 'AC');
 })();
 
 // ---------- Rand and paste ---------- //

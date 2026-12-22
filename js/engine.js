@@ -37,10 +37,14 @@
             'sin': 'sin', 'cos': 'cos', 'tan': 'tan', 'sinh': 'sinh', 'cosh': 'cosh', 'tanh': 'tanh',
             'asin': 'sin-1', 'acos': 'cos-1', 'atan': 'tan-1', 'asinh': 'sinh-1', 'acosh': 'cosh-1', 'atanh': 'tanh-1',
             'arcsin': 'sin-1', 'arccos': 'cos-1', 'arctan': 'tan-1', 'arsinh': 'sinh-1', 'arcosh': 'cosh-1', 'artanh': 'tanh-1',
+            'arcsinh': 'sinh-1', 'arccosh': 'cosh-1', 'arctanh': 'tanh-1',
             'ln': 'ln', 'log': 'log', 'sqrt': '√', 'exp': 'ex', 'abs': 'abs',
             'round': 'round', 'floor': 'floor', 'ceil': 'ceil', 'ceiling': 'ceil', 'trunc': 'trunc',
             'sec': 'sec', 'csc': 'csc', 'cosec': 'csc', 'cot': 'cot', 'sign': 'sign', 'sgn': 'sign'
         },
+        // in a graph, as Desmos has them: arcsec x as arccos(1/x), arccsc x as arcsin(1/x), arccot x as arccos(x/√(1 + x²)),
+        // from 0 to π with no jump at 0. Not asec, acsc or acot, which a graph reads a × sec x, a slider's a
+        GRAPH_WORDS = { 'arcsec': 'asec', 'arccsc': 'acsc', 'arccot': 'acot' },
         OPS = { // operator characters in pasted text
             '+': '+', '-': '-', '−': '-', '–': '-', '—': '-', '*': '×', '×': '×', '·': '×', '⋅': '×',
             '/': '÷', '÷': '÷', '^': '^', '(': '(', ')': ')', '!': '!', '%': '%', '√': '√'
@@ -56,7 +60,7 @@
             -0.26190838401581408670e-4, 0.36899182659531622704e-5
         ],
         // the names a graph's text is read with, the longest first, so sinhx is sinh x and exp is not e × …
-        NAMES = new RegExp('^(' + Object.keys(WORDS).concat(['pi', 'e', 'x', 'ncr', 'npr', 'mod', 'gcd', 'lcm', 'min', 'max', 'sum', 'prod', 'integral', 'integrate']).sort(function (a, b) {
+        NAMES = new RegExp('^(' + Object.keys(WORDS).concat(Object.keys(GRAPH_WORDS), ['pi', 'e', 'x', 'ncr', 'npr', 'mod', 'gcd', 'lcm', 'min', 'max', 'sum', 'prod', 'integral', 'integrate']).sort(function (a, b) {
             return b.length - a.length;
         }).join('|') + ')', 'i'),
         ZERO = BigInt(0), ONE = BigInt(1), TEN = BigInt(10), // whole numbers of any size, for exact arithmetic
@@ -594,10 +598,11 @@
         return s.replace(/[∗＊ˆ＾∕⁄／＋－（）]/g, function (ch) { return LOOKALIKES[ch]; });
     }
 
-    // s with ; for each comma between the numbers of min(…), max(…), sum(…), prod(…) and integral(…)
+    // s with ; for each comma between the numbers of min(…), max(…), sum(…), prod(…) and integral(…), and of mod(…),
+    // gcd(…), lcm(…), nCr(…) and nPr(…) where they are not between two numbers, x mod (3)
     function listed(s) {
-        var open = [], out = '', k, c, of = /(min|max|sum|prod|integral|integrate|[Σ∑∏∫])\s*$/i;
-        if (!/(min|max|sum|prod|integral|integrate|[Σ∑∏∫])\s*\(/i.test(s)) return s;
+        var open = [], out = '', k, c, of = /((min|max|sum|prod|integral|integrate|[Σ∑∏∫])|(^|[(,;=<>≤≥+\-−–*×·⋅/÷^])\s*(mod|gcd|lcm|ncr|npr))\s*$/i;
+        if (!/(min|max|sum|prod|integral|integrate|mod|gcd|lcm|ncr|npr|[Σ∑∏∫])\s*\(/i.test(s)) return s;
         for (k = 0; k < s.length; k++) {
             c = s.charAt(k);
             if (c === '(') open.push(of.test(s.slice(0, k)));
@@ -656,7 +661,7 @@
     // functions of other boxes by their names, f of f(x) = x^2: f(2x) and its slope f′(x) are of
     // it, and a name whose function is not made yet (null) makes the text none for now
     function tokens(s, table, variable, defs) {
-        var out = [], m, c, prev, word;
+        var out = [], bars = 0, m, c, prev, word;
         s = lookalikes(s);
         while (s) {
             c = s.charAt(0);
@@ -686,7 +691,8 @@
                 else if (m[1] !== 'ᵧ') out.push({ t: 'fn', v: 'logy', b: m[1].replace(/./g, function (d) { return SUB.indexOf(d); }) });
                 else if (operand(prev)) out.push({ t: 'op', v: 'logy', c: 'logᵧ' }); // 8 logᵧ 2
                 else out.push({ t: 'fn', v: 'logy', b: null }); // logᵧ(8), its base still awaited
-            } else if ((m = /^log(₂|2(?=\s*\()|10(?=\s*\())/i.exec(s))) {
+            } else if ((m = (variable ? /^log(₂|2(?=\s*\(|\s+[\da-zA-Zπθ√∛|.])|10(?=\s*\(|\s+[\da-zA-Zπθ√∛|.]))/i : /^log(₂|2(?=\s*\()|10(?=\s*\())/i).exec(s))) {
+                // log2(8), and in a graph log2 x and log2 8 as well, of base 2 as log_2 x is, not log(2) × x; not log2x, which is log(2x)
                 out.push({ t: 'fn', v: m[1] === '10' ? 'log' : 'log2' });
             } else if ((m = /^log_\{?\s*(\d+\.?\d*|\.\d+)\s*\}?/i.exec(s))) { // log_5(x) or log_{5}(x), as typed with no subscripts
                 out.push(m[1] === '2' ? { t: 'fn', v: 'log2' } : m[1] === '10' ? { t: 'fn', v: 'log' } : { t: 'fn', v: 'logy', b: m[1] });
@@ -694,7 +700,10 @@
                 out.push({ t: 'const', v: m[0] });
             } else if ((m = (variable ? NAMES : /^[a-zA-Z]+/).exec(s))) {
                 word = m[0].toLowerCase();
-                if (WORDS.hasOwnProperty(word)) out.push({ t: 'fn', v: WORDS[word] });
+                if (variable && /^(mod|gcd|lcm|ncr|npr)$/.test(word) && !operand(prev) && /^\s*\(/.test(s.slice(m[0].length))) {
+                    out.push({ t: 'fn', v: 'pair', op: { mod: 'mod', gcd: 'gcd', lcm: 'lcm', ncr: 'nCr', npr: 'nPr' }[word] }); // mod(x, 3), as Desmos writes it
+                } else if (WORDS.hasOwnProperty(word)) out.push({ t: 'fn', v: WORDS[word] });
+                else if (variable && GRAPH_WORDS.hasOwnProperty(word)) out.push({ t: 'fn', v: GRAPH_WORDS[word] });
                 else if (word === 'pi') out.push({ t: 'const', v: 'π' });
                 else if (word === 'e') out.push({ t: 'const', v: 'e' });
                 else if (word === 'x') out.push(variable ? { t: 'const', v: 'x' } : { t: 'op', v: '×', c: '×' });
@@ -715,10 +724,22 @@
             } else if (c === 'π') {
                 out.push({ t: 'const', v: 'π' });
                 m = [c];
+            } else if (variable && c === 'τ') { // τ, a whole turn, 2π
+                out.push({ t: 'const', v: 'τ' });
+                m = [c];
             } else if (variable && (m = /^[Σ∑∏∫](?=\s*\()/.exec(s))) { // Σ(k^2, k, 1, 10)
                 out.push({ t: 'fn', v: c === '∫' ? 'int' : c === '∏' ? 'prod' : 'sum' });
             } else if (variable && c === ';') { // between the numbers of min and max
                 out.push({ t: 'op', v: ';' });
+                m = [c];
+            } else if (variable && c === '|') { // |x - 2| as abs(x - 2): a bar after a value closes the last one open, |x - |x||
+                if (bars && operand(prev)) {
+                    out.push({ t: 'op', v: ')', c: ')' });
+                    bars--;
+                } else {
+                    out.push({ t: 'fn', v: 'abs' }, { t: 'op', v: '(', c: '(' });
+                    bars++;
+                }
                 m = [c];
             } else if ((m = /^\*\*/.exec(s))) {
                 out.push({ t: 'op', v: '^' });
@@ -730,6 +751,9 @@
             }
             s = s.slice(m[0].length);
         }
+        // in a graph a function with no brackets takes all that is multiplied after it, as maths is written
+        // and Desmos reads it: sin 2x is sin(2x), not sin(2) × x as the keys of the calculator would have it
+        if (variable) out.forEach(function (t) { if (t.t === 'fn' || t.v === '^') t.run = true; });
         bind(out);
         return out;
     }
@@ -789,8 +813,10 @@
         // the bracket of function f the text leaves open, "sin(30": closed as '=' would close
         // it, and f marked, so typing it again tan-first leaves it open
         function shut(n, f) {
-            if (n.t === 'group' && n.open && whole(n.arg)) {
-                n.open = false;
+            var m = n;
+            while (m.t === 'bin' && m.op === '×' && m.r) m = m.r; // of what a function takes in a graph, its last: sin 2(x
+            if (m.t === 'group' && m.open && whole(m.arg)) {
+                m.open = false;
                 f.open = true;
             }
             return n;
@@ -798,6 +824,28 @@
 
         function signed(v) {
             return v.charAt(0) === '-' ? { t: 'neg', arg: { t: 'num', v: v.slice(1) } } : { t: 'num', v: v };
+        }
+
+        // the power of a function written after its name, sin²x or sin^2 x as (sin x)², as a whole number; else none
+        function raised() {
+            var t = toks[i];
+            if (t && t.t === 'sup' && /^\d+$/.test(t.v)) {
+                i++;
+                return t.v;
+            }
+            if (is('^') && toks[i + 1] && toks[i + 1].t === 'num' && /^\d+$/.test(toks[i + 1].v)) {
+                i += 2;
+                return toks[i - 1].v;
+            }
+            return null;
+        }
+
+        // arcsec, arccsc and arccot of f's number, as arccos(1/x), arcsin(1/x) and arccos(x/√(1 + x²))
+        function arcOf(f) {
+            var g = { t: 'group', arg: f.arg }, one = { t: 'num', v: '1' };
+            if (f.key === 'asec') return { t: 'fn', key: 'cos-1', arg: { t: 'bin', op: '÷', l: one, r: g } };
+            if (f.key === 'acsc') return { t: 'fn', key: 'sin-1', arg: { t: 'bin', op: '÷', l: one, r: g } };
+            return { t: 'fn', key: 'cos-1', arg: { t: 'bin', op: '÷', l: g, r: { t: 'fn', key: '√', arg: { t: 'bin', op: '+', l: one, r: { t: 'post', key: 'x2', arg: g } } } } };
         }
 
         function inverse() { // sin⁻¹, sin^-1, sin^(-1)
@@ -816,7 +864,7 @@
         }
 
         function primary() {
-            var t = toks[i++], n, f;
+            var t = toks[i++], n, f, p;
             if (!t) throw BAD;
             if (t.t === 'num' || t.t === 'const') return t;
             if (t.t === 'op' && t.v === '(') {
@@ -865,16 +913,32 @@
                 else if (!end()) throw BAD;
                 return n;
             }
+            if (t.t === 'fn' && t.v === 'pair') { // mod(x, 3), gcd(x, 12), nCr(5, 2) in a graph: as x mod 3
+                if (!is('(')) throw BAD;
+                i++;
+                n = need(sum());
+                if (!is(';')) throw BAD;
+                i++;
+                n = { t: 'bin', op: t.op, l: n, r: need(sum()) };
+                if (is(')')) {
+                    i++;
+                    return { t: 'group', arg: n };
+                }
+                if (!end()) throw BAD;
+                return { t: 'group', arg: n, open: true };
+            }
             if (t.t === 'fn' && t.v === 'logy') { // log₂(8): the number, then its base
-                n = is('(') ? primary() : postfix();
+                n = is('(') ? primary() : t.run ? run() : postfix();
                 if (n.t === 'group') n = n.arg;
                 return { t: 'bin', op: 'logy', l: need(n), r: t.b === null ? null : { t: 'num', v: t.b } };
             }
             if (t.t === 'fn') {
                 f = { t: 'fn', key: /^(sin|cos|tan)h?$/.test(t.v) && inverse() ? t.v + '-1' : t.v };
-                f.arg = need(shut(is('(') ? primary() : postfix(), f));
+                p = t.run && raised(); // sin²x, sin^2 x in a graph: (sin x)²
+                f.arg = need(shut(is('(') ? primary() : t.run ? run() : postfix(), f));
                 if (/^(sin|cos|tan)$/.test(f.key) && angled(f.arg)) f.deg = 1; // sin(30°) is 0.5 in Rad as well
-                return f;
+                if (/^(asec|acsc|acot)$/.test(f.key)) f = arcOf(f);
+                return !p ? f : p === '2' || p === '3' ? { t: 'post', key: 'x' + p, arg: f } : { t: 'bin', op: 'yx', l: f, r: { t: 'num', v: p } };
             }
             if (t.t === 'op' && t.v === '√') {
                 f = { t: 'fn', key: '√' };
@@ -905,20 +969,42 @@
             return n;
         }
 
+        // What a function with no brackets takes in a graph: a value, its sign and power with it, and each
+        // multiplied after it with no sign between: sin 2x, sin 2πx, sin 2(x + 1), sin x^2 as sin(x²), sin -x.
+        // Not past ×, ÷, +, – or another function: sin x cos x is sin(x) × cos(x), sin 2x + 1 is sin(2x) + 1
+        function run() {
+            var n = unary();
+            while (!end() && (is('(') || is('√') || /^(const|sup)$/.test(toks[i].t) || numberAfter())) {
+                n = { t: 'bin', op: '×', l: need(n), r: power() };
+            }
+            return n;
+        }
+
+        // In a graph, a power of a number, e or π whose power starts with a number takes all multiplied after
+        // that, as Desmos: e^2x is e^(2x), 10^-3x is 10^(-3x). Not of a letter, x^2y being x² × y, a's of a^2x a
+        // slider's; nor a power of a letter, e^x y being e^x × y
+        function lifted(caret, n) {
+            var t = toks[i], u = toks[i + 1];
+            return !!caret.run && (n.t === 'num' || (n.t === 'const' && !n.p && /^[eπτ]$/.test(n.v))) && !!t &&
+                (t.t === 'num' || (t.t === 'const' && /^[πτ]$/.test(t.v)) || (t.v === '-' && !!u && (u.t === 'num' || (u.t === 'const' && /^[πτ]$/.test(u.v)))));
+        }
+
         function power() {
-            var n = postfix(), op, r, f;
+            var n = postfix(), op, r, f, caret, lift;
             if (is('logy')) { // 8 logᵧ 2, as the key is pressed
                 i++;
                 return { t: 'bin', op: 'logy', l: need(n), r: end() ? null : unary() };
             }
             if (!is('^') && !is('EE')) return n;
+            caret = toks[i];
             op = toks[i++].v === '^' ? 'yx' : 'EE';
+            lift = op === 'yx' && lifted(caret, n);
             if (op === 'yx' && n.t === 'const' && n.v === 'e') {
                 f = { t: 'fn', key: 'ex' };
-                f.arg = need(shut(unary(), f));
+                f.arg = need(shut(lift ? run() : unary(), f));
                 return f;
             }
-            r = end() ? null : unary();
+            r = end() ? null : lift ? run() : unary();
             if (op === 'yx' && r && r.t === 'group' && r.arg && r.arg.t === 'bin' && r.arg.op === '÷' && r.arg.r &&
                 r.arg.l.t === 'num' && +r.arg.l.v === 1) { // 8^(1/3) is the root, so ³√-8 stays -2
                 return { t: 'bin', op: 'x√y', l: need(n), r: r.arg.r };
@@ -959,7 +1045,7 @@
         // is times it; not after a number, 12 50, nor after x, as x2 may mean x²
         function numberAfter() {
             var p = toks[i - 1];
-            return toks[i].t === 'num' && (p.t === 'const' && /^(π|e|[A-J])$/.test(p.v) || p.t === 'sup' ||
+            return toks[i].t === 'num' && (p.t === 'const' && /^(π|τ|e|[A-J])$/.test(p.v) || p.t === 'sup' ||
                 (p.t === 'op' && /^[)!%]$/.test(p.v)));
         }
 
@@ -1012,7 +1098,7 @@
             case 'const':
                 if (n.p) return vars && typeof vars[n.v] === 'number' ? vars[n.v] : 1;
                 if (VAR.test(n.v)) return stored[n.v];
-                return n.v === 'x' ? x : n.v === 'y' ? y : n.v === 'π' ? PI : Math.E;
+                return n.v === 'x' ? x : n.v === 'y' ? y : n.v === 'π' ? PI : n.v === 'τ' ? 2 * PI : Math.E;
             case 'group': return valueAt(n.arg, x, deg, exact, vars, y);
             case 'call':
                 a = valueAt(n.arg, x, deg, exact, vars, y);
@@ -1124,7 +1210,7 @@
             case 'const':
                 if (n.p) return point(vars && typeof vars[n.v] === 'number' ? vars[n.v] : 1);
                 if (VAR.test(n.v)) return point(stored[n.v]);
-                return n.v === 'x' ? [x0, x1, true] : n.v === 'y' ? (y0 === undefined ? null : [y0, y1, true]) : point(n.v === 'π' ? PI : Math.E);
+                return n.v === 'x' ? [x0, x1, true] : n.v === 'y' ? (y0 === undefined ? null : [y0, y1, true]) : point(n.v === 'π' ? PI : n.v === 'τ' ? 2 * PI : Math.E);
             case 'group': return reachOf(n.arg, x0, x1, deg, vars, y0, y1);
             case 'call':
                 a = reachOf(n.arg, x0, x1, deg, vars, y0, y1);
