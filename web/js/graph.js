@@ -170,7 +170,8 @@
                 // what each needs of the points, said when they do not have it
                 GRAPH_FIT_NEEDS = { lin: 'two x or more', quad: 'three x or more', exp: 'every y above 0', pow: 'every x and y above 0', log: 'every x above 0', cubic: 'four x or more', logistic: 'three x or more, and every y above 0' },
                 // the rows of the popup: of a point, x, y and the slope; of an area, where it starts and ends, and how much
-                GRAPH_ROWS = { u: '<i>t</i>', x: '<i>x</i>', y: '<i>y</i>', m: 'Slope', a: 'From <i>x</i>', b: 'To <i>x</i>', s: 'Area' },
+                GRAPH_AXES = { u: '<i>t</i>', x: '<i>x</i>', y: '<i>y</i>' },
+                GRAPH_ROWS = { m: 'Slope', a: 'From {x}', b: 'To {x}', s: 'Area', z: 'Total area' },
                 graphTouch = {}, // the pointers pressed on the plot, where each is now
                 graphStart = null, // where they were when the last one went down or up, and the view then
                 graphMoved = false, // the press became a drag or a pinch, so it is not a click
@@ -207,6 +208,7 @@
                 graphData = [], // the boxes with points, (1, 2), (2, 4.1): their { x, y }; the function of such a box is its best fit, if on
                 graphModels = [], // the boxes of a model to fit to points, y ~ a x² + b: { fn, keys, of: the box of the points, fit: its values and r² }
                 graphVersion = 0, // goes up as the boxes are read again, so the marks found are found again
+                graphClosed = [], // of each box with a curve of t, what it goes round (polygonOf)
                 graphMarksKept = null, // the marks found, while the view, the unit, the letters and the boxes stay
                 graphSharp = 0, // pixels of the canvas to each of the plot at least: 2 while a picture is made
                 graphPop = graphPlot.querySelector('.calc-graph-pop'), // the point clicked: its x and y, each to insert
@@ -2249,14 +2251,16 @@
 
             // The area of a curve from a to b, shaded in its color down to the x axis, or to the curve
             // below it (j), and its value, as the letters are now: the integral of the curve, or of the
-            // one less the other; the popup is in the middle of what is in the view. Where a curve has
+            // one less the other, whichever is above; the popup is in the middle of what is in the view. Where a curve has
             // no value it is not shaded, and the area is none. Where it jumps or turns up and down more
             // than the pixels show, as tan x does at 90° or from far away, a column is shaded over all
             // it reaches
             function graphShade(ctx, v, w, h, p) {
                 if (p.rel) return shadeRegion(ctx, v, w, h, p);
-                var fn = graphFns[p.i], low = p.j !== undefined ? graphFns[p.j] : null, x0 = Math.max(0, plotX(v, p.a)),
-                    x1 = Math.min(w, plotX(v, p.b)), at = [x0], run = [], last = null, k, x;
+                if (p.poly) return shadePolygon(ctx, v, w, h, p);
+                if (p.polar) return shadePolar(ctx, v, w, h, p);
+                var fn = areaFn(p.i), low = p.j !== undefined ? areaFn(p.j) : null, x0 = areaSide(v, p.a, w),
+                    x1 = areaSide(v, p.b, w), at = [x0], run = [], last = null, k, x, key;
                 function edge(y) {
                     return Math.max(-h, Math.min(2 * h, plotY(v, y)));
                 }
@@ -2284,9 +2288,12 @@
                     if (!r || !s || isNaN(r[0]) || isNaN(s[0]) || (plain(r, a.y, b.y) && plain(s, a.y0, b.y0))) return null;
                     return [Math.min(r[0], s[0]), Math.max(r[1], s[1])];
                 }
-                p.s = fn && (p.j === undefined || low) ? CalcEngine.area(p.j === undefined ? fn : {
-                    at: function (x, deg) { return fn.at(x, deg) - low.at(x, deg); }
-                }, p.a, p.b, deg) : NaN;
+                key = [graphVersion, p.i, p.j, p.a, p.b, deg, JSON.stringify(graphVars)].join();
+                if (p.sKey !== key) { // kept while its ends and its curves stay
+                    p.sKey = key;
+                    p.s = !fn || (p.j !== undefined && !low) ? NaN : low ? CalcEngine.areaBetween(fn, low, p.a, p.b, deg) : CalcEngine.area(fn, p.a, p.b, deg);
+                    p.z = low || !isFinite(p.s) ? NaN : CalcEngine.areaBetween(fn, null, p.a, p.b, deg); // with what is below the axis counted up as well
+                }
                 x = graphX(v, (x0 + x1) / 2);
                 p.x = x;
                 p.y = fn && isFinite(fn.at(x, deg) + bottom(x)) ? (fn.at(x, deg) + bottom(x)) / 2 : 0;
@@ -2311,12 +2318,111 @@
                 ctx.globalAlpha = 1;
             }
 
+            // an end of an area, in pixels of the plot, kept to it: ∞ and what has no place on a log scale at its side
+            function areaSide(v, x, w) {
+                var px = x === Infinity ? w : x === -Infinity ? 0 : plotX(v, x);
+                return isNaN(px) ? 0 : Math.max(0, Math.min(w, px));
+            }
+
+            // the fill of an area, in the color of its curve
+            function shadeFill(ctx, i) {
+                ctx.globalAlpha = 0.3;
+                ctx.fillStyle = curveColor(i);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            // The area of a polygon, or of what a curve of t goes round, from a to b, all of it with a click in it: shaded once more over its own fill
+            function shadePolygon(ctx, v, w, h, p) {
+                var places = polygonOf(p.i), part = places ? CalcEngine.polygonPart(places, p.a, p.b) : [], y, key = [p.a, p.b, places && places.join()].join(' ');
+                if (p.sKey !== key) {
+                    p.sKey = key;
+                    p.s = !part.length ? NaN : graphPlanes[p.i] ? graphClosed[p.i].of.area(p.a, p.b) : CalcEngine.polygonArea(places, p.a, p.b);
+                }
+                y = part.map(function (q) { return q[1]; });
+                p.x = graphX(v, (areaSide(v, p.a, w) + areaSide(v, p.b, w)) / 2);
+                p.y = part.length ? (Math.min.apply(null, y) + Math.max.apply(null, y)) / 2 : 0;
+                part = part.map(function (q) { return [plotX(v, q[0]), plotY(v, q[1])]; });
+                if (!part.length || !part.every(function (q) { return isFinite(q[0]) && isFinite(q[1]); })) return;
+                ctx.beginPath();
+                part.forEach(function (q, k) { ctx[k ? 'lineTo' : 'moveTo'](q[0], q[1]); });
+                ctx.closePath();
+                shadeFill(ctx, p.i);
+            }
+
+            // The area of a polar curve from the angle a to b: what the line from 0 to it sweeps over, shaded. Its angles
+            // are of the unit they were set in, and go over to another with it
+            function shadePolar(ctx, v, w, h, p) {
+                var c = polarOf(p.i), full = [2 * Math.PI, 360, 400], zero = [plotX(v, 0), plotY(v, 0)], key, n, k, q, run = false, mid;
+                if (p.deg !== deg) {
+                    p.a = +(p.a / full[p.deg] * full[deg]).toPrecision(15);
+                    p.b = +(p.b / full[p.deg] * full[deg]).toPrecision(15);
+                    p.deg = deg;
+                }
+                p.x = p.y = 0;
+                key = [graphVersion, p.i, p.a, p.b, deg, JSON.stringify(graphVars)].join();
+                if (p.sKey !== key) {
+                    p.sKey = key;
+                    p.s = c ? CalcEngine.polarArea(c, p.a, p.b, deg) : NaN;
+                }
+                if (!c) return;
+                mid = c.at((p.a + p.b) / 2, deg);
+                if (isFinite(mid[0] + mid[1])) {
+                    p.x = mid[0] / 2;
+                    p.y = mid[1] / 2;
+                }
+                if (!isFinite(zero[0] + zero[1])) return; // no 0 on a log scale
+                n = Math.min(6000, Math.ceil((p.b - p.a) / full[deg] * 720) + 1);
+                ctx.beginPath();
+                for (k = 0; k <= n; k++) {
+                    q = c.at(p.a + (p.b - p.a) * k / n, deg);
+                    q = [plotX(v, q[0]), plotY(v, q[1])];
+                    if (!isFinite(q[0] + q[1]) || Math.abs(q[0]) + Math.abs(q[1]) > 1e6) { // none of it there
+                        if (run) ctx.closePath();
+                        run = false;
+                        continue;
+                    }
+                    if (!run) ctx.moveTo(zero[0], zero[1]);
+                    run = true;
+                    ctx.lineTo(q[0], q[1]);
+                }
+                if (run) ctx.closePath();
+                shadeFill(ctx, p.i);
+            }
+
+            // the corners of the polygon of box i, or places along its curve of t that ends where it starts, found again as its
+            // letters change; and the polar curve of box i; neither of a list, null if it is not one
+            function polygonOf(i) {
+                var c = graphPlanes[i], key;
+                if (c && c.kind === 'param' && !c.shown) {
+                    key = [graphVersion, deg, JSON.stringify(graphVars)].join();
+                    if (!graphClosed[i] || graphClosed[i].key !== key) graphClosed[i] = { key: key, of: CalcEngine.closedCurve(c, deg), fn: CalcEngine.curveOfX(c, deg) };
+                    return graphClosed[i].of && graphClosed[i].of.places;
+                }
+                return graphData[i] && graphData[i].shape === 'polygon' && graphData[i].paths[0] ? graphData[i].paths[0].places : null;
+            }
+
+            // what box i has an area under: its curve of x, or one of t that goes one way in x
+            function areaFn(i) {
+                if (graphFns[i]) return graphFns[i];
+                return graphPlanes[i] && graphPlanes[i].kind === 'param' && !graphPlanes[i].shown && !polygonOf(i) ? graphClosed[i].fn : null;
+            }
+
+            function polarOf(i) {
+                return graphPlanes[i] && graphPlanes[i].kind === 'polar' && !graphPlanes[i].shown ? graphPlanes[i] : null;
+            }
+
+            // true if there is something to drag an area of
+            function areaCan() {
+                return graphFns.concat(graphRels).some(Boolean) || graphInputs.some(function (box, i) { return polygonOf(i) || polarOf(i) || areaFn(i); });
+            }
+
             // The area of a region from a to b: of an inequality where it holds, or inside an equation on
             // the side the drag began, shaded in its color a column of pixels at a time, and its value,
             // found once the drag ends: none where it goes on past five views high (lo to hi). The
             // columns are kept while the view and its letters stay, and the value while its ends stay
             function shadeRegion(ctx, v, w, h, p) {
-                var rel = graphRels[p.i], into = rel && regionInto(rel, p.side), x0 = Math.max(0, plotX(v, p.a)), x1 = Math.min(w, plotX(v, p.b)),
+                var rel = graphRels[p.i], into = rel && regionInto(rel, p.side), x0 = areaSide(v, p.a, w), x1 = areaSide(v, p.b, w),
                     letters = rel ? rel.letters.map(function (k) { return graphVars[k]; }).join() : '', key, px, mid;
                 p.x = graphX(v, (x0 + x1) / 2);
                 p.y = (graphY(v, 0) + graphY(v, h)) / 2;
@@ -2325,8 +2431,12 @@
                     return;
                 }
                 key = [p.a, p.b, p.side, p.lo, p.hi, deg, letters].join();
+                if (p.keepKey !== key) { // but for what goes on without end apart from it
+                    p.keep = p.x0 === undefined ? null : CalcEngine.regionKeep(into, p.a, p.b, p.lo, p.hi, p.x0, p.y0);
+                    p.keepKey = key;
+                }
                 if (!(graphStart && graphShading) && p.sKey !== key) { // not while it is dragged
-                    p.s = CalcEngine.regionArea(into, p.a, p.b, p.lo, p.hi, deg);
+                    p.s = CalcEngine.regionArea(into, p.a, p.b, p.lo, p.hi, deg, p.keep);
                     p.sKey = key;
                 }
                 if (p.sKey !== key) p.s = NaN;
@@ -2334,7 +2444,10 @@
                 key = [v.x, v.y, v.ux, v.uy, w, h, x0, x1, graphLook.logx, graphLook.logy, key].join();
                 if (!p.cols || p.cols.key !== key) {
                     p.cols = { key: key, at: [] };
-                    for (px = Math.floor(x0); px < Math.ceil(x1); px++) p.cols.at.push({ px: px, s: CalcEngine.spans(into, graphX(v, px + 0.5), p.lo, p.hi) });
+                    for (px = Math.floor(x0); px < Math.ceil(x1); px++) {
+                        mid = CalcEngine.spans(into, graphX(v, px + 0.5), p.lo, p.hi);
+                        p.cols.at.push({ px: px, s: p.keep ? p.keep(graphX(v, px + 0.5), mid) : mid });
+                    }
                 }
                 ctx.beginPath();
                 p.cols.at.forEach(function (col) {
@@ -2356,7 +2469,7 @@
             // equation, x² + y² = 25, the smallest in y there that ends both ways; else between the curve
             // just above it and the one just below at its x; else, over or under every curve, the nearest
             // one down or up to the x axis; else an inequality that goes on without end, whose area is
-            // none. Null where no curve has a value there
+            // none. Inside a polygon or a polar curve it is that, unless by a curve of x. Null where no curve has a value there
             function areaRegion(at) {
                 var v = viewNow(), x = graphX(v, at.x), y = graphY(v, at.y), above = null, below = null, near = null, open = null, inner = null,
                     tall = graphY(v, 0) - graphY(v, graphPlot.clientHeight), lo = graphY(v, graphPlot.clientHeight) - 2 * tall, hi = graphY(v, 0) + 2 * tall;
@@ -2369,18 +2482,45 @@
                         if (rel.op !== '=' && !open) open = { i: i, rel: true, side: side, lo: lo, hi: hi };
                         return;
                     }
-                    if (!inner || s[1] - s[0] < inner.len) inner = { i: i, rel: true, side: side, lo: lo, hi: hi, len: s[1] - s[0] };
+                    if (!inner || s[1] - s[0] < inner.len) inner = { i: i, rel: true, side: side, lo: lo, hi: hi, len: s[1] - s[0], x0: x, y0: y };
                 });
                 if (inner) return inner;
-                graphFns.forEach(function (fn, i) {
-                    var fy = fn ? fn.at(x, deg) : NaN, d = Math.abs(plotY(v, fy) - at.y);
+                graphInputs.forEach(function (box, i) {
+                    var fn = areaFn(i), fy = fn ? fn.at(x, deg) : NaN, d = Math.abs(plotY(v, fy) - at.y);
                     if (!isFinite(fy)) return;
                     if (fy >= y && (!above || fy < above.y)) above = { i: i, y: fy };
                     if (fy < y && (!below || fy > below.y)) below = { i: i, y: fy };
                     if (!near || d < near.d) near = { i: i, d: d };
                 });
+                if (!near || near.d > 10) {
+                    graphInputs.forEach(function (box, i) {
+                        var places = polygonOf(i), c = polarOf(i), ends = c && c.range(deg), past;
+                        if (places && !inner && CalcEngine.winding(places, x, y)) inner = { i: i, poly: true };
+                        past = c && !(inner && inner.poly) && CalcEngine.polarPast(c, x, y, ends[0], ends[1], deg);
+                        if (past && (!inner || past.r < inner.r)) inner = { i: i, polar: true, u: past.u, r: past.r };
+                    });
+                    if (inner) return inner;
+                }
                 if (above && below) return { i: above.i, j: below.i };
                 return near ? { i: near.i } : open;
+            }
+
+            // the area of all of a polygon, or of a polar curve gone round once, a click in it with ∫ pressed
+            function areaWhole(r) {
+                var x = r.poly ? polygonOf(r.i).map(function (q) { return q[0]; }) : null, ends = x ? [Math.min.apply(null, x), Math.max.apply(null, x)] : CalcEngine.polarOnce(polarOf(r.i), deg);
+                return Object.assign({ area: true, i: r.i, a: ends[0], b: ends[1] }, r.poly ? { poly: true } : { polar: true, deg: deg });
+            }
+
+            // the angle of a place of the plot as seen from 0, in the unit in use
+            function areaAngle(at) {
+                var v = viewNow();
+                return Math.atan2(graphY(v, at.y), graphX(v, at.x)) * [Math.PI, 180, 200][deg] / Math.PI;
+            }
+
+            // an end of the area of a polar curve at the angle u: to a round one, 5° or as much, and no farther than the curve goes
+            function areaTurn(r, u) {
+                var ends = polarOf(r.i).range(deg), half = [Math.PI, 180, 200][deg], n = Math.round(u / half * 36);
+                return Math.max(ends[0], Math.min(ends[1], +(half * n / 36).toPrecision(15)));
             }
 
             // an end of an area, at px of the plot: the x of a dot within reach of a curve of it, a
@@ -2404,7 +2544,7 @@
             // begun where no curve has a value, from the first place on the way that has one. Its popup
             // waits for the drag to end. False until there is such a place
             function graphAreaTo(s, at) {
-                var v = viewNow(), a, b;
+                var v = viewNow(), a, b, half;
                 at = { x: Math.max(0, Math.min(graphPlot.clientWidth, at.x)), y: at.y }; // past the side, the area ends at it
                 if (!s.r) {
                     s.from = s.p[0];
@@ -2414,17 +2554,38 @@
                         s.r = areaRegion(at);
                     }
                     s.i = s.r ? s.r.i : -1;
-                    if (s.r) s.a = areaEnd(v, s.r, s.from.x); // its x, kept, as the wheel may zoom on the way
+                    if (s.r && s.r.polar) {
+                        s.turn = s.r.u;
+                        s.angle = areaAngle(s.from);
+                        s.a = areaTurn(s.r, s.turn);
+                    } else if (s.r) {
+                        s.a = areaEnd(v, s.r, s.from.x); // its x, kept, as the wheel may zoom on the way
+                    }
                 }
                 if (s.i < 0) return false;
                 a = s.a;
-                b = areaEnd(v, s.r, at.x);
+                if (s.r.polar) { // round 0 with the pointer, as many turns as it goes
+                    b = areaAngle(at);
+                    half = [Math.PI, 180, 200][deg];
+                    s.turn += b - s.angle - 2 * half * Math.round((b - s.angle) / (2 * half));
+                    s.angle = b;
+                    b = areaTurn(s.r, s.turn);
+                } else {
+                    b = areaEnd(v, s.r, at.x);
+                }
                 graphPinned = { area: true, i: s.r.i, j: s.r.j, a: Math.min(a, b), b: Math.max(a, b) };
                 if (s.r.rel) {
                     graphPinned.rel = true;
                     graphPinned.side = s.r.side;
                     graphPinned.lo = s.r.lo;
                     graphPinned.hi = s.r.hi;
+                    graphPinned.x0 = s.r.x0; // where it began
+                    graphPinned.y0 = s.r.y0;
+                }
+                if (s.r.poly) graphPinned.poly = true;
+                if (s.r.polar) {
+                    graphPinned.polar = true;
+                    graphPinned.deg = deg;
                 }
                 graphAt = graphEdge = null;
                 popShut();
@@ -2573,7 +2734,9 @@
             function onArea(v, p, at) {
                 if (p.rel) return graphX(v, at.x) >= p.a && graphX(v, at.x) <= p.b && !!graphRels[p.i] &&
                     CalcEngine.within(graphRels[p.i], graphX(v, at.x), graphY(v, at.y), deg, p.side) > 0;
-                var x = graphX(v, at.x), fn = graphFns[p.i], low = p.j === undefined ? null : graphFns[p.j],
+                if (p.poly) return graphX(v, at.x) >= p.a && graphX(v, at.x) <= p.b && !!polygonOf(p.i) && CalcEngine.winding(polygonOf(p.i), graphX(v, at.x), graphY(v, at.y)) !== 0;
+                if (p.polar) return !!polarOf(p.i) && !!CalcEngine.polarPast(polarOf(p.i), graphX(v, at.x), graphY(v, at.y), p.a, p.b, deg);
+                var x = graphX(v, at.x), fn = areaFn(p.i), low = p.j === undefined ? null : areaFn(p.j),
                     top = plotY(v, fn ? fn.at(x, deg) : NaN), bottom = plotY(v, p.j === undefined ? 0 : low ? low.at(x, deg) : NaN);
                 return x >= p.a && x <= p.b && at.y >= Math.min(top, bottom) - 4 && at.y <= Math.max(top, bottom) + 4;
             }
@@ -2590,17 +2753,19 @@
             // where an area would start from the pointer, with ∫ pressed: an upright line at its x, and
             // a dot on its curve there, or on both it would be between
             function graphEdgeLine(ctx, v, h, e) {
-                var x = Math.round(plotX(v, e.x)) + 0.5;
+                var x = Math.round(plotX(v, e.x)) + 0.5, q = e.polar && polarOf(e.i) ? polarOf(e.i).at(e.x, deg) : null;
+                if (e.polar && !(q && isFinite(plotX(v, q[0]) + plotY(v, q[1]) + plotX(v, 0) + plotY(v, 0)))) return;
                 ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, h);
+                ctx.moveTo(q ? plotX(v, 0) : x, q ? plotY(v, 0) : 0); // of a polar curve, from 0 to it
+                ctx.lineTo(q ? plotX(v, q[0]) : x, q ? plotY(v, q[1]) : h);
                 ctx.lineWidth = 1;
                 ctx.strokeStyle = curveColor(e.i);
                 ctx.setLineDash([4, 3]);
                 ctx.stroke();
                 ctx.setLineDash([]);
+                if (q) graphDot(ctx, v, { x: q[0], y: q[1] }, 4.5, curveColor(e.i), GRAPH_INK.paper);
                 [e.i, e.j].forEach(function (i) {
-                    var y = i !== undefined && graphFns[i] ? graphFns[i].at(e.x, deg) : NaN;
+                    var y = i !== undefined && areaFn(i) ? areaFn(i).at(e.x, deg) : NaN;
                     if (isFinite(y) && Math.abs(plotY(v, y)) < 1e6) graphDot(ctx, v, { x: e.x, y: y }, 4.5, curveColor(i), GRAPH_INK.paper);
                 });
             }
@@ -3365,7 +3530,7 @@
                 if (!p.spot && !p.area && p.sol !== undefined && graphPlanes[p.i]) {
                     return graphPlanes[p.i].kept && graphPlanes[p.i].kept.sols[p.sol] ? tr('Solution through {graphPlanes}', { graphPlanes: startText(graphPlanes[p.i].kept.sols[p.sol]) }) : tr('Solution');
                 }
-                return tr(p.spot ? 'Point' : p.area ? (p.rel ? 'Area of the region' : p.j === undefined ? 'Area under the curve' : 'Area between the curves') :
+                return tr(p.spot ? 'Point' : p.area ? (p.rel ? 'Area of the region' : p.poly ? (graphPlanes[p.i] ? 'Area inside the curve' : 'Area of the polygon') : p.polar ? 'Area swept' : p.j === undefined ? 'Area under the curve' : 'Area between the curves') :
                     p.t ? null : 'On the curve') || p.t.map(function (t) { return tr(GRAPH_NAMES[t]); }).join(tr(', '));
             }
 
@@ -3380,7 +3545,12 @@
 
             // an end of an area as its box shows it, to 13 digits, which can be typed over
             function endValue(p, k) {
-                return local(String(+p[k].toPrecision(13)));
+                return isFinite(p[k]) ? local(String(+p[k].toPrecision(13))) : p[k] > 0 ? '∞' : '-∞';
+            }
+
+            // what an area goes along: x, or the angle of a polar curve
+            function areaAlong(p) {
+                return p.polar ? '<i>θ</i>' : '<i>x</i>';
             }
 
             // a dot of the curve's color, or of both curves that cross
@@ -3411,13 +3581,13 @@
                     graphNote.textContent = !tableCurves().length ? tr('Type a function of x for its values.') :
                         graphTable.querySelector('.calc-bad') ? tr('Start and step are numbers, the step above 0.') :
                             tr('Click a value to put it in the equation.{v}', { v: (unit ? ' · ' + unit : '') });
-                } else if (graphShading && graphFns.concat(graphRels).some(Boolean) && graphStart && graphPinned && graphPinned.area) {
-                    graphNote.innerHTML = graphSwatches(graphPinned) + '<span>' + tr('From <i>x</i> = {v}', { v: graphValue(graphPinned, 'a') }) + '</span>' +
-                        '<span>' + tr('to <i>x</i> = {v}', { v: graphValue(graphPinned, 'b') }) + '</span>';
+                } else if (graphShading && areaCan() && graphStart && graphPinned && graphPinned.area) {
+                    graphNote.innerHTML = graphSwatches(graphPinned) + '<span>' + tr('From {x} = {v}', { x: areaAlong(graphPinned), v: graphValue(graphPinned, 'a') }) + '</span>' +
+                        '<span>' + tr('to {x} = {v}', { x: areaAlong(graphPinned), v: graphValue(graphPinned, 'b') }) + '</span>';
                 } else if (graphShading && graphEdge) {
-                    graphNote.innerHTML = graphSwatches(graphEdge) + '<span>' + tr('From <i>x</i> = {v}', { v: graphValue(graphEdge, 'x') }) + '</span>' +
+                    graphNote.innerHTML = graphSwatches(graphEdge) + '<span>' + tr('From {x} = {v}', { x: areaAlong(graphEdge), v: graphValue(graphEdge, 'x') }) + '</span>' +
                         '<span>' + tr('Drag to where it ends') + '</span>';
-                } else if (graphShading && graphFns.concat(graphRels).some(Boolean)) {
+                } else if (graphShading && areaCan()) {
                     graphNote.textContent = tr('Drag along a curve for the area under it, between two for the area between, in a region for its area.');
                 } else if (p) { // of a term of a sequence, its n and a(n)
                     graphNote.innerHTML = graphSwatches(p) + '<em>' + graphName(p) + '</em>' +
@@ -3454,21 +3624,23 @@
                 }
                 seq = seqOf(p);
                 html = '<div class="calc-graph-pop-head">' + graphSwatches(p) + '<b>' + graphName(p) + '</b></div>' +
-                    (p.area ? ['a', 'b', 's'] : seq ? ['u', 'y'] : p.u !== undefined ? ['u', 'x', 'y', 'm'] : ['x', 'y', 'm']).map(function (k) {
+                    (p.area ? ['a', 'b', 's'].concat(p.z > Math.abs(p.s) * (1 + 1e-9) ? 'z' : []) : seq ? ['u', 'y'] : p.u !== undefined ? ['u', 'x', 'y', 'm'] : ['x', 'y', 'm']).map(function (k) {
                         if (k === 'm' && !isFinite(p.m)) return '';
-                        if (k === 's' && !isFinite(p.s)) return '<div class="calc-graph-pop-none">Area = none</div>';
+                        if (k === 's' && !isFinite(p.s)) return '<div class="calc-graph-pop-none">' + tr('Area') + ' = ' + tr('none') + '</div>';
                         return '<div class="calc-graph-pop-row" data-put="' + k + '"><span>' + (seq ? (k === 'u' ? '<i>n</i>' : '<i>' + seq.name + '</i>(<i>n</i>)') :
-                            k === 'u' && graphPlanes[p.i] && graphPlanes[p.i].kind === 'polar' ? 'θ' : GRAPH_ROWS[k]) + ' = ' +
+                            k === 'u' && graphPlanes[p.i] && graphPlanes[p.i].kind === 'polar' ? 'θ' : GRAPH_AXES[k] ? GRAPH_AXES[k] : tr(GRAPH_ROWS[k], { x: areaAlong(p) })) + ' = ' +
                             (k === 'a' || k === 'b' ? '<input class="calc-graph-pop-end" data-end="' + k + '" value="' + endValue(p, k) +
-                                '" aria-label="' + (k === 'a' ? 'From x' : 'To x') + '">' : graphValue(k === 'u' ? { u: ownPlace(p) } : p, k)) + '</span>' + insertIcon() + '</div>';
+                                '" aria-label="' + tr(GRAPH_ROWS[k], { x: p.polar ? 'θ' : 'x' }) + '">' : graphValue(k === 'u' ? { u: ownPlace(p) } : p, k)) + '</span>' + (isFinite(p[k]) || k === 'u' ? insertIcon() : '') + '</div>';
                     }).join('');
                 if (p.area && typing) { // all but the row of the box typed in
                     rows = document.createElement('div');
                     rows.innerHTML = html;
                     [].slice.call(rows.children).forEach(function (row, n) {
                         var now = graphPop.children[n];
-                        if (!now.contains(document.activeElement) && now.outerHTML !== row.outerHTML) graphPop.replaceChild(row.cloneNode(true), now);
+                        if (!now) graphPop.appendChild(row.cloneNode(true)); // the total, come with the end typed
+                        else if (!now.contains(document.activeElement) && now.outerHTML !== row.outerHTML) graphPop.replaceChild(row.cloneNode(true), now);
                     });
+                    while (graphPop.children.length > rows.children.length) graphPop.removeChild(graphPop.lastChild);
                 } else if (graphPop.innerHTML !== html) {
                     graphPop.innerHTML = html;
                 }
@@ -3539,21 +3711,36 @@
             }, false);
 
             // An end of an area typed, as its x is hard to drag to: the area from there, as it is typed,
-            // where the other end is past it. One that is not is marked; Enter or Esc goes back to the
+            // where the other end is past it: a number, one to work out, π/2, or ∞ for an area by a curve. One that is not is marked; Enter or Esc goes back to the
             // plot, and the box shows the end as it is again
             graphPop.addEventListener('input', function (e) {
                 var box = e.target, p = graphPinned, n, a, b;
                 if (!box.classList.contains('calc-graph-pop-end') || !p || !p.area) return;
-                onlyNumber(box);
-                n = boxNumber(box);
+                n = endTyped(box, p);
                 a = box.dataset.end === 'a' ? n : p.a;
                 b = box.dataset.end === 'b' ? n : p.b;
-                box.classList.toggle('calc-bad', !(isFinite(n) && a < b));
-                if (!(isFinite(n) && a < b)) return;
+                box.classList.toggle('calc-bad', !(a < b)); // as with one that is not a number
+                if (!(a < b)) return;
                 p.a = a;
                 p.b = b;
                 drawGraph();
             }, false);
+
+            // what is typed as an end of an area: NaN if it is not a number, or one its curve does not go to
+            function endTyped(box, p) {
+                var text = box.value.trim().replace(/[−–]/g, '-').replace(/[٠-٩۰-۹]/g, function (c) { return c.charCodeAt(0) & 15; }).replace(/٫/g, engine.comma ? ',' : '.'),
+                    end = /^([-+]?)\s*(?:∞|inf(?:inity)?)$/i.exec(text), n, fn, ends;
+                if (end) return p.rel || p.poly || p.polar ? NaN : end[1] === '-' ? -Infinity : Infinity;
+                n = /^[-+]?[\d.,]+(e[-+]?\d+)?$/i.test(text) ? +(engine.comma ? text.replace(',', '.') : text) : NaN;
+                if (isNaN(n) && /[A-J]/.test(text)) n = boxNumber(box); // of the stored variables, 2A
+                if (isNaN(n)) {
+                    fn = /(^|[^a-z])[xyθ](?![a-z])/i.test(text) ? null : CalcEngine.graph(text, engine.comma, graphVars, {});
+                    n = fn && !fn.family && !fn.letters.length ? fn.at(0, deg, true) : NaN;
+                }
+                if (!isFinite(n)) return NaN;
+                ends = p.polar && polarOf(p.i) ? polarOf(p.i).range(deg) : null;
+                return ends && (n < ends[0] - 1e-9 || n > ends[1] + 1e-9) ? NaN : n;
+            }
 
             graphPop.addEventListener('keydown', function (e) {
                 if (e.which !== 13 || !e.target.classList.contains('calc-graph-pop-end')) return;
@@ -3610,7 +3797,7 @@
             // start stays at its x, its end at the side. It stops as the pointer comes away or lets go
             function areaSlide() {
                 var last = 0;
-                if (graphLook.lock) return; // the view stays, the area ends at its side
+                if (graphLook.lock || (graphStart && graphStart.r && graphStart.r.polar)) return; // the view stays, the area ends at its side; a polar one goes round
                 function step(t) {
                     var s = graphStart, p = graphPointers(), w = graphPlot.clientWidth, v, d;
                     graphSliding = 0;
@@ -3712,7 +3899,7 @@
                     if (e.pointerType === 'mouse' && graphShading) { // where an area would start, as a drag from here takes it
                         p = areaRegion(at);
                         graphAt = null;
-                        graphEdge = p && { x: areaEnd(viewNow(), p, at.x), i: p.i, j: p.j };
+                        graphEdge = p && { x: p.polar ? areaTurn(p, p.u) : areaEnd(viewNow(), p, at.x), i: p.i, j: p.j, polar: p.polar };
                         drawGraph();
                     } else if (e.pointerType === 'mouse') {
                         graphAt = graphPoint(at, 10);
@@ -3752,11 +3939,12 @@
             // area opens its popup as it ends; the ∫ button stays pressed, for another, until it is
             // pressed again or Esc lets it go
             function graphUp(e) {
-                var at = graphTouch[e.pointerId], v = viewNow(), p = graphPinned, mouse = e.pointerType === 'mouse', s = graphStart;
+                var at = graphTouch[e.pointerId], v = viewNow(), p = graphPinned, mouse = e.pointerType === 'mouse', s = graphStart, r;
                 if (!at) return;
                 delete graphTouch[e.pointerId];
                 graphDragging = null;
                 if (graphMoved && graphShading && s && s.i >= 0 && !graphPointers().length) {
+                    graphStart = null; // the drag is over: the area of a region is found now
                     graphEdge = null;
                     graphPopShut = false;
                     popWhenMoved(mouse && at);
@@ -3770,8 +3958,10 @@
                     } else {
                         graphPinned = graphPoint(at, mouse ? 10 : 18, mouse ? 20 : 28, GRAPH_CLICK_NICE); // a mark a little farther, and a rounder x
                         if (graphPinned.spot && !graphShading) graphPinned = addStart(graphPinned) || graphPinned; // off the curves, with a slope field: its solution through there
+                        r = graphShading && graphPoint(at, 6, 6, GRAPH_CLICK_NICE).spot && areaRegion(at); // in a shape, not right on its line
+                        if (r && (r.poly || r.polar)) graphPinned = areaWhole(r);
                         graphPopShut = false;
-                        if (mouse) graphAt = graphPinned;
+                        if (mouse) graphAt = graphPinned && graphPinned.area ? null : graphPinned;
                     }
                     popWhenMoved(mouse && !!graphPinned && at); // the mouse is on the point, off the popup
                     drawGraph();
@@ -4106,7 +4296,7 @@
                 if (pinned && pinned.area) {
                     lines.push({
                         i: pinned.i,
-                        text: tr('Area from {a} to {b} = {v}', { a: local(String(pinned.a)), b: local(String(pinned.b)), v: (isFinite(pinned.s) ? statsValue(pinned.s).text : tr('none')) })
+                        text: tr('Area from {a} to {b} = {v}', { a: endValue(pinned, 'a'), b: endValue(pinned, 'b'), v: (isFinite(pinned.s) ? statsValue(pinned.s).text : tr('none')) })
                     });
                 }
                 if (graphLetters.length) { // and the values of its letters, without a color

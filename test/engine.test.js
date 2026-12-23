@@ -3301,6 +3301,56 @@ dels.forEach(function (c) {
             'keyPoints on a log x axis: lows and roots near 0.01 found', text);
     })();
 
+    // the area between curves, of polar ones and of polygons
+    (function () {
+        function near(got, want, name) {
+            check(Math.abs(got - want) <= 2e-9 * Math.max(1, Math.abs(want)), 'graph area: ' + name, got);
+        }
+        function whole(text, deg) {
+            var c = Engine.plane(text, false, {}, {}), ends = Engine.polarOnce(c, deg);
+            return Engine.polarArea(c, ends[0], ends[1], deg);
+        }
+        var star = [0, 2, 4, 1, 3].map(function (k) { return [Math.cos(Math.PI * (0.5 + 0.4 * k)), Math.sin(Math.PI * (0.5 + 0.4 * k))]; }),
+            tri = [[0, 0], [4, 0], [0, 4]], card = Engine.plane('r = 2 + 2cos(θ)', false, {}, {});
+        near(Engine.areaBetween(Engine.graph('x'), Engine.graph('x^3'), -0.5, 1, 0), 0.359375, 'between two that cross, both parts counted up');
+        near(Engine.areaBetween(Engine.graph('sin(x)'), Engine.graph('cos(x)'), 0, 2 * Math.PI, 0), 4 * Math.SQRT2, 'sin and cos over a turn');
+        near(Engine.areaBetween(Engine.graph('sin(20x)'), Engine.graph('cos(20x)'), 0, 20 * Math.PI, 0), 40 * Math.SQRT2, 'two quick waves');
+        near(Engine.areaBetween(Engine.graph('x^3 - 4x'), null, -2, 2, 0), 8, 'the total of one above and below the axis');
+        near(Engine.areaBetween(Engine.graph('x^2'), Engine.graph('x {0 < x < 1}'), -1, 2, 0), 1 / 6, 'only where both are');
+        near(whole('r = 2 + 2cos(θ)', 0), 6 * Math.PI, 'a cardioid');
+        near(whole('r = 2 + 2cos(θ)', 1), 6 * Math.PI, 'the same in degrees');
+        near(whole('r = 2cos(θ)', 0), Math.PI, 'a circle its angle goes round twice, once');
+        near(whole('r = cos(3θ)', 2), Math.PI / 4, 'three petals, once, in grads');
+        near(whole('r = sqrt(16cos(2θ))', 0), 16, 'a lemniscate, nothing where it has no r');
+        check(isNaN(Engine.polarArea(Engine.plane('r = tan(θ)', false, {}, {}), 0, 2, 0)), 'graph area: none of a polar curve that goes off');
+        near(Engine.polarPast(card, 1, 1, 0, 2 * Math.PI, 0).u, Math.PI / 4, 'a place inside a polar curve, at its angle');
+        check(Engine.polarPast(card, -3, 0, 0, 2 * Math.PI, 0) === null, 'graph area: and one outside');
+        near(Engine.polygonArea(tri, 0, 4), 8, 'a triangle');
+        near(Engine.polygonArea(tri, 1, 2), 2.5, 'a part of it');
+        near(Engine.polygonArea([[0, 0], [2, 2], [2, 0], [0, 2]], 0, 2), 2, 'a polygon that crosses itself, both parts');
+        near(Engine.polygonArea(star, -1, 1), 1.1225699414, 'a star, its middle once');
+        [['(3cos t, 3sin t)', 9 * Math.PI, 'inside a circle of t'], ['(3cos t, 3sin t) {0, 4π}', 9 * Math.PI, 'gone round twice, once'], ['(4sin(t), 4sin(2t))', 128 / 3, 'both loops of an eight'],
+            ['(4cos(t)^3, 4sin(t)^3)', 6 * Math.PI, 'an astroid'], ['(1000 + cos t, sin t)', Math.PI, 'a circle far from 0']].forEach(function (c) {
+            var of = Engine.closedCurve(Engine.plane(c[0], false, {}, {}), 0), xs = of.places.map(function (p) { return p[0]; });
+            near(of.area(Math.min.apply(null, xs), Math.max.apply(null, xs)), c[1], c[2]);
+        });
+        check(Engine.closedCurve(Engine.plane('(t, t^2)', false, {}, {}), 0) === null, 'graph area: a curve of t that does not come back goes round nothing');
+        [['(t - sin t, 1 - cos t) {0, 6π}', 0, 6 * Math.PI, 9 * Math.PI, 'three arches of a cycloid'], ['(t - sin t, 1 - cos t) {0, 6π}', -5, 2 * Math.PI, 3 * Math.PI, 'one, dragged from before it'],
+            ['(t, t^2) {0, 3}', 0, 3, 9, 'a parabola of t'], ['(3 - t, t) {0, 3}', 0, 3, 4.5, 'one that goes to the left']].forEach(function (c) {
+            near(Engine.area(Engine.curveOfX(Engine.plane(c[0], false, {}, {}), 0), c[1], c[2], 0), c[3], c[4]);
+        });
+        check(Engine.curveOfX(Engine.plane('(3cos t, 3sin t)', false, {}, {}), 0) === null, 'graph area: a circle of t is not a curve of x');
+        [47, 12.1].forEach(function (h) { // however far the view goes in y
+            var rel = Engine.relation('x^3 + y^3 = 6x y', false, {}, {}), into = function (x, y) { return Engine.within(rel, x, y, 0, -1); };
+            near(Engine.regionArea(into, -1, 4, -h, h, 0, Engine.regionKeep(into, -1, 4, -h, h, 1.5, 1.5)), 6, 'the loop of x³ + y³ = 6xy, without what is under its arm');
+            check(Engine.regionKeep(into, -1, 4, -h, h, 1, -5) === null, 'graph area: and under its arm none');
+        });
+        (function (rel) {
+            near(Engine.regionArea(function (x, y) { return Engine.within(rel, x, y, 0, 0); }, 0, 5, -47, 47, 0), 0.05, 'a thin band, its edge right on a place looked at');
+        })(Engine.relation('0 < y < 0.01', false, {}, {}));
+        check(Engine.winding(tri, 1, 1) !== 0 && Engine.winding(tri, 3, 3) === 0, 'graph area: inside a triangle and out');
+    })();
+
     // the area under a curve, its integral from a to b
     [
         ['x^2', 0, 3, 0, 9, 'x² from 0 to 3'],
@@ -3317,7 +3367,27 @@ dels.forEach(function (c) {
         ['1/x', 1, Math.E, 0, 1, '1/x to e'],
         ['x', 2, 2, 0, 0, 'none wide'],
         ['1/x', -1, 1, 0, NaN, 'none across where there is no value'],
-        ['sin(1/x)', 0.0001, 1, 0, NaN, 'none where it does not settle']
+        ['sin(1/x)', 0.0001, 1, 0, NaN, 'none where it does not settle'],
+        ['sin(x)/x', -1, 1, 0, 1.892166141, 'across a place alone of no value'],
+        ['(x^2-1)/(x-1)', -3, 3, 0, 6, 'and one the sums do not start at'],
+        ['1/sqrt(abs(x))', -1, 1, 0, 4, 'across one it goes off at, its sides added'],
+        ['1/sqrt(abs(x-0.3))', 0, 1, 0, 2.768765168, 'one not at a round place of the sums'],
+        ['1/sqrt(abs(x^2-1))', -2, 2, 0, 5.775508447, 'two of them'],
+        ['{x < 0.001: 1, 0}', 0, 1, 0, 0.001000000001, 'a jump close by an end, as near as x < 0.001 tells'],
+        ['e^(-1000x)', 0, 500, 0, 0.001, 'a steep fall from an end'],
+        ['1/x', -1, 2, 0, NaN, 'none of 1/x across 0, wherever it is between the ends'],
+        ['1/(x-π)', 0, 5, 0, NaN, 'nor at a place that is no round number'],
+        ['x^2 {0 < x < 3}', -1, 4, 0, 9, 'of a curve kept to a part of x, that part'],
+        ['x^2 {0 < x < 3}', 4, 5, 0, NaN, 'none where there is none of it'],
+        ['sin(x) {y > 0}', 0, 4 * Math.PI, 0, 4, 'of its parts above the axis'],
+        ['{x < 1: x, x > 2: 3}', 0, 4, 0, 6.5, 'of pieces with a gap between'],
+        ['1/x {x > 0}', -1, 1, 0, NaN, 'none to the end of a part it goes off at'],
+        ['sqrt(x)', -1, 4, 0, NaN, 'none of a curve that has no value on a stretch, not kept from it'],
+        ['e^(-x^2)', -Infinity, Infinity, 0, 1.772453851, 'from -∞ to ∞'],
+        ['normalpdf(x,-340,2)', -Infinity, Infinity, 0, 1, 'a narrow one far out'],
+        ['1/x^2', 1, Infinity, 0, 1, '1/x² to ∞'],
+        ['1/x', 1, Infinity, 0, NaN, 'none of 1/x to ∞'],
+        ['sin(x)', 0, Infinity, 0, NaN, 'nor of sin x']
     ].forEach(function (c) {
         var got = Engine.area(Engine.graph(c[0]), c[1], c[2], c[3]);
         check(Object.is(got, c[4]) || got === c[4], 'graph area: ' + c[5], got);

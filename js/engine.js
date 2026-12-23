@@ -2293,7 +2293,14 @@
             angles: c.angles || cut.when.some(function (r) { return r.angles; }),
             letters: joined([c].concat(cut.when)),
             rough: c.rough,
-            piece: c.piece
+            piece: c.piece,
+            cut: { // without them, and where they hold: for its area
+                of: c,
+                on: function (x, deg) {
+                    var y = c.at(x, deg);
+                    return cut.when.every(function (r) { return holds(r, x, y, deg, true); });
+                }
+            }
         };
     }
 
@@ -2692,11 +2699,13 @@
             for (k = 0; k < list.length; k++) if (!list[k].when || holds(list[k].when, x, NaN, deg)) return k;
             return -1;
         }
+        function at(x, deg, exact) {
+            var k = piece(x, deg);
+            return k < 0 ? NaN : list[k].c.at(x, deg, exact);
+        }
         return {
-            at: function (x, deg, exact) {
-                var k = piece(x, deg);
-                return k < 0 ? NaN : list[k].c.at(x, deg, exact);
-            },
+            at: at,
+            cut: { of: { at: at }, on: function (x, deg) { return list.some(function (p) { return !p.when || holds(p.when, x, NaN, deg, true); }); } }, // for its area
             piece: piece,
             angles: all.some(function (c) { return c.angles; }),
             letters: joined(all),
@@ -2925,12 +2934,12 @@
         return least;
     }
 
-    // true where x, y is in an inequality, on its line too for ≤ and ≥, or a hair off it
-    function holds(rel, x, y, deg) {
+    // true where x, y is in an inequality, on its line too for ≤ and ≥, or a hair off it; sharp: not a hair past its line
+    function holds(rel, x, y, deg, sharp) {
         var parts = rel.parts || [rel];
         return parts.every(function (p) {
             var v = p.at(x, y, deg) * (/[<≤]/.test(p.op) ? -1 : 1);
-            return v > 0 || (v >= -1e-9 && p.op !== '<' && p.op !== '>') || Math.abs(v) <= 1e-12;
+            return sharp ? v >= 0 : v > 0 || (v >= -1e-9 && p.op !== '<' && p.op !== '>') || Math.abs(v) <= 1e-12;
         });
     }
 
@@ -4440,14 +4449,18 @@
             0.169004726639267903, 0.190350578064785410, 0.204432940075298892, 0.209482141084727828],
         GAUSS_WEIGHT = [0, 0.129484966168869693, 0, 0.279705391489276668, 0, 0.381830050505118945, 0, 0.417959183673469388];
 
-    function area(c, a, b, deg) {
-        var w = b - a, ends, one, two, digits, e;
+    // hole, if given, is told where between the ends it has no value, x, or goes off without end, or that it is steep by an
+    // end: -1 the first, 1 the last; ends: as by an end of no value
+    function settled(c, a, b, deg, hole, ends) {
+        var w = b - a, one, two, digits, e;
         function f(x) {
-            return c.at(x, deg);
+            var y = c.at(x, deg);
+            if (hole && hole.x === undefined && !isFinite(y) && x > a && x < b) hole.x = x;
+            return y;
         }
         if (!(isFinite(a) && isFinite(b))) return NaN;
         if (a === b) return 0;
-        ends = !isFinite(f(a)) || !isFinite(f(b));
+        ends = ends || !isFinite(f(a)) || !isFinite(f(b));
         if (!ends) return added(0);
         one = added(1);
         two = isFinite(one) ? added(2) : NaN;
@@ -4461,7 +4474,7 @@
         // the sum, of x (kind 0), or of u from 16 pieces (1) or 11 (2); NaN where it has no value or does not settle
         function added(kind) {
             var left = 20000, n = kind === 2 ? 11 : 16, size = 0, sum = 0, edge = Math.max(1, Math.abs(a), Math.abs(b)),
-                lo = kind ? 0 : a, hi = kind ? 1 : b, d = (hi - lo) / n, k;
+                lo = kind ? 0 : a, hi = kind ? 1 : b, d = (hi - lo) / n, k, top = { y: -1 };
             // the x of u, near b worked out from b, not rounded onto it
             function at(u) {
                 return u < 0.5 ? a + w * u * u * (3 - 2 * u) : b - w * (1 - u) * (1 - u) * (1 + 2 * u);
@@ -4471,7 +4484,7 @@
                 if (!kind) return f(u);
                 x = at(u);
                 y = f(x);
-                if ((x === a || x === b) && !isFinite(y)) return 0; // as near an end as numbers go: its share none
+                if (!isFinite(y) && (Math.abs(x - a) <= 1e-15 * Math.abs(a) || Math.abs(x - b) <= 1e-15 * Math.abs(b))) return 0; // as near an end as numbers go: its share none
                 return y * 6 * w * u * (1 - u);
             }
             // the sum of Kronrod and how far Gauss's is from it, from a to b; NaN where a value is none
@@ -4487,21 +4500,396 @@
             }
             function more(a, b, tol, deep) {
                 var p = piece(a, b), m = (a + b) / 2;
+                if (hole && !kind && isFinite(p.s) && !(Math.abs(p.s / (b - a)) <= top.y)) top = { y: Math.abs(p.s / (b - a)), x: m, h: (b - a) / 2 };
+                if (left < 0 && hole && !kind && top.h < w / 1e5) peaked(top.x, top.h, 64); // too many values: maybe for a place it goes off at
                 if (!isFinite(p.s) || left < 0) return NaN;
                 if (p.off <= tol || m <= a || m >= b) return p.s;
                 // by an end of no value, a piece nothing to the whole and as near it as numbers tell: by 10 of 1/√(x – 10),
                 // its x – 10 only as near as 10's rounding, halved on it would not settle; none of one that is something, as by 0 of 1/x
                 if (kind && p.off <= 1e-11 * size && Math.abs(at(b) - at(a)) <= 1e-9 * edge) return p.s;
+                if (!deep && !kind && hole && peaked(m, (b - a) / 2, 32768)) return NaN;
                 if (!deep) return kind && p.off > 1e-11 * size ? NaN : p.s;
                 return more(a, m, tol / 2, deep - 1) + more(m, b, tol / 2, deep - 1);
             }
             for (k = kind ? 1 : 0; k <= (kind ? 4 * n - 1 : 4 * n); k++) size += Math.abs(g(lo + k * d / 4)) / (4 * n + 1); // how big the values are, for the digits
             if (!isFinite(size)) return NaN;
+            if (!kind && hole && Math.abs(f(lo)) > 1e3 * Math.abs(f(lo + d / 4))) hole.end = -1; // far bigger at an end than by it
+            else if (!kind && hole && Math.abs(f(hi)) > 1e3 * Math.abs(f(hi - d / 4))) hole.end = 1;
+            if (hole && hole.end) return NaN;
             size *= Math.abs(hi - lo);
             for (k = 0; k < n; k++) sum += more(lo + k * d, k === n - 1 ? hi : lo + (k + 1) * d, 1e-11 * size / n, 30);
             if (!isFinite(sum)) return NaN;
             return kind ? sum : Math.abs(sum) <= 1e-10 * size ? 0 : +sum.toPrecision(10);
         }
+
+        // True where the curve goes off without end by m, as 1/√|x| by 0, and not a jump: there far bigger than a little
+        // to either side. hole.x is where: the place of its biggest value, or the round number there it has none at
+        function peaked(m, h, times) {
+            var far = h * times, from = Math.max(a, m - far), to = Math.min(b, m + far), k, x, y, u, t;
+            function rises(way) { // nearer and nearer to m, each time bigger
+                var big = Math.abs(f(m)), y = [far, far / 8, far / 64].map(function (d) { return Math.abs(f(m + way * d)); });
+                return big > 1.2 * y[0] && y[2] > 1.03 * y[1] && y[1] > 1.03 * y[0];
+            }
+            if (hole.x !== undefined || hole.end) return true;
+            if ((from > a && !rises(-1)) || (to < b && !rises(1)) || (from <= a && to >= b)) return false;
+            if (from <= a || to >= b) return !!(hole.end = from <= a ? -1 : 1); // by an end, as of 1/x from 10^-300: as an end of no value
+            for (k = 0; k < 100 && hole.x === undefined; k++) {
+                x = to - (to - from) * 0.618033988749895;
+                y = from + (to - from) * 0.618033988749895;
+                u = Math.abs(f(x));
+                t = Math.abs(f(y));
+                if (u > t) to = y; else from = x;
+            }
+            if (hole.x !== undefined) return true;
+            x = (from + to) / 2;
+            for (k = 0; k < 16 && hole.x === undefined; k++) f(k ? +x.toPrecision(k) : 0);
+            if (hole.x === undefined || Math.abs(hole.x - m) > far) hole.x = x;
+            return true;
+        }
+    }
+
+    // That area, across a place alone where the curve has no value, sin(x)/x at 0, or goes off without end, 1/√|x|: the
+    // sum of the areas to either side of it, none where one has none, as of 1/x. Not across a stretch of no value
+    function holed(c, a, b, deg, most) {
+        var hole = {}, n = settled(c, a, b, deg, hole), x = hole.x, near = (b - a) * 1e-7, one, two, k, round;
+        if (hole.end) { // as by an end of no value; else what is close by that end, a jump or a steep fall there, apart from the rest
+            n = settled(c, a, b, deg, null, true);
+            x = hole.end < 0 ? a + (b - a) / 256 : b - (b - a) / 256;
+            if (isFinite(n) || !most || !(x > a && x < b)) return n;
+            one = holed(c, a, x, deg, most - 1);
+            two = isFinite(one) ? holed(c, x, b, deg, most - 1) : NaN;
+            return addedUp([one, two]);
+        }
+        if (isFinite(n) || x === undefined || !most || !(x - near > a && x + near < b) || !isFinite(c.at(x - near, deg)) || !isFinite(c.at(x + near, deg))) return n;
+        for (k = 1; k < 16; k++) { // the round number it is, not one beside it that rounds to it
+            round = +hole.x.toPrecision(k);
+            if (Math.abs(round - x) > 1e-15 * Math.abs(x) || isFinite(c.at(round, deg))) continue;
+            x = round;
+            break;
+        }
+        one = toward(a, most);
+        two = isFinite(one) ? toward(b, most) : NaN;
+        return addedUp([one, two]);
+
+        // from x to there: with another such place on the way, half of it at a time
+        function toward(end, left) {
+            var n = settled(c, Math.min(x, end), Math.max(x, end), deg, null, true), m = (x + end) / 2, rest;
+            if (isFinite(n) || !left) return n;
+            rest = holed(c, Math.min(m, end), Math.max(m, end), deg, left - 1);
+            return isFinite(rest) ? addedUp([toward(m, left - 1), rest]) : NaN;
+        }
+    }
+
+    // numbers of 10 digits added up, to as many; 0 where they leave no more than their rounding
+    function addedUp(list) {
+        var n = list.reduce(function (sum, x) { return sum + x; }, 0), size = list.reduce(function (sum, x) { return sum + Math.abs(x); }, 0);
+        return Math.abs(n) <= 2e-10 * size ? 0 : +n.toPrecision(10);
+    }
+
+    // The area under a curve from a to b, either of them maybe ∞, as settled finds it. A curve kept to a part of x,
+    // x^2 {0 < x < 3}, or in pieces with none for some, has none outside it: the area is of the parts there are,
+    // and none (NaN) where there is no part of it
+    function area(c, a, b, deg) {
+        var n;
+        if (isNaN(a) || isNaN(b)) return NaN;
+        if (a === b) return 0;
+        if (a > b) {
+            n = area(c, b, a, deg);
+            return n ? -n : n;
+        }
+        n = parts(c, a, b, deg);
+        return n.length ? addedUp(n) : NaN;
+    }
+
+    // the areas of the parts there are of a curve from a to b
+    function parts(c, a, b, deg) {
+        var out = [], cut = c.cut, stops, far, runs = 2000, from = null, k, x, last, on, was;
+        if (!isFinite(a) || !isFinite(b)) { // by tens, so that a narrow curve far out is not missed, then all the rest
+            stops = [-1000, -100, -10, -1, 0, 1, 10, 100, 1000].filter(function (x) { return x > a && x < b; });
+            if (isFinite(a)) stops.unshift(a);
+            if (isFinite(b)) stops.push(b);
+            for (k = 1; k < stops.length; k++) out = out.concat(parts(c, stops[k - 1], stops[k], deg));
+            far = Math.max(1000, Math.abs(stops[0]), Math.abs(stops[stops.length - 1]));
+            if (a === -Infinity) out = out.concat(rest(-1, stops[0]));
+            if (b === Infinity) out = out.concat(rest(1, stops[stops.length - 1]));
+            return out;
+        }
+        if (!cut) return [holed(c, a, b, deg, 8)];
+        function edge(yes, no) { // where it ends, between a place in it and one out
+            var i, m;
+            for (i = 0; i < 80; i++) {
+                m = (yes + no) / 2;
+                if (m === yes || m === no) break;
+                if (cut.on(m, deg)) yes = m; else no = m;
+            }
+            if (Math.abs(yes) < 1e-14 * (b - a)) return 0;
+            return Math.abs(+yes.toPrecision(14) - yes) < 1e-14 * Math.max(1, Math.abs(yes)) ? +yes.toPrecision(14) : yes;
+        }
+        for (k = 0; k <= runs; k++) {
+            x = k === runs ? b : a + (b - a) * k / runs;
+            on = cut.on(x, deg);
+            if (on && !was) from = k ? edge(x, last) : a;
+            if (!on && was) out = out.concat(from < edge(last, x) ? parts(cut.of, from, edge(last, x), deg) : []);
+            last = x;
+            was = on;
+        }
+        return was && from < b ? out.concat(parts(cut.of, from, b, deg)) : out;
+
+        // from a place on to ∞ (way 1) or -∞ (-1): x = far/v, v from 0 to 1, after what is between that place and far
+        function rest(way, start) {
+            var of = {
+                    at: function (v) { return v ? (cut ? cut.of : c).at(way * far / v, deg) * far / (v * v) : NaN; }
+                }, all = way * start < far ? parts(c, Math.min(start, way * far), Math.max(start, way * far), deg) : [];
+            if (cut) of.cut = { of: { at: of.at }, on: function (v) { return v > 0 && cut.on(way * far / v, deg); } };
+            return all.concat(parts(of, 0, 1, deg));
+        }
+    }
+
+    // a curve without what keeps it to a part of x, and where it is kept to: { at, on }
+    function uncut(c) {
+        var of = c.cut ? uncut(c.cut.of) : null;
+        return !of ? { at: c.at, on: function () { return true; } } :
+            { at: of.at, on: function (x, deg) { return c.cut.on(x, deg) && of.on(x, deg); } };
+    }
+
+    // The area between two curves from a to b, all of it counted up, whichever is above; of one alone, all between it
+    // and the x axis, that below as well
+    function areaBetween(c, low, a, b, deg) {
+        var f = uncut(c), g = low ? uncut(low) : { at: function () { return 0; }, on: function () { return true; } }, of = {
+            at: function (x, deg) { return Math.abs(f.at(x, deg) - g.at(x, deg)); }
+        }, stops, list;
+        if (c.cut || low && low.cut) of.cut = { of: { at: of.at }, on: function (x, deg) { return f.on(x, deg) && g.on(x, deg); } };
+        stops = of.cut || !(isFinite(a) && isFinite(b)) ? null : crossings();
+        if (!stops || stops.length < 3) return area(of, a, b, deg);
+        list = stops.slice(1).map(function (x, k) { return x > stops[k] ? area(of, stops[k], x, deg) : 0; });
+        return list.every(isFinite) ? addedUp(list) : NaN;
+
+        // a, b and where one goes over the other between them: a corner of what is added up, which is quicker found first,
+        // as of sin(20x) and cos(20x), than halved down to. Null where they have no value at one of the places looked at
+        function crossings() {
+            var out = [a], n = 1000, k, i, x, y, last = null, was, lo, hi, m;
+            function apart(x) {
+                return f.at(x, deg) - g.at(x, deg);
+            }
+            for (k = 0; k <= n; k++) {
+                x = k === n ? b : a + (b - a) * k / n;
+                y = apart(x);
+                if (!isFinite(y)) return null;
+                if (last !== null && y * was < 0) {
+                    lo = last;
+                    hi = x;
+                    for (i = 0; i < 60; i++) {
+                        m = (lo + hi) / 2;
+                        if (m <= lo || m >= hi) break;
+                        if (apart(m) * was > 0) lo = m; else hi = m;
+                    }
+                    out.push(hi);
+                }
+                if (y || last === null) was = y || was;
+                last = x;
+            }
+            return out.concat(b);
+        }
+    }
+
+    // Of a polar curve, what its line from 0 sweeps over from the angle a to b: ∫ r²/2 dθ, nothing where it has no r, as
+    // r = sqrt(16cos(2θ)) between its loops. What it goes over twice is counted twice
+    function polarArea(c, a, b, deg) {
+        var k = Math.PI / [Math.PI, 180, 200][deg || 0];
+        return area({
+            at: function (u) {
+                var p = c.at(u, deg), r = p[0] * p[0] + p[1] * p[1];
+                return isNaN(r) ? 0 : r * k / 2;
+            }
+        }, a, b, deg);
+    }
+
+    // how far the angle of a polar curve goes till it is drawn once: [from, to], half its range where the other half goes
+    // over it again, as of r = 2cos(θ) and r = cos(3θ)
+    function polarOnce(c, deg) {
+        var ends = c.range(deg), half = (ends[1] - ends[0]) / 2, k, p, q, same = half > 0;
+        for (k = 0; k < 32 && same; k++) {
+            p = c.at(ends[0] + half * (k + 0.37) / 32, deg);
+            q = c.at(ends[0] + half * (k + 0.37) / 32 + half, deg);
+            same = isNaN(p[0]) ? isNaN(q[0]) : Math.hypot(p[0] - q[0], p[1] - q[1]) <= 1e-9 * Math.max(1, Math.hypot(p[0], p[1]));
+        }
+        return same ? [ends[0], ends[0] + half] : ends;
+    }
+
+    // The angle, from from to to, at which a polar curve goes past x, y as seen from 0, the nearest past it: { u, r };
+    // null where x, y is not inside it
+    function polarPast(c, x, y, from, to, deg) {
+        var half = [Math.PI, 180, 200][deg || 0], turn = Math.atan2(y, x) * half / Math.PI, away = Math.hypot(x, y), best = null, n, u, p, r;
+        for (n = Math.ceil((from - turn) / half - 1e-9); n <= (to - turn) / half + 1e-9 && n < 2000; n++) {
+            u = Math.max(from, Math.min(to, turn + n * half));
+            p = c.at(u, deg);
+            r = Math.hypot(p[0], p[1]);
+            if (p[0] * x + p[1] * y > 0 && r >= away && (!best || r < best.r * (1 - 1e-9))) best = { u: u, r: r }; // the first of two laps over the same
+        }
+        return best;
+    }
+
+    // how many times the sides of a polygon go round x, y: 0 outside it
+    function winding(places, x, y) {
+        return places.reduce(function (n, p, k) {
+            var q = places[(k + 1) % places.length], at;
+            if ((p[0] <= x) === (q[0] <= x)) return n;
+            at = p[1] + (q[1] - p[1]) * (x - p[0]) / (q[0] - p[0]);
+            return at > y ? n + (q[0] > p[0] ? 1 : -1) : n;
+        }, 0);
+    }
+
+    // The area of a polygon from x = a to b, all that is inside its sides once, also where they cross: between each two
+    // of the x of its corners and crossings its sides are straight, so what is inside there is as wide as in the middle
+    function polygonArea(places, a, b) {
+        var sides = places.map(function (p, k) { return [p, places[(k + 1) % places.length]]; }).filter(function (s) { return s[0][0] !== s[1][0]; }),
+            stops = [a, b], sum = 0;
+        if (!places.every(function (p) { return isFinite(p[0]) && isFinite(p[1]); })) return NaN;
+        function slopeOf(s) {
+            return (s[1][1] - s[0][1]) / (s[1][0] - s[0][0]);
+        }
+        places.forEach(function (p) { stops.push(p[0]); });
+        sides.forEach(function (s, i) {
+            sides.slice(i + 1).forEach(function (t) {
+                var m = slopeOf(s) - slopeOf(t);
+                if (m) stops.push((t[0][1] - s[0][1] + slopeOf(s) * s[0][0] - slopeOf(t) * t[0][0]) / m);
+            });
+        });
+        stops = stops.filter(function (x) { return x >= a && x <= b; }).sort(function (p, q) { return p - q; });
+        stops.forEach(function (x, k) {
+            var m = k && (stops[k - 1] + x) / 2, round = 0, from;
+            if (!k || x === stops[k - 1]) return;
+            sides.filter(function (s) { return (s[0][0] <= m) !== (s[1][0] <= m); }).map(function (s) {
+                return { y: s[0][1] + slopeOf(s) * (m - s[0][0]), way: s[1][0] > s[0][0] ? 1 : -1 };
+            }).sort(function (p, q) { return p.y - q.y; }).forEach(function (s) {
+                if (!round) from = s.y;
+                round += s.way;
+                if (!round) sum += (s.y - from) * (x - stops[k - 1]);
+            });
+        });
+        return +sum.toPrecision(12);
+    }
+
+    // the y of a curve of t at x, between two places of it { t, x, y }, one to either side of x
+    function yBetween(c, p, q, x, size, deg) {
+        var a = p.t, b = q.t, fa = p.x - x, fb = q.x - x, i, m, f, side = 0;
+        for (i = 0; i < 60 && Math.abs(b - a) > 1e-15 * Math.abs(b); i++) {
+            m = i % 8 === 7 ? (a + b) / 2 : (a * fb - b * fa) / (fb - fa);
+            if (!(m > a && m < b)) m = (a + b) / 2;
+            f = c.at(m, deg)[0] - x;
+            if (Math.abs(f) <= 1e-15 * size) return c.at(m, deg)[1];
+            if ((f > 0) === (fb > 0)) {
+                b = m;
+                fb = f;
+                if (side === -1) fa /= 2;
+                side = -1;
+            } else {
+                a = m;
+                fa = f;
+                if (side === 1) fb /= 2;
+                side = 1;
+            }
+        }
+        return c.at((a + b) / 2, deg)[1];
+    }
+
+    // A curve of t that goes only one way in x, as a cycloid (t - sin t, 1 - cos t) or (t, t^2), as a curve of x, for the
+    // area under it, kept to the x it has; else null
+    function curveOfX(c, deg) {
+        var ends = c.range(deg), n = Math.min(8000, Math.max(1000, Math.ceil(1000 * (ends[1] - ends[0]) / [2 * Math.PI, 360, 400][deg || 0]))), list = [], size = 0, k, p, t;
+        if (!(ends[1] > ends[0])) return null;
+        for (k = 0; k <= n; k++) {
+            t = k === n ? ends[1] : ends[0] + (ends[1] - ends[0]) * k / n;
+            p = c.at(t, deg);
+            if (!isFinite(p[0]) || !isFinite(p[1])) return null;
+            list.push({ t: t, x: p[0], y: p[1] });
+            size = Math.max(size, Math.abs(p[0]), Math.abs(p[1]));
+        }
+        if (list[n].x < list[0].x) list.reverse();
+        if (list.some(function (p, k) { return k && p.x < list[k - 1].x - 1e-13 * size; }) || !(list[n].x - list[0].x > 1e-9 * size)) return null;
+        function at(x) {
+            var i = 0, j = n, m, p, q;
+            if (Math.abs(x - list[0].x) <= 1e-13 * size) return list[0].y; // its ends, however they are rounded
+            if (Math.abs(x - list[n].x) <= 1e-13 * size) return list[n].y;
+            if (!(x >= list[0].x && x <= list[n].x)) return NaN;
+            while (j - i > 1) {
+                m = (i + j) >> 1;
+                if (list[m].x <= x) i = m; else j = m;
+            }
+            p = list[i];
+            q = list[j];
+            return p.x === x ? p.y : q.x === x ? q.y : p.t < q.t ? yBetween(c, p, q, x, size, deg) : yBetween(c, q, p, x, size, deg);
+        }
+        return { at: at, cut: { of: { at: at }, on: function (x) { return x >= list[0].x && x <= list[n].x; } } };
+    }
+
+    // What a curve of t goes round, (3cos t, 3sin t), if it ends where it starts, else null: places, along it, and area(a, b), all
+    // inside it once from x = a to b, also where it crosses itself. Its farthest left and right are among the places, so that
+    // between two of them it goes one way in x, and is at an x at most once
+    function closedCurve(c, deg) {
+        var ends = c.range(deg), turn = [2 * Math.PI, 360, 400][deg || 0], n = Math.min(8000, Math.max(1000, Math.ceil(1000 * (ends[1] - ends[0]) / turn))), list = [], size, k;
+        function place(t) {
+            var p = c.at(t, deg);
+            return { t: t, x: p[0], y: p[1] };
+        }
+        if (!(ends[1] > ends[0])) return null;
+        for (k = 0; k <= n; k++) list.push(place(k === n ? ends[1] : ends[0] + (ends[1] - ends[0]) * k / n));
+        if (!list.every(function (p) { return isFinite(p.x) && isFinite(p.y); })) return null;
+        size = Math.max.apply(null, list.map(function (p) { return Math.max(Math.abs(p.x), Math.abs(p.y)); }));
+        if (!size || Math.abs(list[0].x - list[n].x) > 1e-9 * size || Math.abs(list[0].y - list[n].y) > 1e-9 * size) return null;
+        list = list.reduce(function (out, p, k) { // farther left or right than both beside it: the farthest there
+            var a = list[k - 1], b = list[k + 1], way = a && b ? (p.x >= a.x && p.x >= b.x ? 1 : p.x <= a.x && p.x <= b.x ? -1 : 0) : 0, q;
+            if (way) {
+                q = place(peak(function (t) { return way * c.at(t, deg)[0]; }, a.t, b.t));
+                if ((q.x - p.x) * way > 0) {
+                    out.push(q.t < p.t ? q : p, q.t < p.t ? p : q);
+                    return out;
+                }
+            }
+            out.push(p);
+            return out;
+        }, []);
+        return {
+            places: list.map(function (p) { return [p.x, p.y]; }),
+            area: function (a, b) { // from each farthest left or right to the next, where it goes straight up, as by an end of no value
+                var stops = list.filter(function (p, k) {
+                        var q = list[k ? k - 1 : list.length - 2], r = list[k < list.length - 1 ? k + 1 : 1];
+                        return (p.x - q.x) * (r.x - p.x) <= 0 && p.x > a && p.x < b;
+                    }).map(function (p) { return p.x; }).concat(a, b).sort(function (p, q) { return p - q; }), of = {
+                    at: function (x) {
+                        var on = [], round = 0, sum = 0, from, k;
+                        for (k = 1; k < list.length; k++) {
+                            if ((list[k - 1].x <= x) !== (list[k].x <= x)) on.push({ y: yBetween(c, list[k - 1], list[k], x, size, deg), way: list[k].x > list[k - 1].x ? 1 : -1 });
+                        }
+                        on.sort(function (p, q) { return p.y - q.y; }).forEach(function (p) {
+                            if (!round) from = p.y;
+                            round += p.way;
+                            if (!round && p.y - from > 1e-12 * size) sum += p.y - from;
+                        });
+                        return sum;
+                    }
+                };
+                stops = stops.filter(function (x, k) { return !k || x - stops[k - 1] > 1e-12 * size; });
+                return addedUp(stops.slice(1).map(function (x, k) {
+                    var n = settled(of, stops[k], x, deg, null, true);
+                    return isFinite(n) ? n : holed(of, stops[k], x, deg, 4);
+                }));
+            }
+        };
+    }
+
+    // a polygon's places, only what is from x = a to b
+    function polygonPart(places, a, b) {
+        [[a, 1], [b, -1]].forEach(function (end) {
+            var out = [];
+            places.forEach(function (p, k) {
+                var q = places[(k + 1) % places.length], pin = (p[0] - end[0]) * end[1] >= 0, qin = (q[0] - end[0]) * end[1] >= 0;
+                if (pin) out.push(p);
+                if (pin !== qin) out.push([end[0], p[1] + (q[1] - p[1]) * (end[0] - p[0]) / (q[0] - p[0])]);
+            });
+            places = out;
+        });
+        return places;
     }
 
     // Where a region is in y at x, between lo and hi, in is how far into it a place is (within):
@@ -4533,6 +4921,18 @@
             list.push(p);
             return list;
         }, []);
+        // and between two both out, or both in, the way it goes at each telling of a top or a low between them: a part thinner
+        // than from one to the next, as the loop of x³ + y³ = 6xy close to 0, or a gap as thin
+        at = at.reduce(function (list, q, k) {
+            var p = at[k - 1], way = p && (p.v > 0) === (q.v > 0) && isFinite(p.v) && isFinite(q.v) ? (p.v > 0 ? -1 : 1) : 0, e = dy * 1e-6, m;
+            if (way && (g(p.y + e) - p.v) * way > 0 && (g(q.y - e) - q.v) * way > 0) {
+                top = peak(function (y) { return way * g(y); }, p.y, q.y);
+                m = g(top);
+                if ((m > 0) !== (p.v > 0)) list.push({ y: top, v: m });
+            }
+            list.push(q);
+            return list;
+        }, []);
         at.forEach(function (p, k) {
             var q = at[k - 1], e;
             if (!k) {
@@ -4553,7 +4953,7 @@
         // where in turns between two places, one in and one out
         function edge(p, q) {
             var a = p.y, b = q.y, inA = p.v > 0, m, i;
-            if (isFinite(p.v) && isFinite(q.v)) {
+            if (p.v && q.v && isFinite(p.v) && isFinite(q.v)) { // one of 0, right on its edge, has no side to halve from
                 m = bisect(g, a, b, p.v);
                 if (m !== null) return m;
             }
@@ -4566,12 +4966,70 @@
         }
     }
 
+    // Of a region, what goes on without end apart from the part x0, y0 is in: the loop of x³ + y³ = 6xy has an area, though
+    // under its arm, at the same x, is as much inside it. As keep(x, runs), which gives the runs of spans at x but those;
+    // null if there are none to leave out, or x0, y0 is in such a part itself. Told by columns from a to b, the runs of two
+    // side by side of one part where they have more than a hair in common
+    function regionKeep(into, a, b, lo, hi, x0, y0) {
+        var from = Math.min(a, x0), to = Math.max(b, x0), n = 200, dx = (to - from) / n, cols = [], all = [], start = null, k;
+        if (!(dx > 0)) return null;
+        function common(p, q) {
+            return Math.min(p.s[1], q.s[1]) - Math.max(p.s[0], q.s[0]);
+        }
+        function root(p) {
+            while (p.up) p = p.up;
+            return p;
+        }
+        function column(x) {
+            cols.push({ x: x, runs: spans(into, x, lo, hi).map(function (s) {
+                var p = { s: s, up: null, open: !isFinite(s[1] - s[0]) };
+                all.push(p);
+                return p;
+            }) });
+        }
+        for (k = 0; k <= n; k++) {
+            column(from + k * dx);
+            if (from + k * dx < x0 && from + (k + 1) * dx > x0) column(x0);
+        }
+        if (!all.some(function (p) { return p.open; })) return null;
+        cols.forEach(function (col, k) {
+            if (Math.abs(col.x - x0) < dx * 1e-6) start = start || col.runs.filter(function (p) { return p.s[0] <= y0 && y0 <= p.s[1]; })[0];
+            col.runs.forEach(function (p) {
+                (k ? cols[k - 1].runs : []).forEach(function (q) {
+                    var i = root(p), j = root(q);
+                    if (common(p, q) <= dx / 2 || i === j) return;
+                    j.up = i;
+                    i.open = i.open || j.open;
+                });
+            });
+        });
+        if (!start || root(start).open) return null;
+        return function (x, runs) {
+            var i = 0, j = cols.length - 1, m, near;
+            while (j - i > 1) { // the columns to either side of x
+                m = (i + j) >> 1;
+                if (cols[m].x <= x) i = m; else j = m;
+            }
+            near = cols[i].runs.concat(cols[j].runs);
+            return runs.filter(function (s) {
+                var best = null;
+                if (!isFinite(s[1] - s[0])) return false;
+                near.forEach(function (p) {
+                    var c = common({ s: s }, p);
+                    if (!best || c > best.c) best = { c: c, p: p };
+                });
+                return !best || !root(best.p).open;
+            });
+        };
+    }
+
     // The area of a region from x = a to b: the lengths of its runs in y at each x, between lo and
-    // hi, as spans finds them, added up by area. None (NaN) where it goes on past lo or hi
-    function regionArea(into, a, b, lo, hi, deg) {
+    // hi, as spans finds them, added up by area. None (NaN) where it goes on past lo or hi, but for what keep leaves out
+    function regionArea(into, a, b, lo, hi, deg, keep) {
         return area({
             at: function (x) {
-                return spans(into, x, lo, hi).reduce(function (sum, s) { return sum + (s[1] - s[0]); }, 0);
+                var runs = spans(into, x, lo, hi);
+                return (keep ? keep(x, runs) : runs).reduce(function (sum, s) { return sum + (s[1] - s[0]); }, 0);
             }
         }, a, b, deg);
     }
@@ -6877,6 +7335,15 @@
     Engine.traceAlong = traceAlong;
     Engine.slope = slope;
     Engine.area = area;
+    Engine.areaBetween = areaBetween;
+    Engine.polarArea = polarArea;
+    Engine.polarOnce = polarOnce;
+    Engine.polarPast = polarPast;
+    Engine.winding = winding;
+    Engine.polygonArea = polygonArea;
+    Engine.polygonPart = polygonPart;
+    Engine.closedCurve = closedCurve;
+    Engine.curveOfX = curveOfX;
     Engine.relation = relation;
     Engine.within = within;
     Engine.holds = holds;
@@ -6901,6 +7368,7 @@
     Engine.tree = tree;
     Engine.spans = spans;
     Engine.regionArea = regionArea;
+    Engine.regionKeep = regionKeep;
     Engine.onRelation = onRelation;
     Engine.relationSlope = relationSlope;
 

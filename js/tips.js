@@ -1016,21 +1016,21 @@
             k: ''
         },
         'graph area': {
-            t: 'Area under a curve',
+            t: 'Area',
             d: 'Press, then drag along a curve from one x to another: the area between it and the x axis is shaded, ' +
-                'above the axis counted up and below it down. Pressed between two curves, the area between them, ' +
-                'the upper one less the lower. An end near a root or a crossing goes to it; held at a side, the view slides on for more. It stays pressed for another, ' +
+                'above the axis counted up and below it down, and the total of both. Pressed between two curves, the area between them, ' +
+                'whichever is above. In a polar curve, drag round 0; in it, in a closed curve or in a polygon, click for all of it. An end near a root or a crossing goes to it; held at a side, the view slides on for more. It stays pressed for another, ' +
                 'until it is pressed again, a double click on the plot, Esc, or a button of the view.',
             k: ''
         },
         'graph end a': {
             t: 'Type the start',
-            d: 'Type the x the area starts from, any number below where it ends: the area follows as you type. Enter or Esc goes back to the graph.',
+            d: 'Type where the area starts, any number below where it ends, also π/2 or -∞: the area follows as you type. Enter or Esc goes back to the graph.',
             k: ''
         },
         'graph end b': {
             t: 'Type the end',
-            d: 'Type the x the area goes to, any number past where it starts: the area follows as you type. Enter or Esc goes back to the graph.',
+            d: 'Type where the area goes to, any number past where it starts, also π/2 or ∞: the area follows as you type. Enter or Esc goes back to the graph.',
             k: ''
         },
         'graph put a': {
@@ -1046,6 +1046,11 @@
         'graph put s': {
             t: 'Insert the area',
             d: 'Puts the area into the equation, as Ans does: the integral of the curve from the start to the end.',
+            k: ''
+        },
+        'graph put z': {
+            t: 'Insert the total area',
+            d: 'Puts the total area into the equation, as Ans does: what is below the axis counted up as well.',
             k: ''
         },
         'graph play': {

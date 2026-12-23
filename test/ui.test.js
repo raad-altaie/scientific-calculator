@@ -609,7 +609,7 @@ async function graphPanel(page, at) {
     // ∫, then a drag along x² – 3 from near its root -√3 to near √3: the ends go to the roots, the area
     // between, -4√3, is shaded, and its popup opens as the drag ends; the view has not moved
     await page.hover('.calc-graph-zoom [data-zoom="area"]');
-    check(await page.until('/^Area under a curve/.test(document.querySelector(".calc-tip").textContent)', 2000), t + 'the ∫ button has its tip');
+    check(await page.until('/^Area/.test(document.querySelector(".calc-tip").textContent)', 2000), t + 'the ∫ button has its tip');
     await page.click('.calc-graph-zoom [data-zoom="area"]');
     check(await page.calc('document.querySelector("[data-zoom=area]").classList.contains("calc-on")') &&
         /^Drag along a curve/.test(await page.calc(note)), t + '∫ pressed, the line says to drag', await page.calc(note));
@@ -2516,6 +2516,69 @@ async function graphLooks(page, at) {
 // or below marked; same scale and the polar grid dim; off, the same x straight, and on again as it was
 // the plot tabbed to, with nothing clicked: the arrow keys trace from the middle of the view,
 // each step said to a screen reader as the line above the plot shows it, with its curve
+// the areas of ∫ past a curve's own: of a region at once, between curves that cross, the total, ends typed, polar curves and polygons
+async function graphAreas(page, at) {
+    var t = at + ': areas: ', pop = '(function (p) { return p.hidden ? "" : p.innerText.replace(/\\s+/g, " ").trim() + [].map.call(p.querySelectorAll("input"), function (i) { return "[" + i.value + "]"; }).join(""); })(document.querySelector(".calc-graph-pop"))', c;
+    async function spot(x, y) { // a place of the plot as the graph starts, x from -10 to 10
+        return page.calc('(function (r) { return [r.left + r.width / 2 + ' + x + ' * r.width / 20, r.top + r.height / 2 - ' + y + ' * r.width / 20]; })(document.querySelector(".calc-graph-plot").getBoundingClientRect())');
+    }
+    async function mouse(type, p, down) {
+        await page.send('Input.dispatchMouseEvent', { type: type, x: p[0], y: p[1], button: down === undefined ? 'none' : 'left', buttons: down ? 1 : 0, clickCount: 1 });
+    }
+    async function drag(places) {
+        var list = [], k;
+        for (k = 0; k < places.length; k += 2) list.push(await spot(places[k], places[k + 1]));
+        await mouse('mouseMoved', list[0]);
+        await mouse('mousePressed', list[0], 1);
+        for (k = 1; k < list.length; k++) await mouse('mouseMoved', list[k], 1);
+        await mouse('mouseReleased', list[list.length - 1], 0);
+    }
+    async function start(f, extra) {
+        await page.fresh(at, Object.assign({ graph: { f: f }, graphOn: true }, extra));
+        await page.click('.calc-graph-btn');
+        await page.click('.calc-graph-zoom [data-zoom="area"]');
+    }
+    async function end(which, text) {
+        await page.calc('(function (b) { b.focus(); b.value = ' + JSON.stringify(text) + '; b.dispatchEvent(new Event("input", { bubbles: true })); })(document.querySelector(".calc-graph-pop-end[data-end=' + which + ']"))');
+    }
+    for (c of [
+        [['x^2 + y^2 = 9'], [-2.5, 0.2, 0, 0.2, 2.5, 0.2], /^Area of the region .*Area = 26\.02355608\[-2\.5\]\[2\.5\]$/, 'a region, as the drag ends'],
+        [['x', 'x^3'], [-0.5, -0.3, 0.5, 0.3, 1, 0.9], /^Area between the curves .*Area = 0\.359375\[-0\.5\]\[1\]$/, 'between two that cross'],
+        [['x^3 - 4x'], [-2, 1, 0, 1, 2, 1], /Area = 0 Total area = 8\[-2\]\[2\]$/, 'the total, with what is below the axis'],
+        [['sin(x)/x'], [-1, 0.2, 0, 0.2, 1, 0.2], /Area = 1\.892166141\[-1\]\[1\]$/, 'across the gap at 0'],
+        [['r = 2cos(θ)'], [0.5, 0.1, 0.6, 0.3, 0.5, 0.6], /^Area swept From θ = To θ = Area = 1\.019525506\[0\.17453/, 'round 0 in a polar curve'],
+        [['x^3 + y^3 = 6x y'], [0.5, 1, 2, 1, 5, 1], /^Area of the region .*Area = 5\.433111211\[0\.5\]\[5\]$/, 'the loop of x³ + y³ = 6xy'],
+        [['(t - sin t, 1 - cos t) {0, 2π}'], [0, 0.5, 3, 0.5, 8, 0.5], /^Area under the curve .*Area = 9\.424777961\[0\]\[8\]$/, 'under an arch of a cycloid'],
+        [['(3cos t, 3sin t)'], [0, 0.2, 1, 0.2, 5, 0.2], /^Area inside the curve .*Area = 14\.13716694\[0\]\[5\]$/, 'half a circle of t'],
+        [['polygon((0,0),(4,0),(0,4))'], [0.5, 0.5, 1, 0.5, 2, 0.5], /^Area of the polygon .*Area = 4\.125\[0\.5\]\[2\]$/, 'a part of a polygon']
+    ]) {
+        await start(c[0]);
+        await drag(c[1]);
+        check(c[2].test(await page.calc(pop)), t + c[3], await page.calc(pop));
+    }
+    await start(['polygon((0,0),(4,0),(0,4))']);
+    c = await spot(1, 1);
+    await mouse('mousePressed', c, 1);
+    await mouse('mouseReleased', c, 0);
+    check(/^Area of the polygon .*Area = 8\[0\]\[4\]$/.test(await page.calc(pop)), t + 'a click in a polygon, all of it', await page.calc(pop));
+    await start(['r = 2cos(θ)'], { deg: true });
+    c = await spot(1, 0.2);
+    await mouse('mousePressed', c, 1);
+    await mouse('mouseReleased', c, 0);
+    check(/^Area swept .*Area = 3\.141592654\[0\]\[180\]$/.test(await page.calc(pop)), t + 'a click in a polar curve, once round, in degrees', await page.calc(pop));
+    await start(['e^(-x^2)']);
+    await drag([-1, 0.2, 0, 0.2, 1, 0.2]);
+    await end('a', '-∞');
+    await end('b', 'inf');
+    check(/Area = 1\.772453851\[-∞\]\[inf\]$/.test(await page.calc(pop)), t + 'ends typed ∞', await page.calc(pop));
+    await end('a', '0');
+    await end('b', 'π/2');
+    check(/Area = 0\.8629004802\[0\]\[π\/2\]$/.test(await page.calc(pop)), t + 'an end typed π/2', await page.calc(pop));
+    await end('b', 'x');
+    check(await page.calc('document.querySelector(".calc-graph-pop-end[data-end=b]").classList.contains("calc-bad")') && /Area = 0\.8629004802/.test(await page.calc(pop)),
+        t + 'one that is no number is marked, the area as it was');
+}
+
 // what is wrong in a box marked, and the words offered as they are typed
 async function graphHelp(page, at) {
     var t = at + ': help: ', note = 'document.querySelector(".calc-graph-note").textContent', first = 'document.querySelector(".calc-graph-input")', c,
@@ -4963,6 +5026,7 @@ async function adminPolicy(page) {
         await graphLog(page, '/popup.html');
         await graphSay(page, '/popup.html');
         await graphHelp(page, '/popup.html');
+        await graphAreas(page, '/popup.html');
         await graphStyle(page, '/popup.html');
         await graphModel(page, '/popup.html');
         await graphShare(page, '/popup.html');
