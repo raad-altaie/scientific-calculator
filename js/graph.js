@@ -144,6 +144,7 @@
                     '#9c7016', '#0606f9', '#1d9bc9', '#10705c', '#950417', '#a21ff9', '#16709c', '#7c7403'],
                 graphCount = 1, // the boxes shown
                 graphHue = allHues(), // the color of each box, which stays with its curve as one above is removed
+                graphPlain = [], // the boxes that only give a letter its value, a = 2: with no color, as they draw nothing
                 graphVars = {}, // the value of each letter of the functions but x, as its slider sets it: a and b in a x² + b
                 graphRange = {}, // the ends of each slider, [from, to]
                 graphLetters = [], // the letters that have a slider now
@@ -534,6 +535,31 @@
                 graphHue = graphHue.slice(0, graphCount).concat(graphHue.slice(graphCount).sort(function (a, b) { return a - b; }));
             }
 
+            // The boxes that only give a letter its value, plain, have the last of the colors, so the first are left for
+            // curves; one that is a curve now has the first not in use, as a new box. A curve keeps its own, but for those
+            // of an example, inOrder, which go from the first
+            function plainHues(plain, inOrder) {
+                var used, i, last;
+                function swap(i, hue) {
+                    graphHue[graphHue.indexOf(hue)] = graphHue[i];
+                    graphHue[i] = hue;
+                }
+                if (inOrder) {
+                    used = 0;
+                    for (i = 0; i < graphCount; i++) if (!plain[i]) swap(i, used++);
+                }
+                for (i = 0; i < graphCount; i++) {
+                    last = Math.max.apply(null, graphHue.slice(graphCount));
+                    if (plain[i] && last > graphHue[i]) swap(i, last);
+                }
+                for (i = 0; i < graphCount; i++) {
+                    last = Math.min.apply(null, graphHue.slice(graphCount));
+                    if (graphPlain[i] && !plain[i] && last < graphHue[i]) swap(i, last);
+                }
+                graphPlain = plain;
+                freeHues();
+            }
+
             // a box for another curve, at the end, to type in
             graphAdd.addEventListener('click', function () {
                 addCurve();
@@ -565,6 +591,7 @@
                 graphStyle.splice(i, 1);
                 graphStyle.push(Object.assign({}, GRAPH_STYLE));
                 showCells(-1);
+                graphPlain.splice(i, 1);
                 graphHue.splice(i, 1);
                 graphHue.splice(graphCount - 1, 0, hue);
                 graphCount--;
@@ -665,6 +692,7 @@
                 graphFrom.value = graphBy.value = '';
                 graphCount = 1;
                 graphHue = allHues();
+                graphPlain = [];
                 graphOff = graphOff.map(function () { return false; });
                 graphDiff = graphDiff.map(function () { return false; });
                 graphStyle = graphStyle.map(function () { return Object.assign({}, GRAPH_STYLE); });
@@ -815,6 +843,7 @@
                 graphCount = 1;
                 graphInputs.forEach(function (box, i) { if (box.value.trim()) graphCount = i + 1; });
                 graphHue = allHues();
+                graphPlain = [];
                 if (Array.isArray(c) && c.length >= graphCount && c.length <= n && c.every(function (h, i) {
                     return h === Math.floor(h) && h >= 0 && h < n && c.indexOf(h) === i;
                 })) {
@@ -883,7 +912,7 @@
             // A function named, f(x) = x^2, is made before the boxes that use it, f(x) + 1, f′(x),
             // wherever they are: each time round, the boxes that can be read now; what is left at the
             // end uses a name not made, or one made of itself. A name given twice is of the first box
-            function readGraph(typing) {
+            function readGraph(typing, inOrder) {
                 var letters = [], texts = graphInputs.map(function (box, i) { return i < graphCount ? CalcEngine.ofX(box.value).trim() : ''; }), // f(t) = t^2 as f(x) = x^2
                     names = texts.map(CalcEngine.named), defs = {}, read = [], left = [], more = true;
                 graphRels = [];
@@ -918,6 +947,7 @@
                 graphGiven = valueOrder(read);
                 setValues();
                 read.forEach(function (r, i) { if (r && r.value) r.value.i = i; });
+                plainHues(texts.map(function (text, i) { return !!(read[i] && (read[i].value || read[i].list)); }), inOrder);
                 graphFns = graphInputs.map(function (box, i) {
                     var text = texts[i], r = read[i] || {}, fn = r.fn || r.model || null, rel = r.rel || null, plane = r.plane || null,
                         data = r.data || null, value = r.value || r.list || null, own = !!(value || data && data.shape), fit, given, row = graphRows[i];
@@ -933,7 +963,7 @@
                     graphData[i] = graphOff[i] ? null : data;
                     if (!text || rel || plane || own) graphDiff[i] = false; // an equation has no slope of its own to draw
                     if (!data && graphDiff[i]) graphDiff[i] = true; // the fit of points is the slope of a function typed in their place
-                    if (!text) graphOff[i] = false; // what is typed next is shown, without its slope
+                    if (!text || value) graphOff[i] = false; // what is typed next is shown, without its slope
                     fit = data && graphDiff[i] && CalcEngine.fit(data.filter(finitePoint), fitKind(i)); // the y′ of points is their best fit
                     row.hidden = i >= graphCount;
                     row.classList.toggle('calc-bad', !!text && !fn && !rel && !plane && !data && !value);
@@ -947,6 +977,7 @@
                     row.querySelector('.calc-graph-diff').classList.toggle('calc-bad', !!(data && graphDiff[i] && !fit));
                     row.querySelector('.calc-graph-diff').textContent = data ? (graphDiff[i] ? fitKind(i) : 'fit') : 'y′';
                     row.classList.toggle('calc-graph-empty', !text);
+                    row.classList.toggle('calc-graph-plain', !!value);
                     row.querySelector('.calc-graph-swatch').style.setProperty('--c', curveColor(i));
                     return graphOff[i] ? null : data ? fit && fitCurve(fit) : fn;
                 });
@@ -4871,6 +4902,7 @@
             stopSliders();
             graphInputs.forEach(function (box, i) { box.value = i < ex.f.length ? exampleText(ex.f[i]) : ''; });
             graphCount = ex.f.length;
+            graphPlain = [];
             graphHue = (ex.hue || []).concat(allHues().filter(function (h) { return !ex.hue || ex.hue.indexOf(h) < 0; }));
             graphOff = graphOff.map(function () { return false; });
             graphDiff = graphDiff.map(function (d, i) { return !i && ex.fit ? ex.fit : false; });
@@ -4891,7 +4923,7 @@
             graphLook.logy = !!ex.logy;
             showLooks();
             showGraphTab('graph');
-            readGraph();
+            readGraph(false, !ex.hue);
             if (v) { // all of its view shown, as much each way, or with stretch or a log scale each filling the plot
                 w = graphPlot.clientWidth;
                 h = graphPlot.clientHeight;

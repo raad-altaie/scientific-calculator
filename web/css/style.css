@@ -795,6 +795,23 @@
     box-shadow: inset 0 0 0 2px var(--c);
 }
 
+/* of a box that only gives a letter its value, a = 2, the dot grey and it and its ▾ faint, with nothing to press: it
+   draws nothing, so there is no color, line or curve to hide */
+#calculator .calc-graph-fn.calc-graph-plain > .calc-graph-swatch,
+#calculator .calc-graph-fn.calc-graph-plain > .calc-graph-style {
+    pointer-events: none;
+}
+
+#calculator .calc-graph-fn.calc-graph-plain > .calc-graph-swatch {
+    background: #33443b;
+    box-shadow: none;
+    opacity: 0.25;
+}
+
+#calculator .calc-graph-fn.calc-graph-plain > .calc-graph-style {
+    opacity: 0.25;
+}
+
 /* its ▾ beside it, for the menu of its color and line, quiet until pointed at, as y′; in an empty box too,
    for what is typed in it */
 #calculator .calc-graph-fn > .calc-graph-style {

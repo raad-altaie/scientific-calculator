@@ -5,6 +5,7 @@
 //   npm run release                          sent to both
 //   npm run release -- edge                  only to Edge
 //   npm run release -- --notes "What's new"  with notes: Firefox's release notes, Edge's notes for its reviewers
+//   npm run ship                             npm run zip and then this, if every test passes; takes the same: npm run ship -- edge
 const path = require('path');
 const { spawnSync } = require('child_process');
 

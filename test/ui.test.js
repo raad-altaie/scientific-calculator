@@ -1043,6 +1043,28 @@ async function graphPanel(page, at) {
     check(await boxes() === 'a(x - h)^2 + k' &&
         await page.calc('document.querySelector(".calc-graph-slider[data-k=h] .calc-graph-val input").value') === '2',
         t + 'examples: with its sliders set', await boxes());
+    // a box that only gives a letter its value has its dot grey and its ▾ faint, neither to press, and leaves the first colors to the curves
+    function dots() {
+        return page.calc('[].map.call(document.querySelectorAll(".calc-graph-fn:not([hidden])"), function (r) { var d = r.querySelector(".calc-graph-swatch"), up = getComputedStyle(d).pointerEvents === "none"; ' +
+            'return up !== (getComputedStyle(r.querySelector(".calc-graph-style")).pointerEvents === "none") ? "one" : up ? "-" : d.style.getPropertyValue("--c"); }).join(" ")');
+    }
+    async function put(i, text) {
+        await page.calc('(function (b) { b.value = ' + JSON.stringify(text) + '; b.dispatchEvent(new Event("input", { bubbles: true })); })(document.querySelectorAll(".calc-graph-input")[' + i + '])');
+    }
+    await page.click('.calc-graph-tab[data-tab="examples"]');
+    await page.type('values of letters\r');
+    await sleep(300);
+    check(await dots() === '- - #22476a', t + 'a = 2 has a grey dot, and the curve the first color', await dots());
+    await put(0, 'cos(x)');
+    check(await dots() === '#b0414d - #22476a', t + 'a curve in its place has the next color, the other its own', await dots());
+    await put(0, 'a = 2');
+    await page.click('.calc-graph-add');
+    await put(3, 'x^2');
+    check(await dots() === '- - #22476a #b0414d', t + 'a new box has the first color not in use', await dots());
+    await page.calc('document.querySelectorAll(".calc-graph-del")[0].click()');
+    check(await dots() === '- #22476a #b0414d', t + 'one taken away: the colors stay with their curves', await dots());
+    await put(0, 'b = [1, 2]');
+    check(await dots() === '- #22476a #b0414d', t + 'nor has a list', await dots());
     await page.click('.calc-graph-tab[data-tab="examples"]');
     await page.type('moved');
     await page.click('.calc-graph-ex-list .calc-gx-row');
