@@ -937,9 +937,9 @@ async function graphPanel(page, at) {
     await page.click('.calc-graph-diff');
     check(await page.calc(diff) === 'quad' && await page.calc('JSON.parse(localStorage.getItem("graph")).d[0]') === 'quad' &&
         await page.calc(dashes(-1, -3.1)) > 0 && await page.calc(dashes(-1, -1.85)) === 0, t + 'fit again: the parabola through them, not the line');
-    for (i of ['exp', 'pow', 'log', 'fit']) await page.click('.calc-graph-diff'), found.push(await page.calc(diff));
-    check(found.join() === 'exp,pow,log,fit' && await page.calc('JSON.parse(localStorage.getItem("graph")).d[0]') === false &&
-        await page.calc(dashes(-1, -3.1)) === 0, t + 'then aˣ, a power, ln x and none', found.join());
+    for (i of ['exp', 'pow', 'log', 'cubic', 'logistic', 'fit']) await page.click('.calc-graph-diff'), found.push(await page.calc(diff));
+    check(found.join() === 'exp,pow,log,cubic,logistic,fit' && await page.calc('JSON.parse(localStorage.getItem("graph")).d[0]') === false &&
+        await page.calc(dashes(-1, -3.1)) === 0, t + 'then aˣ, a power, ln x, a cubic, a logistic and none', found.join());
     await typeIn('(1,-1),(2,3)');
     await page.click('.calc-graph-diff');
     await page.click('.calc-graph-diff');

@@ -11,6 +11,7 @@
         MAX_LEVELS = 30, // open brackets
         MAX_PASTE = 500, // characters of a pasted equation
         MAX_LIST = 50, // curves of a list: y = [1, 2, 3]x
+        MAX_NUMBERS = 1000, // numbers of a list worked out as one: mean([1...200])
         MAX_TERMS = 10000, // terms of a sum or product: sum(1/k^2, k, 1, x)
         TRACE_TIME = 200, // milliseconds a curve is traced in, finer where there is time
         MAX_PAST = 50, // finished calculations kept in the history
@@ -50,7 +51,13 @@
         // in a graph, functions of two or three numbers, how few and how many: nthroot(x, 4), hypot(x, 3), the normal curve
         // of a mean and a deviation, normalpdf(x, 0, 1), what is under it up to x, normalcdf(x, 0, 1), and as Desmos has it,
         // normaldist(0, 1), of x itself; 0 and 1 where they are left out
-        GRAPH_ARGS = { 'nthroot': [1, 2], 'hypot': [2, 2], 'normalpdf': [1, 3], 'normalcdf': [1, 3], 'normaldist': [0, 2] },
+        GRAPH_ARGS = { 'nthroot': [1, 2], 'hypot': [2, 2], 'normalpdf': [1, 3], 'normalcdf': [1, 3], 'normaldist': [0, 2], 'tdist': [1, 1],
+            'mean': [1, 1000], 'median': [1, 1000], 'stdevp': [1, 1000], 'stdev': [1, 1000], 'total': [1, 1000], 'length': [1, 1000] },
+        GRAPH_CHANCES = ['binomialdist', 'poissondist'], // a graph's distributions of whole numbers, a dot each (chances)
+        // in a graph, what takes a list as its numbers, mean([1, 2, 4]), and what takes points, by name too, distance(A, B)
+        LIST_WORDS = /(^|[^a-zA-Z])(mean|median|stdevp|stdev|total|length|min|max)\s*\(/i,
+        POINT_WORDS = /(^|[^a-zA-Z])(polygon|segment|vector|circle|midpoint|distance)\s*\(/i,
+        PLOT_WORDS = /^(polygon|segment|vector|circle|midpoint|distance|histogram|dotplot|boxplot|theta|d\s*y?\s*\/\s*dx)/i,
         OPS = { // operator characters in pasted text
             '+': '+', '-': '-', '−': '-', '–': '-', '—': '-', '*': '×', '×': '×', '·': '×', '⋅': '×',
             '/': '÷', '÷': '÷', '^': '^', '(': '(', ')': ')', '!': '!', '%': '%', '√': '√'
@@ -69,7 +76,7 @@
         // what listed takes the commas of: these, or mod(…) and the like where tokens reads them as a function
         PAIRED = new RegExp('((' + Object.keys(GRAPH_ARGS).join('|') + '|round|min|max|sum|prod|integral|integrate|[Σ∑∏∫])|(^|[(,;=<>≤≥+\\-−–*×·⋅/÷^|√∛]|\\b(' +
             Object.keys(WORDS).concat(Object.keys(GRAPH_WORDS)).join('|') + '))\\s*(mod|gcd|lcm|ncr|npr))\\s*$', 'i'),
-        NAMES = new RegExp('^(' + Object.keys(WORDS).concat(Object.keys(GRAPH_WORDS), Object.keys(GRAPH_ARGS), ['pi', 'e', 'x', 'ncr', 'npr', 'mod', 'gcd', 'lcm', 'min', 'max', 'sum', 'prod', 'integral', 'integrate']).sort(function (a, b) {
+        NAMES = new RegExp('^(' + Object.keys(WORDS).concat(Object.keys(GRAPH_WORDS), Object.keys(GRAPH_ARGS), GRAPH_CHANCES, ['pi', 'e', 'x', 'ncr', 'npr', 'mod', 'gcd', 'lcm', 'min', 'max', 'sum', 'prod', 'integral', 'integrate']).sort(function (a, b) {
             return b.length - a.length;
         }).join('|') + ')', 'i'),
         ZERO = BigInt(0), ONE = BigInt(1), TEN = BigInt(10), // whole numbers of any size, for exact arithmetic
@@ -624,7 +631,7 @@
     // operator, a bar, a root or a function, |mod(x, 3) – 1|, sin mod(x, 3), as tokens reads them
     function listed(s) {
         var open = [], out = '', k, c, of = PAIRED;
-        if (!/(nthroot|hypot|normal(pdf|cdf|dist)|round|min|max|sum|prod|integral|integrate|mod|gcd|lcm|ncr|npr|[Σ∑∏∫])\s*\(/i.test(s)) return s;
+        if (!/(nthroot|hypot|normal(pdf|cdf|dist)|mean|median|stdevp?|total|length|round|min|max|sum|prod|integral|integrate|mod|gcd|lcm|ncr|npr|[Σ∑∏∫])\s*\(/i.test(s)) return s;
         for (k = 0; k < s.length; k++) {
             c = s.charAt(k);
             if (c === '(') open.push(of.test(s.slice(0, k)));
@@ -891,8 +898,15 @@
             function num(n) { return { t: 'num', v: String(n) }; }
             function bin(op, l, r) { return { t: 'bin', op: op, l: l, r: r }; }
             function fn(key, arg) { return { t: 'fn', key: key, arg: arg }; }
+            function fixed(n) { return n.t === 'num' || (n.t === 'group' || n.t === 'neg') && fixed(n.arg) || n.t === 'bin' && fixed(n.l) && fixed(n.r); }
             if (name === 'nthroot') return bin('x√y', a[0], a[1] || num(2));
             if (name === 'hypot') return fn('√', bin('+', { t: 'post', key: 'x2', arg: a[0] }, { t: 'post', key: 'x2', arg: a[1] }));
+            if (name === 'length') return num(a.length);
+            if (/^(tdist|mean|median|stdevp?|total)$/.test(name)) { // of as many numbers as there are, each of them l or r of a ;
+                if (name === 'tdist') a = [x].concat(a);
+                s = { t: 'many', key: name, arg: a.reduce(function (l, r) { return bin(';', l, r); }) };
+                return a.every(fixed) ? num(valueAt(s, 0, 0)) : s; // of numbers alone, worked out once
+            }
             if (name === 'normaldist') a = [x].concat(a);
             s = a[2] || num(1);
             z = bin('–', a[0], a[1] || num(0));
@@ -1191,6 +1205,7 @@
             case 'sum':
             case 'prod':
             case 'int': return gathered(n, x, deg, exact, vars, y);
+            case 'many': return valueOfMany(n.key, numbersOf(n).map(function (m) { return valueAt(m, x, deg, exact, vars, y); }));
             case 'fn':
             case 'post':
                 a = valueAt(n.arg, x, deg, exact, vars, y);
@@ -1213,6 +1228,36 @@
                 }
                 return binary(n.op, a, b);
         }
+    }
+
+    // the numbers of a function of many, as parse has them: l and r of a ; and of the one in its l
+    function numbersOf(n) {
+        var out = [];
+        for (n = n.arg; n.t === 'bin' && n.op === ';'; n = n.l) out.unshift(n.r);
+        return [n].concat(out);
+    }
+
+    // The value of a function of many numbers, by its name: mean, median, total, and the standard deviation of a sample,
+    // stdev, or of all there are, stdevp; or the density of Student's t at the first, of as many degrees as the second
+    function valueOfMany(key, a) {
+        var n = a.length, sum = 0, v, mean;
+        if (!a.every(isFinite)) return NaN;
+        if (key === 'tdist') {
+            v = a[1];
+            if (!(v > 0)) return NaN;
+            sum = v > 300 ? Math.sqrt(v / 2) * (1 - 0.25 / v + 1 / (32 * v * v)) : factorial((v - 1) / 2) / factorial(v / 2 - 1); // Γ((v + 1)/2) ÷ Γ(v/2)
+            return sum / Math.sqrt(v * PI) * Math.exp(-(v + 1) / 2 * Math.log1p(a[0] * a[0] / v));
+        }
+        if (key === 'median') {
+            a = a.slice().sort(function (p, q) { return p - q; });
+            return tidy((a[(n - 1) >> 1] + a[n >> 1]) / 2);
+        }
+        a.forEach(function (x) { sum = arith('+', sum, x); });
+        if (key === 'total') return sum;
+        mean = sum / n;
+        if (key === 'mean') return tidy(mean);
+        if (key === 'stdev' && n < 2) return NaN;
+        return Math.sqrt(a.reduce(function (t, x) { return t + (x - mean) * (x - mean); }, 0) / (key === 'stdev' ? n - 1 : n));
     }
 
     // true for a sum, a product or an integral, as parse reads sum(k^2, k, 1, 10): arg is what is
@@ -1290,6 +1335,12 @@
                     return n.v === 'x' ? reachOf(n.arg, k, k, deg, vars, y0, y1) : reachOf(n.arg, x0, x1, deg, at, y0, y1);
                 });
             case 'int': return null;
+            case 'many': // the mean, median and total go up as each of their numbers does; the rest only where none of them moves
+                a = numbersOf(n).map(function (m) { return reachOf(m, x0, x1, deg, vars, y0, y1); });
+                if (!a.every(Boolean)) return null;
+                if (a.some(function (r) { return isNaN(r[0]); })) return none();
+                if (!/^(mean|median|total)$/.test(n.key) && a.some(function (r) { return r[0] !== r[1]; })) return null;
+                return checked([0, 1].map(function (k) { return valueOfMany(n.key, a.map(function (r) { return r[k]; })); }).concat(a.every(function (r) { return r[2]; })));
             case 'num': return point(+n.v);
             case 'const':
                 if (n.p) return point(vars && typeof vars[n.v] === 'number' ? vars[n.v] : 1);
@@ -1505,6 +1556,7 @@
                     return n.v === 'x' ? [0, 0, true] : slopeReachOf(n.arg, x0, x1, deg, at);
                 });
             case 'prod':
+            case 'many':
             case 'int': return null;
             case 'neg':
                 a = slopeReachOf(n.arg, x0, x1, deg, vars);
@@ -2199,7 +2251,8 @@
     // inequality holds, the last without one where none does; piece(x, deg) is which. rough: its values are found by steps.
     // With a list, y = [1, 2, 3]x, it is a curve for each of its numbers, family: all of them, the first its own
     function graph(text, comma, vars, defs) {
-        var s = String(text).trim().replace(HEAD, ''), each = members(s, comma), cut, c, all;
+        var s = flat(String(text).trim().replace(HEAD, ''), comma), each = members(s, comma), cut, c, all;
+        if (!comma && (s.match(/(^|[^a-zA-Z\s])\s*\(\s*-?[\d.]+\s*,\s*-?[\d.]+\s*\)/g) || []).length > 1) return null; // (1,2) + (3,4), of points, not 1.2 + 3.4
         if (each) {
             all = each.map(function (t) { return graph(t, comma, vars, defs); });
             if (!all.length || !all.every(Boolean)) return null;
@@ -2246,14 +2299,14 @@
     // The texts the lists of s make, one for each of their numbers: y = [1, 2, 3]x is y = (1)x,
     // y = (2)x and y = (3)x; of two lists, their numbers side by side, as many as the shorter has;
     // [-2...2] is -2 to 2. Null if s has no list; none if one is not a list
-    function members(s, comma) {
-        var lists = [], find = /\[([^\[\]]*)\]/g, n = MAX_LIST, out = [], m, k, range, items;
+    function members(s, comma, most) {
+        var lists = [], find = /\[([^\[\]]*)\]/g, max = most || MAX_LIST, n = max, out = [], m, k, range, items;
         if (s.indexOf('[') < 0) return null;
-        if (/[\[\]]/.test(s.replace(find, ''))) return [];
+        if (/[\[\]]/.test(s.replace(find, '')) || /\]\s*\[/.test(s)) return [];
         while ((m = find.exec(s))) {
             range = /^\s*(-?\d+)\s*(?:\.\.\.?|…)\s*(-?\d+)\s*$/.exec(m[1]);
             items = [];
-            if (range) for (k = +range[1]; k <= +range[2] && items.length < MAX_LIST; k++) items.push(String(k));
+            if (range) for (k = +range[1]; k <= +range[2] && items.length < max; k++) items.push(String(k));
             else items = apart(m[1], comma);
             if (!items.length || items.some(function (t) { return !t.trim(); })) return [];
             lists.push({ at: m.index, end: m.index + m[0].length, items: items });
@@ -2263,6 +2316,253 @@
             out.push(lists.reduceRight(function (t, l) { return t.slice(0, l.at) + '(' + l.items[k] + ')' + t.slice(l.end); }, s));
         }
         return out;
+    }
+
+    // s with each call of a word that find finds, distance(A, B), as change(word, its parts) writes it, those inside it first;
+    // null where change gives none for one
+    function calls(s, find, comma, change) {
+        var out = '', m, k, depth, parts, bad = false;
+        while ((m = find.exec(s))) {
+            depth = 0;
+            for (k = m.index + m[0].length - 1; k < s.length; k++) {
+                if (s.charAt(k) === '(') depth++;
+                if (s.charAt(k) === ')' && !--depth) break;
+            }
+            parts = apart(s.slice(m.index + m[0].length, k), comma).map(function (t) {
+                t = calls(t, find, comma, change);
+                if (t === null) bad = true;
+                return (t || '').trim();
+            });
+            parts = bad ? null : change(m[2].toLowerCase(), parts, m[2]);
+            if (parts === null) return null;
+            out += s.slice(0, m.index) + m[1] + parts;
+            s = s.slice(k + 1);
+        }
+        return out + s;
+    }
+
+    // s with the numbers of a list in place of it where a function takes them all: mean([1, 2, 4]) as mean(1; 2; 4), and
+    // max([1, 2, 4]); not where max has more than the list, max([1, 2], x), which is a curve for each of its numbers
+    function flat(s, comma) {
+        if (s.indexOf('[') < 0) return s;
+        return calls(s, LIST_WORDS, comma, function (word, parts, as) {
+            if (!/^m(in|ax)$/.test(word) || parts.length === 1) {
+                parts = parts.map(function (t) {
+                    var each = members(t, comma, MAX_NUMBERS);
+                    return each && each.length ? each.join(';') : t;
+                });
+            }
+            return as + '(' + parts.join(';') + ')';
+        });
+    }
+
+    // What a box types with the lists and points of other boxes in place of their names: lists, { a: ['1', '2'] } of
+    // a = [1, 2], for the letter a anywhere, and a[2] for its second; points, { A: ['1', '2'] } of A = (1, 2), only where
+    // a point is meant, as in polygon(A, B, C), circle(A, 2) and distance(A, B): anywhere else A is the value stored in it.
+    // midpoint(A, B) is written as the point it is and distance(A, B) as its number. What is between quotes stays. Null if a
+    // point is not named or a list has no such number
+    function filled(text, comma, lists, points) {
+        var bad = false, mark = comma ? ';' : ',', out, sums = /(^|[^a-z])(sum|prod|integral|integrate)\s*\(|[Σ∑∏∫]/i.test(text), sequence = /^\s*([a-z])\s*\(\s*n\s*\)\s*=/.exec(text);
+        // true for a letter that is this box's own: k of sum(k^2, k, 1, 5), a of a(n) = 2a(n - 1)
+        function own(c) {
+            return sums && new RegExp('[,;]\\s*' + c + '\\s*[,;]').test(text) || !!sequence && sequence[1] === c;
+        }
+        function named(s) {
+            var out = '', c, m, k;
+            while (s) {
+                m = PLOT_WORDS.exec(s) || NAMES.exec(s);
+                c = s.charAt(0);
+                if (m || !lists.hasOwnProperty(c) || own(c)) {
+                    k = m ? m[0].length : 1;
+                    out += s.slice(0, k);
+                    s = s.slice(k);
+                    continue;
+                }
+                m = /^.\s*\[\s*(\d+)\s*\]/.exec(s);
+                if (m && !lists[c][m[1] - 1]) bad = true;
+                out += m ? '(' + lists[c][m[1] - 1] + ')' : '[' + lists[c].join(mark) + ']';
+                s = s.slice(m ? m[0].length : 1);
+            }
+            return out;
+        }
+        function pair(t) {
+            var m = /^\(([\s\S]*)\)$/.exec(t), p = m && apart(m[1], comma);
+            return p && p.length === 2 && p[0].trim() && p[1].trim() ? p : null;
+        }
+        out = String(text).split(/("[^"]*"|“[^”]*”)/).map(function (s, k) {
+            if (k % 2) return s;
+            s = calls(Object.keys(lists).length ? named(s) : s, POINT_WORDS, comma, function (word, parts, as) {
+                var a, b;
+                parts = parts.map(function (t, j) {
+                    if (!/^[A-Z]\d*'*$/.test(t) || word === 'circle' && j) return t;
+                    if (!points.hasOwnProperty(t)) bad = true;
+                    return '(' + (points[t] || []).join(mark) + ')';
+                });
+                if (word !== 'midpoint' && word !== 'distance') return as + '(' + parts.join(mark) + ')';
+                a = pair(parts[0]);
+                b = parts.length === 2 && pair(parts[1]);
+                if (!a || !b) return null;
+                if (word === 'distance') return 'hypot((' + a[0] + ')-(' + b[0] + ');(' + a[1] + ')-(' + b[1] + '))';
+                return '(((' + a[0] + ')+(' + b[0] + '))/2' + mark + '((' + a[1] + ')+(' + b[1] + '))/2)';
+            });
+            s = s === null ? null : flat(s, comma);
+            if (s === null) bad = true;
+            return s;
+        }).join('');
+        return bad ? null : out;
+    }
+
+    // The list a box names, a = [1, 2, 4], b = [1...5]^2 or c = 2a: { name, items: the text of each of its numbers, letters },
+    // lists and points those of other boxes; null if it is not one, or is of a name not there yet
+    function listOf(text, comma, vars, lists, points) {
+        var m = /^\s*([a-df-qsu-w])\s*=([^=<>≤≥]+)$/.exec(String(text)), s = m && filled(m[2], comma, lists, points),
+            items = s && s.length <= MAX_PASTE * 20 && members(s.trim(), comma, MAX_NUMBERS), all;
+        if (!items || !items.length) return null;
+        all = items.map(function (t) { return constant(t, comma, vars, {}); });
+        return all.every(Boolean) ? { name: m[1], items: items, letters: joined(all) } : null;
+    }
+
+    // The point a box names, A = (1, 2) or M = midpoint(A, B): { name, at: the text of its x and its y }, or null
+    function pointOf(text, comma, lists, points) {
+        var m = /^\s*([A-Z]\d*'*)\s*=([\s\S]+)$/.exec(String(text).replace(/"[^"]*"|“[^”]*”/g, ' ')), s = m && filled(m[2], comma, lists, points),
+            p = s && /^\s*\(([\s\S]*)\)\s*$/.exec(s), at = p && apart(p[1], comma);
+        // no longer than a list may be: the middle of a middle is twice as long each time
+        return at && at.length === 2 && at[0].trim() && at[1].trim() && s.length <= MAX_PASTE * 4 ? { name: m[1], at: at } : null;
+    }
+
+    // Equations or inequalities of a list as one, x^2 + y^2 = [1, 4, 9]: an equation is 0 where any of them is, as the
+    // nearest to 0 of them with the signs of all, which goes through 0 where each does; an inequality holds where any does.
+    // Null of two at once, 1 < y < [2, 3], or if one is none
+    function anyOf(list) {
+        var op = list.length && list[0] && list[0].op, up = /[>≥]/.test(op);
+        if (!list.length || !list.every(function (r) { return r && !r.parts; })) return null;
+        return {
+            at: function (x, y, deg) {
+                var best = NaN, sign = 1, k, v;
+                for (k = 0; k < list.length; k++) {
+                    v = list[k].at(x, y, deg);
+                    if (isNaN(v)) continue; // where one has no value, the others
+                    if (op !== '=') {
+                        if (isNaN(best) || (up ? v > best : v < best)) best = v;
+                    } else {
+                        if (v < 0) sign = -sign;
+                        if (isNaN(best) || Math.abs(v) < best) best = Math.abs(v);
+                    }
+                }
+                return op === '=' ? sign * best : best; // NaN where none has a value
+            },
+            reach: function (x0, x1, y0, y1, deg) {
+                var all = list.map(function (r) { return r.reach(x0, x1, y0, y1, deg); }), whole, over, low = Infinity, high = Infinity, sign = 1, none;
+                if (!all.every(Boolean)) return null;
+                none = all.filter(function (r) { return isNaN(r[0]); }).length;
+                if (none === all.length) return [NaN, NaN, false];
+                if (none) return [-Infinity, Infinity, false];
+                whole = all.every(function (r) { return r[2]; });
+                if (op !== '=') {
+                    return [0, 1].map(function (k) { return Math[up ? 'max' : 'min'].apply(null, all.map(function (r) { return r[k]; })); }).concat(whole);
+                }
+                over = all.filter(function (r) { return r[0] <= 0 && r[1] >= 0; });
+                all.forEach(function (r) {
+                    var small = Math.min(Math.abs(r[0]), Math.abs(r[1])), big = Math.max(Math.abs(r[0]), Math.abs(r[1]));
+                    if (over.indexOf(r) < 0) {
+                        low = Math.min(low, small);
+                        if (r[1] < 0) sign = -sign;
+                    }
+                    high = Math.min(high, big);
+                });
+                if (!over.length) return sign > 0 ? [low, high, whole] : [-high, -low, whole];
+                if (over.length === 1 && Math.max(-over[0][0], over[0][1]) <= low) return sign > 0 ? [over[0][0], over[0][1], whole] : [-over[0][1], -over[0][0], whole];
+                return [-high, high, whole];
+            },
+            op: op,
+            angles: list.some(function (r) { return r.angles; }),
+            letters: joined(list)
+        };
+    }
+
+    // Curves of a parameter of a list as one, r = [1, 2, 3]cos(θ): one after another along its parameter, with a stretch of
+    // none between them. shown(u, deg) is the parameter of its own curve
+    function inTurn(list) {
+        if (!list.length || !list.every(Boolean)) return null;
+        // where each starts, how long it is and what its own parameter is there
+        function places(deg) {
+            var ends = list.map(function (c) { return c.range(deg); }), gap = 0.05 * Math.max.apply(null, ends.map(function (e) { return e[1] - e[0]; })), at = ends[0][0];
+            return ends.map(function (e) {
+                var p = { at: at, to: at + e[1] - e[0], own: e[0] };
+                at = p.to + gap;
+                return p;
+            });
+        }
+        function find(u, deg) {
+            var all = places(deg), k;
+            for (k = 0; k < all.length; k++) if (u >= all[k].at && u <= all[k].to) return { k: k, less: all[k].at - all[k].own };
+            return null;
+        }
+        return {
+            kind: list[0].kind,
+            at: function (u, deg) {
+                var f = find(u, deg);
+                return f ? list[f.k].at(u - f.less, deg) : [NaN, NaN];
+            },
+            range: function (deg) {
+                var all = places(deg);
+                return [all[0].at, all[all.length - 1].to];
+            },
+            reach: function (u0, u1, deg) {
+                var f = find(u0, deg), g = find(u1, deg);
+                return f && g && f.k === g.k ? list[f.k].reach(u0 - f.less, u1 - f.less, deg) : null;
+            },
+            // u, or from a stretch of none the nearest place on the way dir goes, 1 or -1: a trace goes on along the next
+            onward: function (u, dir, deg) {
+                var all = places(deg), k = 0;
+                if (find(u, deg)) return u;
+                while (k < all.length - 1 && all[k].at < u) k++; // the one after it
+                return dir > 0 || !k ? all[k].at : all[k - 1].to;
+            },
+            shown: function (u, deg) {
+                var f = find(u, deg);
+                return f ? u - f.less : u;
+            },
+            angles: list.some(function (c) { return c.angles; }),
+            letters: joined(list)
+        };
+    }
+
+    // The chances of whole numbers, a dot at each: binomialdist(20, 0.3), of so many tries each of that chance, and
+    // poissondist(6), of a mean. A sequence, as sequence gives one, whose terms are P(0), P(1) and on; null if it is not one
+    function chances(text, comma, vars, defs) {
+        var m = /^\s*(?:y\s*=\s*)?(binomialdist|poissondist)\s*\(([\s\S]*)\)\s*$/i.exec(String(text)), two = m && /^b/i.test(m[1]),
+            of = m ? apart(m[2], comma).map(function (t) { return constant(t, comma, vars, defs); }) : [], kept = null;
+        if (!m || of.length !== (two ? 2 : 1) || !of.every(Boolean)) return null;
+        function terms(deg) {
+            var a = of.map(function (c) { return c.at(0, deg); }), key = a.join(), list = [], n, last, sum = 0;
+            if (kept && kept.key === key) return kept.r;
+            last = two ? a[0] : Math.ceil(a[0] + 8 * Math.sqrt(a[0]) + 5);
+            if (last >= 0 && last < 10000 && last === Math.floor(last) && (two ? a[1] >= 0 && a[1] <= 1 : a[0] >= 0)) {
+                for (n = 0; n <= last; n++) { // by their logarithms: 0.5^2000 is too small for the machine, its chances are not
+                    if (n) sum += two ? Math.log((last - n + 1) / n) : -Math.log(n);
+                    list.push(+Math.exp(sum + times(n, Math.log(two ? a[1] : a[0])) + (two ? times(last - n, Math.log(1 - a[1])) : -a[0])).toPrecision(12));
+                }
+            }
+            kept = { key: key, r: { from: 0, list: list, stop: null } };
+            return kept.r;
+        }
+        function times(n, log) { // 0 × ln 0 of 0⁰
+            return n ? n * log : 0;
+        }
+        return {
+            kind: 'seq',
+            name: 'P',
+            chance: true,
+            at: function (n, deg) {
+                var y = terms(deg).list[n];
+                return y === undefined ? [NaN, NaN] : [n, y];
+            },
+            range: function (deg) { return [0, Math.max(0, terms(deg).list.length - 1)]; },
+            terms: terms,
+            angles: false,
+            letters: joined(of)
+        };
     }
 
     // An expression read as the graph reads it, its letters each a number of its own: what
@@ -2307,8 +2607,8 @@
         var out = [], depth = 0, from = 0, k, c;
         for (k = 0; k < s.length; k++) {
             c = s.charAt(k);
-            if (c === '(') depth++;
-            if (c === ')') depth--;
+            if (c === '(' || c === '[') depth++;
+            if (c === ')' || c === ']') depth--;
             if (!depth && (c === ';' || (c === ',' && !comma))) {
                 out.push(s.slice(from, k));
                 from = k + 1;
@@ -2381,9 +2681,9 @@
         return true; // left open, as a paste can
     }
 
-    function curveOf(s, vars, defs) {
+    function curveOf(s, vars, defs) { // longer than a paste with the numbers of a list in it
         var d = /^d\s*\/\s*dx\s*/.exec(s), of = d && curveOf(s.slice(d[0].length), vars, defs),
-            toks = !d && !/d\s*\/\s*dx/.test(s) && s.length <= MAX_PASTE && tokens(s, null, true, defs), tree = toks && parse(toks), letters = [];
+            toks = !d && !/d\s*\/\s*dx/.test(s) && s.length <= MAX_PASTE * 20 && tokens(s, null, true, defs), tree = toks && parse(toks), letters = [];
         if (d) {
             if (!allOf(s.slice(d[0].length))) return null; // d/dx(x^2) + 1 is not the slope of all of it
             return of && derived(of, 1);
@@ -2412,7 +2712,9 @@
     // braces after it keep it to where they hold, x^2 + y^2 = 25 {y > 0}: none (NaN) elsewhere
     // circle((1, 2), 3), a circle of its middle and its radius, is read as its equation. polar: of r and θ, as polarRelation
     function relation(text, comma, vars, defs, polar) {
-        var cut = conditions(circled(String(text).trim(), comma), comma, vars, defs, polar), r;
+        var each = members(String(text), comma), cut, r;
+        if (each) return anyOf(each.map(function (t) { return relation(t, comma, vars, defs, polar); }));
+        cut = conditions(circled(String(text).trim(), comma), comma, vars, defs, polar);
         if (!cut || !cut.when.length) return cut && relationOf(cut.s, comma, vars, defs, polar);
         r = relationOf(cut.s, comma, vars, defs, polar);
         if (!r) return null;
@@ -2462,7 +2764,8 @@
     // distance from 0 is r, never below 0, and whose angle is θ, from 0 up to a turn; θ = π/4 alone is the whole line.
     // Null if the text is not one, as where r is a slider's, x^2 + y^2 = r^2
     function polarRelation(text, comma, vars, defs) {
-        var s = String(text).trim(), m, c, r;
+        var s = String(text).trim(), each = members(s, comma), m, c, r;
+        if (each) return anyOf(each.map(function (t) { return polarRelation(t, comma, vars, defs); }));
         if (!/θ|theta|(^|[^a-z])r([^a-z]|$)/i.test(s)) return null;
         s = s.replace(/θ|theta/gi, 't');
         m = /θ|theta/i.test(text) && /^t\s*=([^=<>≤≥{}]+)$/.exec(s);
@@ -2486,8 +2789,8 @@
 
     // An expression of numbers and sliders' letters alone, with no x: { at(x, deg), letters }, or null
     function constant(text, comma, vars, defs) {
-        var toks = String(text).trim() && text.length <= MAX_PASTE && tokens(separators(String(text).trim(), comma), null, 2, defs), tree;
-        if (!toks || toks.some(function (t) { return t.t === 'const' && (t.v === 'x' || t.v === 'y') || t.name === 'normaldist'; })) return null;
+        var toks = String(text).trim() && text.length <= MAX_PASTE * 20 && tokens(separators(String(text).trim(), comma), null, 2, defs), tree;
+        if (!toks || toks.some(function (t) { return t.t === 'const' && (t.v === 'x' || t.v === 'y') || /^(normal|t)dist$/.test(t.name); })) return null;
         tree = parse(toks);
         if (!tree || !complete(tree)) return null;
         return {
@@ -2592,14 +2895,18 @@
     // or param; letters and angles as of graph. In the comma's place a ; with the comma in use
     function plane(text, comma, vars, defs) {
         var s = String(text).trim().replace(/θ|theta/gi, 't'), mark = comma ? ';' : /[,;]/, ends = /\{([^{}]*)\}\s*$/.exec(s),
-            letters = [], polar = /^r\s*(\(\s*t\s*\))?\s*=/i.exec(s), parts, trees, found = false, range, full = [2 * PI, 360, 400];
+            letters = [], polar = /^r\s*(\(\s*t\s*\))?\s*=/i.exec(s), parts, trees, found = false, range, moves = false, full = [2 * PI, 360, 400], each = members(s, comma);
+        if (each) return inTurn(each.map(function (t) { return plane(t, comma, vars, defs); }));
         if (s.length > MAX_PASTE) return null;
         if (ends) {
             range = (/^([^<>≤≥]+)(?:<=?|≤)\s*t\s*(?:<=?|≤)([^<>≤≥=]+)$/.exec(ends[1]) || [null].concat(split(ends[1]))).slice(1).map(function (part) {
-                var toks = tokens(separators(part, comma), null, false), tree = toks && parse(toks);
-                return tree && complete(tree) ? valueAt(tree, 0, 0) : NaN;
+                return constant(part, comma, vars, defs);
             });
-            if (range.length !== 2 || !range.every(isFinite) || range[0] >= range[1]) return null;
+            if (range.length !== 2 || !range.every(Boolean)) return null;
+            if (range.some(function (c) { return c.letters.indexOf('t') > -1 || c.letters.indexOf('r') > -1; })) return null; // not of its own parameter
+            letters = joined(range); // {0, a}: as far as its slider goes
+            moves = letters.length > 0;
+            if (!moves && !(isFinite(range[0].at(0, 0)) && isFinite(range[1].at(0, 0)) && range[0].at(0, 0) < range[1].at(0, 0))) return null;
             s = s.slice(0, ends.index).trim();
         }
         if (polar) parts = [s.slice(polar[0].length)];
@@ -2631,7 +2938,13 @@
                 t *= 2 * PI / full[deg || 0];
                 return [r * Math.cos(t), r * Math.sin(t)];
             },
-            range: function (deg) { return range || [0, full[deg || 0]]; },
+            range: function (deg) {
+                var from, to;
+                if (!range) return [0, full[deg || 0]];
+                from = range[0].at(0, 0);
+                to = range[1].at(0, 0);
+                return isFinite(from) && isFinite(to) ? [from, Math.max(from, to)] : [0, 0]; // none of it where a slider is before its start
+            },
             // what x and y reach as the parameter goes from u0 to u1: [of x, of y], as reachOf has them
             reach: function (u0, u1, deg) {
                 var r, k, turn;
@@ -3014,6 +3327,23 @@
             return out;
         }
         if (s.length > MAX_PASTE * 20) return null;
+        if (/["“”]/.test(s)) { // the text of a point after it, (2, 4) "Peak": its label
+            rest = [];
+            s = String(text).replace(/"([^"]*)"|“([^”]*)”/g, function (all, a, b, at) {
+                rest.push({ at: at, text: (a === undefined ? b : a).trim() });
+                return all.replace(/[\s\S]/g, ' '); // as long as it was, so the points are where they were
+            });
+            out = vars && !/["“”]/.test(s) ? points(s, comma, vars, defs) || (s.indexOf('[') < 0 && lettered(s, comma, vars, defs)) : null;
+            if (out && !out.update) out = lettered(s, comma, vars, defs); // of numbers too, each where it is in the text, so a drag leaves the rest of it
+            if (!out) return null;
+            rest.forEach(function (l) {
+                var of = out.filter(function (q) { return q.fixed || q.at[0][0] < l.at; });
+                if (!of.length) out.none = true;
+                else if (of[0].fixed) of.forEach(function (q) { q.label = l.text; });
+                else of[of.length - 1].label = l.text;
+            });
+            return out.none ? null : out;
+        }
         if (s.indexOf('[') > -1) return vars ? listedPoints(String(text), comma, vars, defs) : null;
         rest = s.replace(pair, function (all, x, y) {
             out.push({ x: +x.replace(',', '.'), y: +y.replace(',', '.') });
@@ -3051,7 +3381,7 @@
             };
         } else {
             m = /^\s*(histogram|dotplot|boxplot)\s*\(\s*(\[[^\[\]]*\])\s*(?:[,;]([^\[\]]+))?\)\s*$/i.exec(text);
-            list = m && members(m[2], comma);
+            list = m && members(m[2], comma, MAX_NUMBERS);
             kind = m && m[1].toLowerCase();
             if (!list || !list.length || (m[3] && kind !== 'histogram')) return null;
             list = list.map(function (t) { return constant(t, comma, vars, defs); });
@@ -6511,6 +6841,10 @@
     Engine.numbers = numbers;
     Engine.points = points;
     Engine.shape = shape;
+    Engine.filled = filled;
+    Engine.listOf = listOf;
+    Engine.pointOf = pointOf;
+    Engine.chances = chances;
     Engine.valued = valued;
     Engine.polarRelation = polarRelation;
     Engine.fitLine = fitLine;

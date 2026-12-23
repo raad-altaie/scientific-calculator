@@ -146,11 +146,11 @@
                 graphFrame = 0, // the frame asked for while one plays
                 graphLast = 0, // the time of the frame before
                 GRAPH_NAMES = { root: 'Root', xint: 'x-intercept', min: 'Min', max: 'Max', infl: 'Inflection point', yint: 'y-intercept', cross: 'Crossing', data: 'Data point' },
-                // the best fits of points, one after the other on their button: a line, a parabola, aˣ, a power and ln x
-                GRAPH_FITS = ['lin', 'quad', 'exp', 'pow', 'log'],
-                GRAPH_FIT_NAMES = { lin: 'linear', quad: 'quadratic', exp: 'exponential', pow: 'power', log: 'logarithmic' },
+                // the best fits of points, one after the other on their button: a line, a parabola, aˣ, a power, ln x, a cubic and c/(1 + a e^–bx)
+                GRAPH_FITS = ['lin', 'quad', 'exp', 'pow', 'log', 'cubic', 'logistic'],
+                GRAPH_FIT_NAMES = { lin: 'linear', quad: 'quadratic', exp: 'exponential', pow: 'power', log: 'logarithmic', cubic: 'cubic', logistic: 'logistic' },
                 // what each needs of the points, said when they do not have it
-                GRAPH_FIT_NEEDS = { lin: 'two x or more', quad: 'three x or more', exp: 'every y above 0', pow: 'every x and y above 0', log: 'every x above 0' },
+                GRAPH_FIT_NEEDS = { lin: 'two x or more', quad: 'three x or more', exp: 'every y above 0', pow: 'every x and y above 0', log: 'every x above 0', cubic: 'four x or more', logistic: 'three x or more, and every y above 0' },
                 // the rows of the popup: of a point, x, y and the slope; of an area, where it starts and ends, and how much
                 GRAPH_ROWS = { u: '<i>t</i>', x: '<i>x</i>', y: '<i>y</i>', m: 'Slope', a: 'From <i>x</i>', b: 'To <i>x</i>', s: 'Area' },
                 graphTouch = {}, // the pointers pressed on the plot, where each is now
@@ -183,6 +183,8 @@
                 graphExTop = 0, // where the examples were scrolled to: there again as the tab is, after one is drawn, till the graph is shut
                 graphRels = [], // the boxes with an equation or an inequality of x and y in place of a function of x, x² + y² = 25
                 graphPlanes = [], // the boxes with a curve of a parameter, polar, r = 2sin(3θ), or parametric, (cos t, sin t)
+                graphLists = {}, // the numbers of the lists boxes name, a = [1, 2, 4], each as its text
+                graphNamed = {}, // the points boxes name, A = (1, 2), the text of the x and y of each: what polygon(A, B, C) takes
                 graphGiven = [], // the letters boxes give a value, a = 3, b = 2a + 1, in the order they are worked out
                 graphData = [], // the boxes with points, (1, 2), (2, 4.1): their { x, y }; the function of such a box is its best fit, if on
                 graphModels = [], // the boxes of a model to fit to points, y ~ a x² + b: { fn, keys, of: the box of the points, fit: its values and r² }
@@ -793,6 +795,8 @@
                     }
                 });
                 texts.forEach(function (text, i) { if (text && names[i] !== false) left.push(i); });
+                readNames(texts, read);
+                left = left.filter(function (i) { return !read[i]; });
                 while (more) {
                     more = false;
                     left = left.filter(function (i) {
@@ -806,9 +810,10 @@
                 }
                 graphGiven = valueOrder(read);
                 setValues();
+                read.forEach(function (r, i) { if (r && r.value) r.value.i = i; });
                 graphFns = graphInputs.map(function (box, i) {
                     var text = texts[i], r = read[i] || {}, fn = r.fn || r.model || null, rel = r.rel || null, plane = r.plane || null,
-                        data = r.data || null, value = r.value || null, own = !!(value || data && data.shape), fit, given, row = graphRows[i];
+                        data = r.data || null, value = r.value || r.list || null, own = !!(value || data && data.shape), fit, given, row = graphRows[i];
                     ((fn || rel || plane || data || value || {}).letters || []).forEach(function (k) {
                         if (letters.indexOf(k) < 0) letters.push(k);
                     });
@@ -876,7 +881,9 @@
             // of a box, F of F(x) = x^2, which F(2) is. Under the box typed in, if it has them, else the last that has; after its
             // table of points, if open. Several as the language lists them: A and B, A وB
             function varNote() {
-                var texts = graphInputs.map(function (box, i) { return i < graphCount ? box.value.trim() : ''; }),
+                var texts = graphInputs.map(function (box, i) { // without the text of points, and their names where a point is meant
+                        return i < graphCount ? box.value.trim().replace(/"[^"]*"|“[^”]*”/g, '').replace(/(polygon|segment|vector|midpoint|distance)\s*\([^()]*\)|circle\s*\(\s*[A-Z]\d*'*\s*[,;]/gi, ' ') : '';
+                    }),
                     fns = texts.map(CalcEngine.named).filter(Boolean), at = graphInputs.indexOf(document.activeElement), used, after, list;
                 used = texts.map(function (text) {
                     return CalcEngine.lettersOf(text.replace(/^\s*[A-Z]\s*=(?!=)/, '')).filter(function (k) { return fns.indexOf(k.toLowerCase()) < 0; });
@@ -895,7 +902,8 @@
                 } catch (e) {
                     list = used.join(', ');
                 }
-                graphVarNote.textContent = graphVarNote.title = used.length > 1 ? // on one line; all of it on the pointer, if cut
+                after = used.filter(function (k) { return graphNamed.hasOwnProperty(k); })[0];
+                graphVarNote.textContent = graphVarNote.title = after ? tr('{k} here is the stored variable, not the point {k}.', { k: after }) : used.length > 1 ? // on one line; all of it on the pointer, if cut
                     tr('{list} are stored variables; for sliders, use lowercase.', { list: list }) :
                     tr('{k} is a stored variable; for a slider, use lowercase.', { k: used[0] });
             }
@@ -1100,16 +1108,53 @@
             }
 
             // What a box is: a function of x, an equation or an inequality, a curve of a parameter,
-            // points, or a model to fit to them, as { fn }, { rel }, { plane }, { data } or { model }; or the value of a letter, { value },
-            // which draws nothing; null if none. A shape, polygon(…), or a drawing of numbers, histogram(…), is points too. A sequence, a(n) = 2n + 1,
+            // points, or a model to fit to them, as { fn }, { rel }, { plane }, { data } or { model }; or the value of a letter, { value }, or a
+            // list, { list }, which draw nothing; null if none. A shape, polygon(…), or a drawing of numbers, histogram(…), is points too. A sequence, a(n) = 2n + 1,
             // is a plane too, of its kind seq: it has its range and its extra boxes as a polar curve has;
             // and a slope field, dy/dx = x – y, of its kind field, read before an equation would take it
             // as one of d, y and x. defs: the functions named
-            function readBox(text, defs) {
+            function readBox(typed, defs) {
+                var own = /^\s*[a-df-qsu-w]\s*=(?!=)/.exec(typed), text = CalcEngine.filled(own ? typed.slice(own[0].length) : typed, engine.comma, graphLists, graphNamed), r;
+                if (text === null || own && graphLists.hasOwnProperty(own[0].trim().charAt(0))) return null; // of a point not there, or a letter that is a list already
+                text = (own ? own[0] : '') + text;
+                r = readFilled(text, defs);
+                if (r && r.data && text !== typed) r.data.forEach(function (q) { q.fixed = true; }); // a point of another box: dragged there, not here
+                return r;
+            }
+
+            // The lists and the points that boxes name, before the boxes that use them, wherever they are: each time round
+            // those that can be read now. A name given twice is of the first box
+            function readNames(texts, read) {
+                var more = true;
+                graphLists = {};
+                graphNamed = {};
+                while (more) {
+                    more = false;
+                    texts.forEach(function (text, i) {
+                        var r;
+                        if (!text || read[i]) return;
+                        r = CalcEngine.listOf(text, engine.comma, graphVars, graphLists, graphNamed);
+                        if (r && !graphLists.hasOwnProperty(r.name)) {
+                            graphLists[r.name] = r.items;
+                            read[i] = { list: r };
+                            more = true;
+                        }
+                        r = CalcEngine.pointOf(text, engine.comma, graphLists, graphNamed);
+                        if (r && !graphNamed.hasOwnProperty(r.name)) {
+                            graphNamed[r.name] = r.at;
+                            more = true;
+                        }
+                    });
+                }
+            }
+
+            // a box as readBox has it, the lists and points it is of in place of their names
+            function readFilled(text, defs) {
                 var m = /^(?:y\s*)?~\s*([\s\S]+)$/.exec(text),
                     r = m ? CalcEngine.graph(m[1], engine.comma, graphVars, defs) : null;
                 if (m) return r && r.letters.length ? { model: r } : null; // y ~ a x² + b: a model of letters to fit
-                r = CalcEngine.slopeField(text, engine.comma, graphVars, defs) || CalcEngine.sequence(text, engine.comma, graphVars, defs);
+                r = CalcEngine.slopeField(text, engine.comma, graphVars, defs) || CalcEngine.sequence(text, engine.comma, graphVars, defs) ||
+                    CalcEngine.chances(text, engine.comma, graphVars, defs);
                 if (r) return { plane: r };
                 if ((r = CalcEngine.valued(text, engine.comma, graphVars, defs))) return { value: r }; // a = 3, b = 2a + 1
                 if ((r = CalcEngine.shape(text, engine.comma, graphVars, defs))) return { data: r.update(deg) }; // polygon(…), histogram(…)
@@ -1240,7 +1285,9 @@
                     quad: [[k[0], 'x²'], [k[1], 'x'], [k[2], '']],
                     exp: [[k[0], ' · ' + local(String(k[1])) + 'ˣ']],
                     pow: [[k[0], 'x^' + local(String(k[1]))]],
-                    log: [[k[0], ''], [k[1], ' ln x']]
+                    log: [[k[0], ''], [k[1], ' ln x']],
+                    cubic: [[k[0], 'x³'], [k[1], 'x²'], [k[2], 'x'], [k[3], '']],
+                    logistic: [[k[2], '/(1 + ' + local(String(k[0])) + 'e^(' + local(String(-k[1])) + 'x))']]
                 }[f.kind].filter(function (t, i, all) { return t[0] || (i === all.length - 1 && all.every(function (u) { return !u[0]; })); });
                 return 'y = ' + terms.map(function (t, i) {
                     return (t[0] < 0 ? (i ? ' – ' : '–') : i ? ' + ' : '') + local(String(Math.abs(t[0]))) + t[1];
@@ -1578,7 +1625,8 @@
             }
 
             // Of a box of points whose menu labels them, each point's x and y beside it, up and to the right,
-            // in its color on a rim of the paper, as the numbers of the axes are; a point named, its name, before them
+            // in its color on a rim of the paper, as the numbers of the axes are; the name of a point named and the text
+            // typed after a point, (2, 4) "Peak", before them
             function pointLabels(ctx, v) {
                 var f = root.classList.contains('calc-big') ? app.popZoom : 1;
                 ctx.textAlign = 'left';
@@ -1587,17 +1635,18 @@
                 ctx.lineJoin = 'round';
                 ctx.strokeStyle = GRAPH_INK.paper;
                 graphData.forEach(function (list, i) {
-                    if (!list || !graphStyle[i].l && !list.name) return;
+                    if (!list || !graphStyle[i].l && !list.name && !list.some(function (q) { return q.label; })) return;
                     ctx.fillStyle = curveColor(i);
                     list.filter(finitePoint).forEach(function (q) {
                         var text = graphStyle[i].l ? '(' + local(String(+q.x.toPrecision(6))) + (engine.comma ? '; ' : ', ') + local(String(+q.y.toPrecision(6))) + ')' : '',
                             x = plotX(v, q.x) + 5 * f, y = plotY(v, q.y) - 4 * f;
-                        if (list.name) { // a little bigger
+                        [list.name, q.label].forEach(function (name) { // its name and its own text, a little bigger
+                            if (!name) return;
                             ctx.font = 13 * f + 'px Play, sans-serif';
-                            ctx.strokeText(list.name, x, y);
-                            ctx.fillText(list.name, x, y);
-                            x += ctx.measureText(list.name + ' ').width;
-                        }
+                            ctx.strokeText(name, x, y);
+                            ctx.fillText(name, x, y);
+                            x += ctx.measureText(name + ' ').width;
+                        });
                         ctx.font = 11 * f + 'px Play, sans-serif';
                         ctx.strokeText(text, x, y);
                         ctx.fillText(text, x, y);
@@ -2354,6 +2403,7 @@
                         (!near || Math.abs(m.u - p.u) < Math.abs(near.u - p.u))) near = m;
                 });
                 if (near) return near;
+                if (c.onward) u = c.onward(u, dir, deg);
                 q = c.at(u, deg);
                 return { i: i, u: u, x: q[0], y: q[1] };
             }
@@ -3136,12 +3186,21 @@
                 return c && c.kind === 'seq' ? c : null;
             }
 
+            // the θ or t of a point of a curve of a parameter: of a list of them, that of its own curve
+            function ownPlace(p) {
+                var c = graphPlanes[p.i];
+                return c && c.shown ? c.shown(p.u, deg) : p.u;
+            }
+
             // what a point is, and its x and y, as the line above the plot and the popup show them
             function graphName(p) {
                 var fit = !p.spot && !p.area && !p.t && graphData[p.i] && graphFns[p.i] && graphFns[p.i].fit;
                 if (fit) return tr('Best fit, r² = {v}', { v: local(String(+fit.r2.toPrecision(4))) });
-                if (seqOf(p)) return tr('Term');
-                if (p.data && graphData[p.i] && graphData[p.i].name) return graphData[p.i].name;
+                if (seqOf(p)) return tr(seqOf(p).chance ? 'Probability' : 'Term');
+                if (p.data && graphData[p.i] && (graphData[p.i].name || (graphData[p.i][p.j] || {}).label)) { // the text typed, which a link may bring: not as HTML
+                    return [graphData[p.i].name, graphData[p.i][p.j] && graphData[p.i][p.j].label].filter(Boolean).join(' ')
+                        .replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; });
+                }
                 if (!p.spot && !p.area && p.sol !== undefined && graphPlanes[p.i]) {
                     return graphPlanes[p.i].kept && graphPlanes[p.i].kept.sols[p.sol] ? tr('Solution through {graphPlanes}', { graphPlanes: startText(graphPlanes[p.i].kept.sols[p.sol]) }) : tr('Solution');
                 }
@@ -3240,7 +3299,7 @@
                         return '<div class="calc-graph-pop-row" data-put="' + k + '"><span>' + (seq ? (k === 'u' ? '<i>n</i>' : '<i>' + seq.name + '</i>(<i>n</i>)') :
                             k === 'u' && graphPlanes[p.i] && graphPlanes[p.i].kind === 'polar' ? 'θ' : GRAPH_ROWS[k]) + ' = ' +
                             (k === 'a' || k === 'b' ? '<input class="calc-graph-pop-end" data-end="' + k + '" value="' + endValue(p, k) +
-                                '" aria-label="' + (k === 'a' ? 'From x' : 'To x') + '">' : graphValue(p, k)) + '</span>' + insertIcon() + '</div>';
+                                '" aria-label="' + (k === 'a' ? 'From x' : 'To x') + '">' : graphValue(k === 'u' ? { u: ownPlace(p) } : p, k)) + '</span>' + insertIcon() + '</div>';
                     }).join('');
                 if (p.area && typing) { // all but the row of the box typed in
                     rows = document.createElement('div');
@@ -3348,7 +3407,7 @@
             // x or y of the point clicked goes into the calculation: each row is an Insert button of its own, its icon on it, so a click
             // puts it in on any screen, not only a touch screen as a result of a card or the statistics
             graphPop.addEventListener('click', function (e) {
-                var row = e.target.closest('.calc-graph-pop-row'), n = row && graphPinned && graphPinned[row.dataset.put];
+                var row = e.target.closest('.calc-graph-pop-row'), n = row && graphPinned && (row.dataset.put === 'u' ? ownPlace(graphPinned) : graphPinned[row.dataset.put]);
                 if (e.target.classList.contains('calc-graph-pop-end')) return; // typed in, not put in
                 if (!row || !isFinite(n) || !engine.put(n)) return;
                 keyBoard['AC'].children[0].firstChild.data = 'C';
@@ -3879,7 +3938,7 @@
                         lines.push({ i: i, text: CalcEngine.named(graphInputs[i].value) ? graphInputs[i].value.trim() :
                             'y = ' + graphInputs[i].value.trim().replace(/^y\s*=\s*/i, '') });
                     }
-                    if (graphRels[i] || graphPlanes[i] || !graphOff[i] && CalcEngine.valued(graphInputs[i].value, engine.comma, graphVars, {})) lines.push({ i: i, text: graphInputs[i].value.trim() });
+                    if (graphRels[i] || graphPlanes[i] || !graphOff[i] && (graphGiven.some(function (c) { return c.i === i; }) || CalcEngine.listOf(graphInputs[i].value, engine.comma, graphVars, graphLists, graphNamed))) lines.push({ i: i, text: graphInputs[i].value.trim() });
                     if (fn && graphDiff[i]) lines.push({ i: i, text: 'y′ of ' + graphInputs[i].value.trim(), dashed: true });
                 });
                 if (!lines.length) return;

@@ -627,6 +627,36 @@ dels.forEach(function (c) {
             var steps = Engine.relation('y^1 = floor(x)', false, {}, {}), spiral = Engine.polarRelation('r^2 = θ', false, {}, {});
             check(onLine(steps, 1.5, 1) && !onLine(steps, 1, 0.5) && onLine(spiral, 0, Math.sqrt(Math.PI / 2)) && !onLine(spiral, 1.5, 0), 'graphed: no line where an equation jumps past 0');
         })({ x0: -4, x1: 4, y0: -4, y1: 4, w: 400, h: 400 });
+        // a list as its numbers, the names of lists and points of other boxes, chances, and the text of points
+        [['mean([1,2,3])', 0, 2], ['median([1,2,3,10])', 0, 2.5], ['stdev([1,2,3,4])', 0, Math.sqrt(5 / 3)], ['stdevp([1,2,3,4])', 0, Math.sqrt(1.25)], ['total([1...100])', 0, 5050],
+            ['length([5,6,7])', 0, 3], ['max([1,2,3])', 0, 3], ['mean(1,2,x)', 6, 3], ['tdist(5)', 1, 0.2196797973509806]].forEach(function (c) {
+            var f = Engine.graph(c[0], false, vars, {});
+            check(f && !f.family && !f.letters.length && Math.abs(f.at(c[1], 0) - c[2]) < 1e-9, 'graphed: ' + c[0], f && f.at(c[1], 0));
+        });
+        check(Engine.graph('max([1,2],x)', false, vars, {}).family.length === 2 && !Engine.graph('(1,2)+(3,4)', false, vars, {}) && !!Engine.graph('(1,5)+x', false, vars, {}),
+            'graphed: max of a list and x still a curve for each; points added are none, not 1.2 + 3.4');
+        (function (lists, named) {
+            function filled(t) { return Engine.filled(t, false, lists, named); }
+            check(filled('a x + abs(x)') === '[1,2,4] x + abs(x)' && filled('a[2]x') === '(2)x' && filled('a[9]') === null, 'graphed: a list by its letter, not in a word, and one of its numbers');
+            check(filled('polygon(A,B,(0,0))') === 'polygon((1,2),(4,6),(0,0))' && filled('segment(A,Z)') === null && filled('A x + (A, 2)') === 'A x + (A, 2)' && filled('circle(A, A)') === 'circle((1,2),A)',
+                'graphed: A is the point only where a point is meant, else the value stored');
+            check(Engine.graph(filled('distance(A,B)'), false, vars, {}).at(0, 0) === 5 && Engine.pointOf('M = midpoint(A,B)', false, lists, named).at.length === 2, 'graphed: the distance and the middle of points');
+            check(Engine.listOf('c = 2a', false, vars, lists, named).items.length === 3 && !Engine.listOf('c = mean(a)', false, vars, lists, named), 'graphed: a list of a list; its mean is a number');
+        })({ a: ['1', '2', '4'] }, { A: ['1', '2'], B: ['4', '6'] });
+        check(Math.abs(Engine.chances('binomialdist(20,0.3)', false, vars, {}).at(6, 0)[1] - 0.19163898275344) < 1e-10 && Math.abs(Engine.chances('poissondist(6)', false, vars, {}).at(6, 0)[1] - 0.16062314104798) < 1e-10 &&
+            Engine.chances('binomialdist(3,1)', false, vars, {}).terms(0).list.join() === '0,0,0,1', 'graphed: binomial and Poisson chances');
+        (function (rel, curve, part) {
+            check(Math.abs(rel.at(2, 0, 0)) < 1e-12 && Math.abs(rel.at(0, 3, 0)) < 1e-12 && Math.abs(rel.at(1.5, 0, 0)) > 1, 'graphed: an equation of a list, a circle for each');
+            check(Math.abs(Math.hypot.apply(null, curve.at(curve.range(0)[1] - 1e-9, 0)) - 3) < 1e-9 && Math.abs(curve.shown(curve.range(0)[1], 0) - 2 * Math.PI) < 1e-9, 'graphed: r of a list, a curve for each');
+            check(!Engine.plane('(t, t) {0, t}', false, vars, {}) && curve.onward(6.4, 1, 0) > 6.4 && curve.onward(6.4, -1, 0) === 2 * Math.PI, 'graphed: no range of its own parameter; a trace goes on past the end of one curve to the next');
+            check(Math.abs(Engine.relation('y = x^1 {x > [0,3]}', false, vars, {}).at(1, 1, 0)) < 1e-12 && Engine.filled('sum(k^2,k,1,3)', false, { k: ['1', '2'] }, {}) === 'sum(k^2,k,1,3)' &&
+                Engine.filled('a(n) = 2a(n-1) {a(1)=1}', false, { a: ['1'] }, {}) === 'a(n) = 2a(n-1) {a(1)=1}', 'graphed: a list in a condition, each where it holds; the letter of a sum or a sequence is not a list');
+            check(part.range(0).join() === '0,2' && part.letters.join() === 'a', 'graphed: the range of a curve as far as a slider');
+        })(Engine.relation('x^2 + y^2 = [1,4,9]', false, vars, {}), Engine.plane('r = [1,2,3]', false, vars, {}), Engine.plane('(cos(t), sin(t)) {0, a}', false, vars, {}));
+        (function (list) {
+            check(list.map(function (q) { return q.label; }).join() === 'Start,Peak' && list[1].at.join() === '15,16,18,19' && !Engine.points('(1,2) "a', false, vars, {}),
+                'graphed: the text after a point, and the point where it is in the box');
+        })(Engine.points('(0,0) "Start" (2, 4) "Peak"', false, vars, {}));
     })();
     check(Math.abs(Engine.graph('sin^2 x + cos^2 x', false, {}).at(0.7, 0) - 1) < 1e-15 && Math.abs(Engine.graph('sin²x', false, {}).at(0.7, 0) - Math.sin(0.7) * Math.sin(0.7)) < 1e-15 &&
         Math.abs(Engine.graph('cos^3 2x', false, {}).at(0.4, 0) - Math.pow(Math.cos(0.8), 3)) < 1e-15 && Math.abs(Engine.graph('tan^-1 x', false, {}).at(1, 0) - Math.PI / 4) < 1e-15,

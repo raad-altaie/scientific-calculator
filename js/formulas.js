@@ -1669,7 +1669,13 @@
                     d: 'A polygon, a segment, a vector and a circle, each typed by its points. Drag a corner to move it.' },
                 { t: 'Histogram and box plot', f: ['histogram([1, 2, 2, 3, 3, 3, 4, 4, 5, 7])', 'boxplot([1, 2, 2, 3, 3, 3, 4, 4, 5, 7])'],
                     d: 'How many of the numbers are in each bar, and their quartiles. A number after the list sets how wide the bars are.', v: [-1, 9, -1, 5] },
-                { t: 'Values of letters', f: ['a = 2', 'b = a/2 + 1', 'a sin(b x)'], d: 'A box can give a letter its value, even from another letter: change a and b follows.', rad: true }
+                { t: 'Values of letters', f: ['a = 2', 'b = a/2 + 1', 'a sin(b x)'], d: 'A box can give a letter its value, even from another letter: change a and b follows.', rad: true },
+                { t: 'Triangle of points', f: ['P = (-5, -3)', 'Q = (5, -2)', 'R = (1, 5)', 'polygon(P, Q, R)', 'segment(midpoint(P, R), midpoint(Q, R))', 'd = distance(P, Q)'],
+                    d: 'A shape can take points by name: drag P, Q or R and the triangle, its middles and the distance follow.' },
+                { t: 'Text on points', f: ['4 - (x - 2)^2', '(0, 0) "Start" (2, 4) "Peak" (4, 0) "End"'], d: 'Text in quotes after a point is written beside it.', v: [-3, 7, -3, 6] },
+                { t: 'A list and its mean', f: ['a = [1, 2, 2, 3, 3, 3, 4, 9]', 'dotplot(a)', 'x = mean(a)', 'x = median(a)'],
+                    d: 'A list has a letter, and mean, median, stdev and total work on it. Here each number is a dot, with their mean and median.', v: [-1, 11, -1, 6], style: [{}, {}, {}, { d: 1 }] },
+                { t: 'Binomial and Poisson', f: ['binomialdist(20, 0.3)', 'poissondist(6)'], d: 'The chance of each whole number: of successes in 20 tries of 0.3 each, and of events where 6 are usual.', v: [-1, 21, -0.02, 0.22], stretch: true }
             ]
         },
         {
