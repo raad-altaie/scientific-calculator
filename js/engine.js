@@ -51,7 +51,7 @@
         // in a graph, functions of two or three numbers, how few and how many: nthroot(x, 4), hypot(x, 3), the normal curve
         // of a mean and a deviation, normalpdf(x, 0, 1), what is under it up to x, normalcdf(x, 0, 1), and as Desmos has it,
         // normaldist(0, 1), of x itself; 0 and 1 where they are left out
-        GRAPH_ARGS = { 'nthroot': [1, 2], 'hypot': [2, 2], 'normalpdf': [1, 3], 'normalcdf': [1, 3], 'normaldist': [0, 2], 'tdist': [1, 1],
+        GRAPH_ARGS = { 'nthroot': [1, 2], 'hypot': [2, 2], 'normalpdf': [1, 3], 'normalcdf': [1, 3], 'normaldist': [0, 2], 'tdist': [1, 1], 'logbase': [2, 2],
             'mean': [1, 1000], 'median': [1, 1000], 'stdevp': [1, 1000], 'stdev': [1, 1000], 'total': [1, 1000], 'length': [1, 1000] },
         GRAPH_CHANCES = ['binomialdist', 'poissondist'], // a graph's distributions of whole numbers, a dot each (chances)
         // in a graph, what takes a list as its numbers, mean([1, 2, 4]), and what takes points, by name too, distance(A, B)
@@ -902,6 +902,7 @@
             if (name === 'nthroot') return bin('x√y', a[0], a[1] || num(2));
             if (name === 'hypot') return fn('√', bin('+', { t: 'post', key: 'x2', arg: a[0] }, { t: 'post', key: 'x2', arg: a[1] }));
             if (name === 'length') return num(a.length);
+            if (name === 'logbase') return bin('logy', a[0], a[1]);
             if (/^(tdist|mean|median|stdevp?|total)$/.test(name)) { // of as many numbers as there are, each of them l or r of a ;
                 if (name === 'tdist') a = [x].concat(a);
                 s = { t: 'many', key: name, arg: a.reduce(function (l, r) { return bin(';', l, r); }) };
@@ -2251,7 +2252,7 @@
     // inequality holds, the last without one where none does; piece(x, deg) is which. rough: its values are found by steps.
     // With a list, y = [1, 2, 3]x, it is a curve for each of its numbers, family: all of them, the first its own
     function graph(text, comma, vars, defs) {
-        var s = flat(String(text).trim().replace(HEAD, ''), comma), each = members(s, comma), cut, c, all;
+        var s = flat(based(chosen(ofX(text).trim().replace(HEAD, ''), comma), comma), comma), each = members(s, comma), cut, c, all;
         if (!comma && (s.match(/(^|[^a-zA-Z\s])\s*\(\s*-?[\d.]+\s*,\s*-?[\d.]+\s*\)/g) || []).length > 1) return null; // (1,2) + (3,4), of points, not 1.2 + 3.4
         if (each) {
             all = each.map(function (t) { return graph(t, comma, vars, defs); });
@@ -2341,6 +2342,51 @@
         return out + s;
     }
 
+    // A function named of a letter of its own, f(t) = t^2 or g(θ) = sin(θ), written of x: f(x) = x^2, as it is drawn. Any
+    // other text as it is: a(n), a sequence; r(t), polar; or one with x in it as well
+    function ofX(text) {
+        var m = /^(\s*([a-df-qs-wz])\s*\(\s*)([a-df-mo-wz]|θ|theta)(\s*\)\s*=(?!=))([\s\S]*)$/i.exec(String(text)), s, k, out = '';
+        if (!m || m[2].toLowerCase() === m[3].toLowerCase()) return String(text);
+        m[3] = m[3].length > 1 ? 'θ' : m[3];
+        s = m[3] === 'θ' ? m[5].replace(/theta/gi, 'θ') : m[5];
+        while (s) {
+            k = NAMES.exec(s);
+            if (k && k[0].toLowerCase() === 'x') return String(text);
+            k = k ? k[0].length : 1;
+            out += k === 1 && s.charAt(0) === m[3] ? 'x' : s.slice(0, k);
+            s = s.slice(k);
+        }
+        return m[1] + 'x' + m[4] + out;
+    }
+
+    // s with log(8, 2), of a base after its number, as logbase(8; 2); log(1,000) is of a thousand
+    function based(s, comma) {
+        return /log\s*\([\s\S]*[,;]/i.test(s) ? calls(s, /()(log)\s*\(/i, comma, function (word, parts, as) {
+            var all = parts.join(',');
+            if (parts.length === 2 && (comma || !/^[1-9]\d{0,2},\d{3}$/.test(all))) return 'logbase(' + parts.join(';') + ')';
+            return as + '(' + parts.join(comma ? ';' : ',') + ')';
+        }) : s;
+    }
+
+    // if(x > 0, 1, 2), all that a box has but for braces after it, in the pieces it is: {x > 0: 1; 2}; an if in place of its
+    // last part goes on with its own, and with no last part it is nowhere else. Any other text as it is
+    function chosen(s, comma) {
+        var out = [], rest = s.trim(), after = '', k, depth, parts;
+        while (/^if\s*\(/i.test(rest)) {
+            depth = 0;
+            for (k = rest.indexOf('('); k < rest.length; k++) {
+                if (rest.charAt(k) === '(') depth++;
+                if (rest.charAt(k) === ')' && !--depth) break;
+            }
+            parts = apart(rest.slice(rest.indexOf('(') + 1, k), comma);
+            if (parts.length < 2 || parts.length > 3 || !/^\s*(\{|$)/.test(rest.slice(k + 1)) || out.length && rest.slice(k + 1).trim()) return s;
+            if (!out.length) after = rest.slice(k + 1);
+            out.push(parts[0] + ':' + parts[1]);
+            rest = (parts[2] || '').trim();
+        }
+        return out.length ? '{' + out.concat(rest || []).join(';') + '}' + after : s;
+    }
+
     // s with the numbers of a list in place of it where a function takes them all: mean([1, 2, 4]) as mean(1; 2; 4), and
     // max([1, 2, 4]); not where max has more than the list, max([1, 2], x), which is a curve for each of its numbers
     function flat(s, comma) {
@@ -2405,7 +2451,7 @@
                 if (word === 'distance') return 'hypot((' + a[0] + ')-(' + b[0] + ');(' + a[1] + ')-(' + b[1] + '))';
                 return '(((' + a[0] + ')+(' + b[0] + '))/2' + mark + '((' + a[1] + ')+(' + b[1] + '))/2)';
             });
-            s = s === null ? null : flat(s, comma);
+            s = s === null ? null : flat(based(s, comma), comma);
             if (s === null) bad = true;
             return s;
         }).join('');
@@ -2575,7 +2621,7 @@
 
     // the name of the function a box makes, g of g(x) = x^2 + 1, or null
     function named(text) {
-        var m = /^\s*([a-df-wz])\s*\(\s*x\s*\)\s*=/i.exec(String(text));
+        var m = /^\s*([a-df-wz])\s*\(\s*x\s*\)\s*=/i.exec(ofX(text));
         return m ? m[1].toLowerCase() : null;
     }
 
@@ -6842,6 +6888,7 @@
     Engine.points = points;
     Engine.shape = shape;
     Engine.filled = filled;
+    Engine.ofX = ofX;
     Engine.listOf = listOf;
     Engine.pointOf = pointOf;
     Engine.chances = chances;

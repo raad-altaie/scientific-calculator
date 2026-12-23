@@ -627,6 +627,16 @@ dels.forEach(function (c) {
             var steps = Engine.relation('y^1 = floor(x)', false, {}, {}), spiral = Engine.polarRelation('r^2 = θ', false, {}, {});
             check(onLine(steps, 1.5, 1) && !onLine(steps, 1, 0.5) && onLine(spiral, 0, Math.sqrt(Math.PI / 2)) && !onLine(spiral, 1.5, 0), 'graphed: no line where an equation jumps past 0');
         })({ x0: -4, x1: 4, y0: -4, y1: 4, w: 400, h: 400 });
+        // log of a base after its number, if, and a function of a letter of its own
+        [['log(8, 2)', 0, 3], ['log(x,2)+1', 8, 4], ['log(1,000)', 0, 3], ['log(100)', 0, 2], ['log(max(x,8),2)', 1, 3], ['if(x > 0, 1, 2)', 1, 1], ['if(x > 0, 1, 2)', -1, 2], ['if(x > 0, x^2)', -1, NaN],
+            ['if(x > 0, 1, if(x > -2, 5, 6))', -1, 5], ['if(x > 0, 1, if(x > -2, 5, 6))', -3, 6], ['if(x>0,x,2) {x < 3}', 4, NaN], ['if(mod(x,2) < 1, 3, 4)', 1.5, 4],
+            ['f(t) = t^2 + tan(0)', 3, 9], ['g(θ) = sin(θ)', 1, Math.sin(1)], ['f(a) = a^2', 3, 9]].forEach(function (c) {
+            var f = Engine.graph(c[0], false, vars, {}), v = f && f.at(c[1], 0);
+            check(f && !f.letters.length && (isNaN(c[2]) ? isNaN(v) : Math.abs(v - c[2]) < 1e-12), 'graphed: ' + c[0] + ' at ' + c[1], v);
+        });
+        check(Engine.graph('log(8; 2)', true, vars, {}).at(0, 0) === 3 && Math.abs(Engine.graph('log(1,5)', true, vars, {}).at(0, 0) - Math.log10(1.5)) < 1e-12, 'graphed: log(8; 2) where a comma is the decimal, log(1,5) of 1.5');
+        check(Engine.named('f(t) = t^2') === 'f' && ['a(n) = 2n', 'r(t) = 2', 'f(t) = t x', 'y = t', '(t, t^2)'].every(function (t) { return Engine.ofX(t) === t; }) &&
+            !!Engine.sequence('a(n) = 2n', false, vars, {}) && !!Engine.plane('r(t) = 2cos(t)', false, vars, {}), 'graphed: f(t) is named f; a sequence, a polar curve and a slider t stay');
         // a list as its numbers, the names of lists and points of other boxes, chances, and the text of points
         [['mean([1,2,3])', 0, 2], ['median([1,2,3,10])', 0, 2.5], ['stdev([1,2,3,4])', 0, Math.sqrt(5 / 3)], ['stdevp([1,2,3,4])', 0, Math.sqrt(1.25)], ['total([1...100])', 0, 5050],
             ['length([5,6,7])', 0, 3], ['max([1,2,3])', 0, 3], ['mean(1,2,x)', 6, 3], ['tdist(5)', 1, 0.2196797973509806]].forEach(function (c) {

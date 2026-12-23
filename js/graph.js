@@ -777,7 +777,7 @@
             // wherever they are: each time round, the boxes that can be read now; what is left at the
             // end uses a name not made, or one made of itself. A name given twice is of the first box
             function readGraph(typing) {
-                var letters = [], texts = graphInputs.map(function (box, i) { return i < graphCount ? box.value.trim() : ''; }),
+                var letters = [], texts = graphInputs.map(function (box, i) { return i < graphCount ? CalcEngine.ofX(box.value).trim() : ''; }), // f(t) = t^2 as f(x) = x^2
                     names = texts.map(CalcEngine.named), defs = {}, read = [], left = [], more = true;
                 graphRels = [];
                 graphPlanes = [];
