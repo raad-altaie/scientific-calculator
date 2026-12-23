@@ -930,7 +930,7 @@
             '.calc-graph-fn > .calc-graph-swatch, .calc-graph-fn > .calc-graph-style, ' +
             '.calc-sto, .calc-var-btn, .calc-fx-phys, input, textarea, ' +
             '.calc-stats-chart, .calc-hist, .calc-find-btn, .calc-past-export, .calc-past-new, .calc-notes-undo-btn, .calc-notes-undo-x, .calc-note-local, .calc-note-synced, .calc-note-pinbtn, .calc-note-btn, .calc-past-clear, .calc-past-close, .calc-past-btn, .calc-past-del, .calc-past-unit, .calc-help, .calc-open-big, ' +
-            '.calc-notes-tab, .calc-solve .calc-solve-tab, .calc-chem .calc-solve-tab, .calc-stats .calc-solve-tab, .calc-phys .calc-solve-tab, .calc-bio .calc-solve-tab, .calc-stats-fitpick, .calc-chem [data-pt], .calc-sv-opt, .calc-sv-copy, .calc-f-copy, .calc-sv-example, .calc-sv-reset, .calc-sv-boxes .calc-sv-sym, .calc-sv-band') || letterIn(target);
+            '.calc-notes-tab, .calc-solve .calc-solve-tab, .calc-chem .calc-solve-tab, .calc-stats .calc-solve-tab, .calc-phys .calc-solve-tab, .calc-bio .calc-solve-tab, .calc-stats-fitpick, .calc-chem [data-pt], .calc-sv-opt, .calc-sv-copy, .calc-f-copy, .calc-sv-example, .calc-fx-example, .calc-sv-reset, .calc-sv-boxes .calc-sv-sym, .calc-sv-band') || letterIn(target);
         if (key === tipKey) return;
         hideTip();
         tipKey = key;
@@ -1087,6 +1087,7 @@
             info = fxItems.constants[+el.parentNode.dataset.i].item;
             return { t: info.t, d: info.d, html: constantValue(info), text: local(info.v), put: true };
         }
+        if (el.classList.contains('calc-fx-answer')) return row && { t: row.t, html: '<span dir="ltr">' + row.html + '</span>', text: local(row.v), put: true }; // of a formula
         if (el.classList.contains('calc-stats-tile')) {
             value = statsNow[el.dataset.k];
             info = CalcTips[(statsTab === 'pairs' ? 'pairs ' : 'stats ') + el.dataset.k];
@@ -1157,7 +1158,7 @@
 
     // the pointer on target: its result's tip, or the tip shown kept, or let go
     function peekAt(target) {
-        var el = target.closest('.calc-sv-cell, .calc-sv-tile, .calc-stats-tile, .calc-fx-row'); // a number of a matrix its own
+        var el = target.closest('.calc-sv-cell, .calc-sv-tile, .calc-stats-tile, .calc-fx-answer, .calc-fx-row'); // a number of a matrix its own
         // its result drawn again under it, as a value set in a box with no key: its tip goes at once, its value gone with it
         if (!peek.hidden && peekTile && !document.contains(peekTile)) hidePeek();
         if (target.closest('.calc-pt-unit, .calc-past-btn')) el = null; // its unit, and Insert and Copy of a constant, have the tip of a key
@@ -1589,7 +1590,7 @@
         if (panel === notesPanel) return notesPart.menuItems(el); // a note of the list
 
         // a result of a card with a value, or a number of a matrix, as its tip has it: of the converter, with its unit as well
-        if ((row = el.closest('.calc-sv-cell') || el.closest('.calc-sv-tile')) && (part = peekOf(row)) && part.put) {
+        if ((row = el.closest('.calc-sv-cell') || el.closest('.calc-sv-tile') || el.closest('.calc-fx-answer')) && (part = peekOf(row)) && part.put) {
             k = part.v !== undefined ? part.v : row.row ? row.row.v : +row.dataset.v; // an element's fact has no row, its v from its peek
             return [
                 [tr('Copy'), function () { copy(part.text); }],
@@ -1631,7 +1632,7 @@
             }
             return [
                 [tr('Copy'), function () { copy(formulaText(k.f)); }],
-                row.classList.contains('calc-on') ? [tr('Insert'), function () { insertFormula(row); }] :
+                row.classList.contains('calc-on') ? [tr('Insert equation'), function () { insertFormula(row); }] :
                     [tr('Open'), function () { openFormula(row); }]
             ];
         }
@@ -1827,6 +1828,7 @@
 
     // what the letters hold changed: their list shows it, and a graph with a letter is drawn again
     function lettersChanged() {
+        if (fx.classList.contains('calc-open')) fxAnswer(); // a letter in the boxes of the formula open
         if (past.classList.contains('calc-open') && pastTab === 'vars') renderPastTab();
         if (graphInputs.some(function (box, i) { return i < graphPart.graphCount && /[A-J]/.test(box.value); })) readGraph();
         if (conv.classList.contains('calc-open') && convTab === 'units') unitCards.run(); // a value of A, converted again
@@ -2782,6 +2784,7 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
     // a formula opens its letters, or closes them; a constant is put in by its Insert, or that of its tip or menu
     fxList.addEventListener('click', function (e) {
         var row = e.target.closest('.calc-fx-row'), item = row && row.parentNode, button = e.target.closest('.calc-fx-btns .calc-past-btn'), k;
+        if (e.target.closest('.calc-fx-answer')) return putAnswer(e.target.closest('.calc-fx-answer')); // from Insert of its tip, or a touch
         if (e.target.closest('.calc-f-copy')) return copyFormula(e.target.closest('.calc-f-copy')); // it stays open
         if (button && item && fxTab === 'constants') { // its own Insert and Copy, as the history's: Copy its value, as Copy of its menu
             k = fxItems.constants[+item.dataset.i].item;
@@ -2791,6 +2794,7 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         }
         if (!item) {
             if (e.target.closest('.calc-sv-reset')) resetFormula(e.target.closest('.calc-fx-form'));
+            if (e.target.closest('.calc-fx-example')) formulaExample(e.target.closest('.calc-fx-item'));
             if (e.target.closest('.calc-fx-insert')) insertFormula(e.target.closest('.calc-fx-item'));
             if (e.target.closest('.calc-fx-phys')) formulaInPhysics(e.target.closest('.calc-fx-item'), e.target.closest('.calc-fx-bio') ? 'bio' : e.target.closest('.calc-fx-fin') ? 'solve' : 'phys');
             return;
@@ -2846,16 +2850,17 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         e.target.classList.remove('calc-bad');
         fxNote(note, null); // a value changed: the usual note again
         fxResetShown(e.target.closest('.calc-fx-form'));
+        fxAnswer(true);
     }, false);
 
-    // A formula's note: an error (html) at the top, over the boxes, as every card has it; null, its usual note, under
-    // them beside Insert
+    // A formula's note: an error (html) at the top, over the boxes, as every card has it; null, its usual note, over
+    // them beside Reset
     function fxNote(note, html) {
         var form = note.closest('.calc-fx-form');
         note.classList.toggle('calc-fx-warn', html !== null);
         note.innerHTML = html === null ? note.dataset.usual : tr(html);
         if (CalcLang.rtl) ltrRuns(note); // its maths left to right in the Arabic
-        if (html === null) form.querySelector('.calc-fx-actions').insertBefore(note, form.querySelector('.calc-fx-btns'));
+        if (html === null) form.querySelector('.calc-sv-top').insertBefore(note, form.querySelector('.calc-sv-reset'));
         else form.insertBefore(note, form.querySelector('.calc-fx-fields'));
     }
 
@@ -2873,7 +2878,77 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         });
         fxNote(note, null);
         fxResetShown(form);
+        fxAnswer();
         focusBox(form.querySelector('.calc-fx-fields input'));
+    }
+
+    // the usual note of a formula: the unit its angles are taken in
+    function fxUsual(f) {
+        return f.deg ? tr('Angles in {v}, the unit in use.', { v: tr(unitWord()) }) : '';
+    }
+
+    // The answer of the formula open, in the bar under its boxes once all are filled, worked out as they are typed in and again as
+    // the unit of angles, the number format or a variable changes: c = 5, with its unit; or, quietly, why there is none.
+    // Nothing while a box is empty or half typed. Example only while all of them are empty.
+    // typed: as it comes, the list scrolls to it if need be
+    function fxAnswer(typed) {
+        var form = fxList.querySelector('.calc-fx-form'), was, f, note, box, inputs, s, trial, x, shown, unit, name;
+        if (!form) return;
+        f = fxItems.formulas[+form.parentNode.dataset.i].item;
+        note = form.querySelector('.calc-fx-note');
+        box = form.querySelector('.calc-fx-answer');
+        inputs = [].map.call(form.querySelectorAll('.calc-fx-fields input'), boxValue);
+        if (note.dataset.usual !== fxUsual(f)) { // Deg, Rad or Grad pressed beside it
+            note.dataset.usual = fxUsual(f);
+            if (!note.classList.contains('calc-fx-warn')) fxNote(note, null);
+        }
+        form.querySelector('.calc-fx-example').hidden = inputs.some(function (v) { return v.trim(); });
+        was = !box.hidden;
+        box.hidden = true;
+        box.row = null; // what its tip shows (peekOf)
+        form.querySelector('.calc-fx-insert').classList.toggle('calc-off', inputs.some(function (v) { return !v.trim(); })); // grey till all are filled; a click says which are not
+        s = CalcFormulas.fill(f, inputs, deg);
+        trial = new CalcEngine();
+        if (s === null || !trial.paste(s, deg, true)) return; // whole: a box with - alone is no number yet, not 10 of 10*(-)
+        if (!trial.error) trial.press('=', deg);
+        box.classList.toggle('calc-none', !!trial.error);
+        if (trial.error) {
+            if (note.classList.contains('calc-fx-warn')) return; // Insert has said it, over the boxes
+            box.innerHTML = '<span class="calc-fx-is">' + tr(CalcFormulas.why(f, inputs)) + '</span>';
+            if (CalcLang.rtl) ltrRuns(box.firstChild);
+            box.hidden = false;
+            return;
+        }
+        x = +(+trial.value).toPrecision(13);
+        shown = f.u === 'money' && (!x || Math.abs(x) >= 0.01) ? placesValue(x, 2) :
+            shownResult({ value: String(x), frac: fracMode, dms: dmsMode && f.u === 'angle' }, String(x));
+        unit = f.u === 'money' || (f.u === 'angle' && dmsMode) ? '' : f.u === 'angle' ? ['rad', '°', 'grad'][deg] : f.u || '';
+        name = f.f.split(/ [=≈] /);
+        box.innerHTML = '<span class="calc-fx-is" dir="ltr"><span class="calc-fx-not">' + (name.length > 1 ? name[0] + (f.f.indexOf(' ≈ ') > -1 ? ' ≈ ' : ' = ') : '= ') +
+            '</span><b>' + shown.html.replace(/^-/, '−') + '</b>' + (unit ? '<span class="calc-fx-not">' + (unit === '°' ? '' : ' ') + unit + '</span>' : '') + '</span>';
+        box.row = { t: f.t, v: x, unit: unit, html: box.firstChild.innerHTML };
+        box.hidden = false;
+        if (typed && !was) box.parentNode.scrollIntoView({ block: 'nearest' });
+    }
+
+    // the answer put into the equation as a number, as a constant is
+    function putAnswer(box) {
+        if (box.row && mayPut()) putConstant(box.row);
+    }
+
+    // Example: the one of the formula's tip typed in its boxes, its angles in the unit in use
+    function formulaExample(item) {
+        var f = fxItems.formulas[+item.dataset.i].item, form = item.querySelector('.calc-fx-form'), inputs = form.querySelectorAll('.calc-fx-fields input');
+        [].forEach.call(inputs, function (input, i) {
+            var x = f.ex[0][i];
+            if (f.deg && /angle/.test(f.v[i][2])) x = +(deg === 1 ? x : deg === 2 ? x * 10 / 9 : x * Math.PI / 180).toPrecision(15); // π/3 to 13 digits would give 24.99999999998, not 25
+            input.value = local(x);
+            input.classList.remove('calc-bad');
+        });
+        fxNote(form.querySelector('.calc-fx-note'), null);
+        fxResetShown(form);
+        if (focusBox(inputs[0])) inputs[0].select();
+        fxAnswer(true);
     }
 
     // Enter in the search takes the first one found; in a letter it goes on
@@ -3065,24 +3140,24 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         form.className = 'calc-fx-form';
         form.innerHTML = '<div class="calc-sv-side-head"><span class="calc-sv-side-name">' + fxIcon(f) + tr(f.t) + '</span>' + item.querySelector('.calc-fx-f').outerHTML + // beside the list, at its top
             '<p class="calc-sv-side-d">' + tr(f.d) + '</p></div>' +
-            '<div class="calc-sv-top"><span class="calc-sv-reset" role="button" hidden>' + tr('Reset') + RESET_ICON + '</span></div>' + // as the cards of the other panels have
+            '<div class="calc-sv-top"><span class="calc-fx-note">' + fxUsual(f) + '</span><span class="calc-sv-reset" role="button" hidden>' + tr('Reset') + RESET_ICON + '</span></div>' + // Reset as the cards of the other panels have it, the unit of angles beside it
             '<div class="calc-fx-fields">' + f.v.map(function (v) {
             return '<label class="calc-fx-var"><span class="calc-fx-sym">' + v[1] + '</span>' +
                 // a keyboard with letters, for A to J as well as numbers
                 '<input type="text" autocapitalize="characters" spellcheck="false" autocomplete="off" maxlength="40" placeholder="' +
                 tr(v[2]) + '"></label>';
-        }).join('') + '</div><div class="calc-fx-actions"><span class="calc-fx-note">' +
-            (f.deg ? tr(['Angles in radians, the unit in use', 'Angles in degrees, the unit in use', 'Angles in gradians, the unit in use'][deg]) : '') +
-            '</span><span class="calc-fx-btns">' + (f.p && !physButton.hidden ? '<span class="calc-fx-phys" role="button">' + tr('In Physics') + '</span>' : '') + (f.b && !bioButton.hidden ? '<span class="calc-fx-phys calc-fx-bio" role="button">' + tr('In Biology') + '</span>' : '') + // its card of the Physics panel, beside Insert
+        }).join('') + '</div><div class="calc-fx-actions"><span class="calc-fx-example" role="button" hidden>' + tr('Example') + '</span>' + // a bar at the bottom: the answer, Example in its place while the boxes are empty, then the buttons
+            '<div class="calc-fx-answer" aria-live="polite" hidden></div><span class="calc-fx-btns">' + (f.p && !physButton.hidden ? '<span class="calc-fx-phys" role="button">' + tr('In Physics') + '</span>' : '') + (f.b && !bioButton.hidden ? '<span class="calc-fx-phys calc-fx-bio" role="button">' + tr('In Biology') + '</span>' : '') + // its card of the Physics panel, beside Insert
             (f.fin && !solveButton.hidden ? '<span class="calc-fx-phys calc-fx-fin" role="button">' + tr('In Finance') + '</span>' : '') + // of money, its card of the solver's Finance tab
-            '<span class="calc-fx-insert">' + tr('Insert') + insertIcon() + '</span></span></div>';
+            '<span class="calc-fx-insert">' + tr('Insert equation') + insertIcon() + '</span></span></div>';
         item.classList.add('calc-on');
-        form.querySelector('.calc-fx-note').dataset.usual = form.querySelector('.calc-fx-note').innerHTML;
+        form.querySelector('.calc-fx-note').dataset.usual = fxUsual(f);
         first = form.querySelector('input');
         if (!engine.edit && !engine.error && (engine.done || engine.plain()) && +engine.value) {
             first.value = local(+(+engine.value).toPrecision(13));
         }
         fxResetShown(form);
+        fxAnswer();
         if (!quiet && focusBox(first)) first.select();
         item.firstChild.scrollIntoView({ block: 'nearest' }); // its row: beside the list, the card itself is not in it
     }
@@ -3111,17 +3186,19 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         inputs.forEach(function (input) {
             input.classList.toggle('calc-bad', !input.value.trim());
         });
-        if (s !== null && trial.paste(s, deg) && (trial.error || (trial.press('=', deg), trial.error))) {
+        read = s === null || trial.paste(s, deg, true); // whole, or a box with - alone would put in the number before it
+        if (s !== null && read && (trial.error || (trial.press('=', deg), trial.error))) {
             fxNote(note, CalcFormulas.why(f, inputs.map(boxValue)));
+            fxAnswer(); // said once, over the boxes
             return;
         }
         if (s !== null && (engine.edit || !(engine.done || engine.error || engine.plain()))) s = '(' + s + ')';
         engine.comma = false; // the formula is written with points, whatever the decimal mark shown: 1.234 is not 1234
-        read = s === null || engine.paste(s, deg);
+        read = read && (s === null || engine.paste(s, deg, true, s.indexOf('/') > -1)); // its divisions drawn as in the formula, a/b on or not
         engine.comma = CalcEngine.comma(fmt.group);
         if (!read) {
-            inputs.forEach(function (input) { // the calculator could not read it: the boxes that are not a plain number
-                input.classList.toggle('calc-bad', !/^\s*-?(\d+\.?\d*|\.\d+)\s*$/.test(boxValue(input)));
+            inputs.forEach(function (input) { // the calculator could not read it: the boxes it cannot read, not one of A or 2A
+                input.classList.toggle('calc-bad', !new CalcEngine().paste(boxValue(input), deg, true));
             });
             s = null;
         }
@@ -3182,6 +3259,7 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         if (el.classList.contains('calc-past-close')) return CalcTips['formulas close'];
         if (el.classList.contains('calc-fx-phys')) return CalcTips[el.classList.contains('calc-fx-bio') ? 'formula biology' : el.classList.contains('calc-fx-fin') ? 'formula finance' : 'formula physics'];
         if (el.classList.contains('calc-sv-reset')) return CalcTips['card reset'];
+        if (el.classList.contains('calc-fx-example')) return CalcTips['card example'];
         if (el.classList.contains('calc-f-copy')) return CalcTips['formula copy'];
         if (el.classList.contains('calc-past-btn')) return CalcTips['constant ' + el.dataset.act]; // Insert and Copy of a constant, as the history's
         if (!el.classList.contains('calc-fx-row')) return null;
@@ -6095,7 +6173,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         pastShown = { list: engine.past, n: n, last: engine.past[n - 1], mode: shownMode() };
         pastList.textContent = '';
         for (i = n; i--;) {
-            p = engine.pastLine(i, !!engine.past[i].frac); // shown as it was done: fractions, or decimals
+            p = engine.pastLine(i, !!(engine.past[i].frac || engine.past[i].drawn)); // shown as it was done: fractions, or decimals
             row = document.createElement('div');
             row.className = 'calc-past-row';
             row.dataset.i = i;
@@ -6192,6 +6270,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         if (!ok) return;
         if (whole && UNITS.indexOf(unit) > -1) setUnit(UNITS.indexOf(unit)); // shows its unit
         if (whole && !!engine.past[i].frac !== fracMode) toggleFraction(); // and its fractions, or decimals
+        if (whole && engine.past[i].drawn) engine.drawFractions(); // or its line alone with them
         if (whole && !!engine.past[i].dms !== dmsMode) toggleDms(); // or degrees, minutes and seconds
         keyBoard['AC'].children[0].firstChild.data = 'C';
         showPast(false);
@@ -6566,7 +6645,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         return true;
     }
 
-    // Esc, and close in the panel's own window: popped out, it pops in; its own window closes
+    // Esc: popped out, it pops in; its own window goes to its Calculator tab (popup.js)
     function panelIn() {
         if (panelAlone) ask('panel-close'); else panelBig(bigPanel, false);
     }
@@ -6639,7 +6718,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
             if (panelAlone === p.key) return popIn(p.key);
             panelBig(p.panel, bigPanel !== p.panel);
         }, false);
-        // in its own window, close closes the window: before the panel's own close
+        // in its own window, close goes to its Calculator tab (popup.js): before the panel's own close
         p.panel.querySelector('.calc-past-close').addEventListener('click', function (e) {
             if (panelAlone !== p.key) return;
             e.stopImmediatePropagation();
@@ -6861,25 +6940,25 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         goMark();
     }, false);
 
-    // there, pop in and close at the top right, as every tool's: pop in brings the calculator back where it was
-    // popped out from, the popup or the detached window, and this window closes; close closes it. On the website,
-    // pop in shows the calculator as in Standard mode (app.js)
+    // there, pop in at the top right, as every tool's, and no close, as there is no tool to close: pop in brings the calculator back where it was
+    // popped out from, the popup or the detached window, and this window closes. The website
+    // has none (site.css)
     (function (acts) {
-        function press(button) {
+        function press() {
             hideTip();
             saveState();
-            ask(button.classList.contains('calc-home-in') ? 'pop-in' : 'home-close');
+            ask('pop-in');
         }
         acts.addEventListener('click', function (e) {
             var button = e.target.closest('.calc-home-acts > span');
-            if (button && home) press(button);
+            if (button && home) press();
         }, false);
         acts.addEventListener('keydown', function (e) {
             var button = e.target.closest('.calc-home-acts > span');
             if (!button || !home || (e.key !== 'Enter' && e.key !== ' ')) return;
             e.preventDefault();
             e.stopPropagation();
-            press(button);
+            press();
         }, false);
     })(root.parentNode.querySelector('.calc-home-acts'));
 
@@ -7923,10 +8002,11 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
     }
 
     function refresh() {
-        var eq = engine.equation(fracMode), view;
+        var eq = engine.equation(engine.stacks()), view;
 
         remember();
 
+        if (fx.classList.contains('calc-open')) fxAnswer(); // of the formula open, beside the calculator
         graphRender(); // a curve of sin x follows the unit, and the plot's and the table's numbers the format
 
         if (fmt.group && !engine.edit) eq = CalcEngine.group(eq, fmt.group);
@@ -7951,7 +8031,7 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         logline.innerHTML = !engine.edit && (engine.error || engine.done) ? eq : '';
         mem.textContent = engine.memory ? 'M' : '';
         fracMark.textContent = fracMode ? 'FRAC' : dmsMode ? 'DMS' : '';
-        logline.classList.toggle('calc-log-low', !fracMode); // no fractions in it: lower, nearer the result
+        logline.classList.toggle('calc-log-low', !engine.stacks()); // no fractions in it: lower, nearer the result
         keyBoard['a/b'].classList.toggle('calc-lit', fracMode); // a red dot on the key of the mode that is on
         keyBoard['°′″'].classList.toggle('calc-lit', dmsMode);
         exportShown(); // and its export, which has nothing to export before

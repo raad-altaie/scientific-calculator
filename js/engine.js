@@ -1273,27 +1273,29 @@
     function termOf(n, k) {
         if (n.v === 'x' || Math.abs(k) > 500) return n.arg;
         n.settled = n.settled || {};
-        return n.settled[k] || (n.settled[k] = settle(n.arg, n.v, k));
+        return n.settled[k] || (n.settled[k] = settle(n.arg, function (v) { return v === n.v ? k : undefined; }));
     }
 
-    function settle(n, letter, k) {
+    // n with what stays the same worked out: of gives the value of a letter, undefined for one that may change; with deg,
+    // the unit of angles, a function of an angle that stays too, as cos(62a) of a curve of t while a stays
+    function settle(n, of, deg) {
         var out, v;
-        if (n.t === 'group') return settle(n.arg, letter, k);
+        if (n.t === 'group') return settle(n.arg, of, deg);
         if (n.t === 'const') {
-            if (n.p) return n.v === letter ? { t: 'num', v: k } : n;
+            if (n.p) return isFinite(v = of(n.v)) ? { t: 'num', v: v } : n;
             return /^[πτe]$/.test(n.v) ? { t: 'num', v: valueAt(n, 0, 0) } : n;
         }
         if (!/^(neg|fn|post|bin)$/.test(n.t)) return n;
         out = Object.assign({}, n);
         if (n.t === 'bin') {
-            out.l = settle(n.l, letter, k);
-            out.r = settle(n.r, letter, k);
+            out.l = settle(n.l, of, deg);
+            out.r = settle(n.r, of, deg);
             if (out.l.t !== 'num' || out.r.t !== 'num') return out;
         } else {
-            out.arg = settle(n.arg, letter, k);
-            if (out.arg.t !== 'num' || n.t !== 'neg' && ANGLE.test(n.key)) return out;
+            out.arg = settle(n.arg, of, deg);
+            if (out.arg.t !== 'num' || n.t !== 'neg' && deg === undefined && ANGLE.test(n.key)) return out;
         }
-        v = valueAt(out, 0, 0);
+        v = valueAt(out, 0, deg || 0);
         return isFinite(v) ? { t: 'num', v: v } : out;
     }
 
@@ -2996,7 +2998,7 @@
     // or param; letters and angles as of graph. In the comma's place a ; with the comma in use
     function plane(text, comma, vars, defs) {
         var s = String(text).trim().replace(/θ|theta/gi, 't'), mark = comma ? ';' : /[,;]/, ends = /\{([^{}]*)\}\s*$/.exec(s),
-            letters = [], polar = /^r\s*(\(\s*t\s*\))?\s*=/i.exec(s), parts, trees, found = false, range, moves = false, full = [2 * PI, 360, 400], each = members(s, comma);
+            letters = [], polar = /^r\s*(\(\s*t\s*\))?\s*=/i.exec(s), parts, trees, found = false, range, moves = false, full = [2 * PI, 360, 400], each = members(s, comma), settled = null;
         if (each) return inTurn(each.map(function (t) { return plane(t, comma, vars, defs); }));
         if (s.length > MAX_PASTE) return null;
         if (ends) {
@@ -3030,12 +3032,23 @@
             return tree;
         });
         if (!trees.every(Boolean) || !found && !polar) return null; // r = 2 is a circle, the same at every angle
+        // the trees with the sliders' letters at their values now: found again only as one of them or the unit changes
+        function now(deg) {
+            var k, same = settled && settled.deg === deg;
+            for (k = 0; same && k < letters.length; k++) same = settled.at[k] === (vars && vars[letters[k]]);
+            if (same) return settled.trees;
+            settled = { deg: deg, at: letters.map(function (v) { return vars && vars[v]; }) };
+            settled.trees = trees.map(function (tree) {
+                return settle(tree, function (v) { return vars && typeof vars[v] === 'number' ? vars[v] : 1; }, deg || 0);
+            });
+            return settled.trees;
+        }
         return {
             kind: polar ? 'polar' : 'param',
             at: function (t, deg) {
                 var r;
-                if (!polar) return [valueAt(trees[0], t, deg, false, vars), valueAt(trees[1], t, deg, false, vars)];
-                r = valueAt(trees[0], t, deg, false, vars);
+                if (!polar) return [valueAt(now(deg)[0], t, deg, false, vars), valueAt(now(deg)[1], t, deg, false, vars)];
+                r = valueAt(now(deg)[0], t, deg, false, vars);
                 t *= 2 * PI / full[deg || 0];
                 return [r * Math.cos(t), r * Math.sin(t)];
             },
@@ -3056,10 +3069,10 @@
                     return s && t && reachOf({ t: 'bin', op: '×', l: { t: 'r', r: s }, r: { t: 'r', r: t } });
                 }
                 if (!polar) {
-                    r = [of(trees[0], u0, u1, deg), of(trees[1], u0, u1, deg)];
+                    r = [of(now(deg)[0], u0, u1, deg), of(now(deg)[1], u0, u1, deg)];
                     return r[0] && r[1] ? r : null;
                 }
-                r = of(trees[0], u0, u1, deg);
+                r = of(now(deg)[0], u0, u1, deg);
                 k = 2 * PI / full[deg || 0];
                 turn = { t: 'const', v: 'x' };
                 r = [times(r, of({ t: 'fn', key: 'cos', arg: turn, deg: 0 }, u0 * k, u1 * k, 0)), times(r, of({ t: 'fn', key: 'sin', arg: turn, deg: 0 }, u0 * k, u1 * k, 0))];
@@ -3069,8 +3082,8 @@
             slopes: function (u0, u1, deg) {
                 var k = 2 * PI / full[deg || 0], turn = { t: 'bin', op: '×', l: { t: 'const', v: 'x' }, r: { t: 'num', v: k } }, r;
                 r = (polar ? ['cos', 'sin'].map(function (key) {
-                    return { t: 'bin', op: '×', l: trees[0], r: { t: 'fn', key: key, arg: turn, deg: 0 } };
-                }) : trees).map(function (tree) { return slopeReachOf(tree, u0, u1, deg, vars); });
+                    return { t: 'bin', op: '×', l: now(deg)[0], r: { t: 'fn', key: key, arg: turn, deg: 0 } };
+                }) : now(deg)).map(function (tree) { return slopeReachOf(tree, u0, u1, deg, vars); });
                 return r.every(function (s) { return s && s[2] && isFinite(s[0]) && isFinite(s[1]); }) ? r : null;
             },
             angles: trees.some(angular),
@@ -5738,6 +5751,9 @@
             drawRow(p.b[k], sub, e) + '</span>';
     }
 
+    // a part of a fraction that needs brackets where it is written with a slash, in another fraction (style.css): (6 – 2)/(4 – 1)
+    var SUM = ' class="calc-sum"';
+
     function drawPiece(p, path, i, e) {
         var body;
         function box(k) {
@@ -5758,7 +5774,7 @@
         else if (p.s === 'pow') body = '<sup>' + box(0) + '</sup>';
         else if (p.s === 'logb') body = 'log<sub>' + box(0) + '</sub>' + paren(1);
         else if (p.s === 'tpl') body = kept(0) + (p.k === 'EE' ? 'ᴇ' : ' ' + p.k + ' ') + kept(1);
-        else if (p.s === 'frac') body = '<span class="calc-fr"><span>' + box(0) + '</span><span>' + box(1) + '</span></span>';
+        else if (p.s === 'frac') body = '<span class="calc-fr"><span' + (summed(p.b[0]) ? SUM : '') + '>' + box(0) + '</span><span' + (compound(p.b[1]) ? SUM : '') + '>' + box(1) + '</span></span>';
         else body = kept(0);
         return '<span data-e="' + pathKey(path) + '|' + i + '">' + body + '</span>';
     }
@@ -6042,7 +6058,7 @@
         this.vars = stored; // the letters A to J, by name
         this.memory = 0;
         this.ans = 0; // the last result, for the Ans key
-        this.past = []; // finished calculations, oldest first: { node, value, frac: 1 if done in fraction mode, dms: 1 in °′″ }
+        this.past = []; // finished calculations, oldest first: { node, value, frac: 1 if done in fraction mode, dms: 1 in °′″, drawn: 1 if only drawn with its fractions }
         this.fraction = false; // fraction mode is on: set by the display, kept with each calculation in the history
         this.dms = false; // results are shown in degrees, minutes and seconds: the same
         this.fnFirst = true; // function keys go before their number, tan 45; off only while pasted text is typed in
@@ -6062,12 +6078,18 @@
         this.history = []; // earlier states of the calculation in progress, for DEL
         this.edit = null; // while the cursor is inside the equation: { list: pieces, at: cursor }
         this.failedEdit = null; // the pieces of the equation that failed, to edit it
+        this.drawn = false; // this line's divisions are drawn as fractions out of fraction mode too, as a formula put in is; its result a decimal
+    };
+
+    // the line has its divisions drawn as fractions: in fraction mode, or of its own
+    Engine.prototype.stacks = function () {
+        return this.fraction || this.drawn;
     };
 
     Engine.prototype.snapshot = function () {
         return JSON.stringify({
             levels: this.levels, value: this.value, entry: this.entry, node: this.node,
-            done: this.done, to: this.to, error: this.error, failed: this.failed, edit: this.edit, failedEdit: this.failedEdit
+            done: this.done, to: this.to, error: this.error, failed: this.failed, edit: this.edit, failedEdit: this.failedEdit, drawn: this.drawn
         });
     };
 
@@ -6088,6 +6110,7 @@
         this.edit = s.edit && Array.isArray(s.edit.list) && s.edit.list.length ? s.edit : null;
         if (this.edit) fixEdit(this.edit);
         this.failedEdit = Array.isArray(s.failedEdit) ? s.failedEdit : null;
+        this.drawn = s.drawn === true;
     };
 
     Engine.prototype.save = function () {
@@ -6147,6 +6170,7 @@
     Engine.prototype.pastEntry = function () {
         var entry = { node: this.done, value: this.value }, vars = lettersNow(this.done);
         if (this.fraction) entry.frac = 1; // shown as it was: fractions, or decimals
+        else if (this.drawn && /"op":"÷"/.test(JSON.stringify(this.done))) entry.drawn = 1; // or its line alone with fractions
         if (this.dms) entry.dms = 1; // or degrees, minutes and seconds
         if (vars) entry.vars = vars;
         return entry;
@@ -6216,6 +6240,7 @@
         var p = this.past[i], snap = this.snapshot(), hist = this.history.slice();
         if (!p) return false;
         this.reset();
+        this.drawn = !!p.drawn;
         if (this.type(typable(p.node), deg) && !this.error) return true;
         this.restore(snap);
         this.history = hist;
@@ -6316,6 +6341,7 @@
             old = lineOf(snap);
             if (old !== null && old !== line) { // skips states that look the same
                 this.restore(snap);
+                if (!this.edit && !this.tree()) this.drawn = false; // all of it taken back: the next line is drawn as the mode is
                 return true;
             }
         }
@@ -6324,6 +6350,7 @@
         if (!/\d/.test(this.value)) {
             this.value = '0';
             this.entry = 'fresh';
+            if (!this.tree()) this.drawn = false;
         }
         return true;
     };
@@ -6531,8 +6558,8 @@
     };
 
     Engine.prototype.fail = function () {
-        var line = this.equation(this.fraction), node = this.done || this.tree(), // drawn as its pieces are kept, a click finding them
-            list = this.edit ? this.edit.list : node ? piecesOf(node, this.fraction) : [];
+        var line = this.equation(this.stacks()), node = this.done || this.tree(), // drawn as its pieces are kept, a click finding them
+            list = this.edit ? this.edit.list : node ? piecesOf(node, this.stacks()) : [];
         this.edit = null;
         this.failedEdit = list; // so the cursor can go into it and fix it
         this.levels = [newLevel()];
@@ -6545,7 +6572,7 @@
     };
 
     Engine.prototype.press = function (key, deg) {
-        var snap, first, hist, made = this.made;
+        var snap, first, hist, made = this.made, over;
         this.to = ''; // a result stored says so only till the next key
         this.made = null;
         if (made && wraps(key) && made.line === JSON.stringify(this.edit) && wrapOver(this, key, made.from, made.to)) return true;
@@ -6590,10 +6617,12 @@
         }
         snap = this.snapshot();
         first = this.fnFirst && leads(key, this.entry);
+        over = this.done || this.error;
         if (!this.apply(key, deg)) {
             this.restore(snap);
             return false;
         }
+        if ((over && !this.done) || (!this.typing && !this.tree())) this.drawn = false; // another line begins, or C took all of it: drawn as the mode is
         if (!isFinite(+this.value)) this.fail();
         else if (key === '=' && this.done) this.keep(); // the result, in the history
         this.track(snap, first ? '(' : key); // tan( is taken back as a bracket is
@@ -6695,8 +6724,8 @@
     };
 
     // a number replaces the displayed one; an equation is entered in its place.
-    // whole: only a number or an equation, not the number a text starts with
-    Engine.prototype.paste = function (str, deg, whole) {
+    // whole: only a number or an equation, not the number a text starts with; drawn: its line drawn with its fractions
+    Engine.prototype.paste = function (str, deg, whole, drawn) {
         var s = separators(money(String(str)).trim(), this.comma), n, tree, snap, hist, equals, add, row, tail = 0, e = this.edit,
             to = /\s*→\s*([A-J])\s*$/.exec(s); // 5 + 3 → A, as the history copies it: stored in A again
         if (to) s = s.slice(0, to.index);
@@ -6714,6 +6743,7 @@
             if (rowSize(e.list) + rowSize(add) > MAX_EDIT) return false;
             Array.prototype.splice.apply(row, [e.at, 0].concat(add));
             e.at += add.length - tail;
+            if (drawn) this.drawFractions();
             return true;
         }
         if (/^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(s)) { // 1e2 and 1E2 alike
@@ -6726,6 +6756,14 @@
                 snap = this.snapshot();
                 hist = this.history.slice();
                 if (this.entry !== 'fresh') this.press('C');
+                if (drawn) { // before its keys, so DEL goes back through it as it is
+                    if (this.error) { // or its first key would begin a line of the usual look
+                        this.error = false;
+                        this.failed = '';
+                        this.failedEdit = null;
+                    }
+                    this.drawn = true;
+                }
                 if (this.type(tree, deg)) {
                     if (to && !this.error) this.store(to[1], deg);
                     else if (equals && !this.error) this.press('=', deg);
@@ -6749,6 +6787,7 @@
         if (!isFinite(n)) return false;
         if (this.edit) return this.insertPiece({ p: [{ t: 'num', v: String(n), whole: true }] });
         snap = this.snapshot();
+        if (this.done || this.error) this.drawn = false;
         this.error = false;
         this.failed = '';
         this.value = String(n);
@@ -6819,7 +6858,7 @@
         var node, list;
         if (this.edit) return true;
         if (this.error) list = JSON.parse(JSON.stringify(this.failedEdit || []));
-        else list = ((node = this.done || this.tree())) ? piecesOf(node, this.fraction) : [];
+        else list = ((node = this.done || this.tree())) ? piecesOf(node, this.stacks()) : [];
         if (!list.length || (list.length === 1 && !list[0].s && list[0].p[0].whole)) return false;
         this.edit = { list: list, path: [], at: list.length };
         openCursor(this.edit);
@@ -6838,15 +6877,16 @@
     // the line as it is entered so far, as a tree to edit, for a key that makes a template.
     // After a result a new line starts; x√y, yˣ and logᵧ take the result as their number
     Engine.prototype.liveEdit = function (key) {
-        var node, list = [];
+        var node, list = [], drawn = this.drawn && !this.done && !this.error; // a new line has its own look
         if (!this.error) {
             if (this.done) {
                 if (/^(x√y|yx|logy)$/.test(key)) list = [{ p: [{ t: 'num', v: this.value, whole: true }] }];
             } else if ((node = this.tree())) {
-                list = piecesOf(node, this.fraction);
+                list = piecesOf(node, this.stacks());
             }
         }
         this.reset();
+        this.drawn = drawn;
         this.edit = { list: list, path: [], at: list.length };
         openCursor(this.edit);
     };
@@ -6854,9 +6894,10 @@
     // enters the edited equation the way the keys would, in place of the
     // calculation; false, and still editing, if it cannot be read or worked out
     Engine.prototype.commit = function (deg) {
-        var tree = parse(unpiece(this.edit.list)), snap = this.snapshot(), hist = this.history.slice();
+        var tree = parse(unpiece(this.edit.list)), snap = this.snapshot(), hist = this.history.slice(), drawn = this.drawn;
         if (!tree) return false;
         this.reset();
+        this.drawn = drawn;
         if (this.type(tree, deg) && !this.error) return true;
         this.restore(snap);
         this.history = hist;
@@ -7150,11 +7191,11 @@
         } else if ((key === 'x!' || key === '%') && !has) {
             add.push({ s: 'box', b: [[]] }, { p: [tok(key === 'x!' ? '!' : '%')] });
             enter = [0, 0];
-        } else if (key === '1/x' && this.fraction) { // 1 over it
+        } else if (key === '1/x' && this.stacks()) { // 1 over it
             add.push({ s: 'frac', b: [digitPieces('1'), has ? bare(row.slice(s, at)) : []] });
             take = has;
             if (!has) enter = [0, 1];
-        } else if (key === '÷' && this.fraction) { // the number before it on top, the cursor below
+        } else if (key === '÷' && this.stacks()) { // the number before it on top, the cursor below
             add.push({ s: 'frac', b: [has ? bare(row.slice(s, at)) : [], []] });
             take = has;
             enter = [0, has ? 1 : 0];
@@ -7325,8 +7366,19 @@
     // its fractions as divisions, as the line is drawn in that mode. The cursor stays by the
     // piece it was next to, or in the box it was in
     Engine.prototype.setFraction = function (on) {
-        var e = this.edit, row, found = null;
         this.fraction = !!on;
+        if (!on) this.drawn = false;
+        restack(this.edit, on);
+    };
+
+    // the line drawn with its fractions out of fraction mode, till another begins or a/b is turned off
+    Engine.prototype.drawFractions = function () {
+        this.drawn = true;
+        restack(this.edit, true);
+    };
+
+    function restack(e, on) {
+        var row, found = null;
         if (!e) return;
         row = rowIn(e.list, e.path);
         if (e.at > 0) row[e.at - 1].cur = 'after';
@@ -7348,7 +7400,7 @@
         })(e.list, []);
         e.path = found ? found.path : [];
         e.at = found ? found.at : e.list.length;
-    };
+    }
 
     // the equation while editing, the cursor in it
     Engine.prototype.editView = function () {

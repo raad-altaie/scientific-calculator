@@ -46,7 +46,7 @@ function shape(h) {
                 stack.push({ end: ']', fr: true, n: 0 });
             } else {
                 if (/calc-cursor/.test(a)) out += '|';
-                else if (!a && top && top.fr && top.n++) out += ' / ';
+                else if ((!a || /^ class="calc-sum"$/.test(a)) && top && top.fr && top.n++) out += ' / ';
                 stack.push({ end: '' });
             }
         } else {
@@ -3523,6 +3523,54 @@ dels.forEach(function (c) {
         check(e.vars.A === 16 && e.vars.E === 2, 'letters: saved and read back', JSON.stringify(e.letters()));
         e.letters(true);
     })();
+})();
+
+// a formula put in: its line alone drawn with its fractions, fraction mode off
+(function () {
+    function has(e) { return drawn.call(e, e.stacks()).indexOf('calc-fr') > -1; }
+    function put() { var e = new Real(); e.paste('(6-2)/(4-1)', 0, false, true); return e; }
+    var e = put(), f;
+    check(has(e) && !e.fraction, 'drawn: a line put in with its fractions, the mode off');
+    check(drawn.call(e, true).split('calc-sum').length === 3, 'drawn: a sum over a sum marked, for its brackets in another fraction');
+    f = new Real();
+    f.restore(e.snapshot());
+    check(has(f), 'drawn: saved and read back');
+    check(e.del() && e.del() && has(e), 'drawn: DEL leaves it so');
+    e = put();
+    e.press('=', 0);
+    check(has(e) && /^1\.33/.test(e.value) && e.past[0].drawn === 1 && !e.past[0].frac, 'drawn: and worked out, in the history too', JSON.stringify(e.past[0]));
+    f = new Real();
+    f.past = e.past.slice();
+    check(f.recall(0, 0) && has(f), 'drawn: from the history again');
+    ['8', '÷', '4'].forEach(function (k) { e.press(k, 0); });
+    check(!has(e), 'drawn: the next line is not');
+    e = put();
+    e.startEdit();
+    check(has(e) || e.edit.list.some(function (x) { return x.s === 'frac'; }), 'drawn: with the cursor in it');
+    e.press('+', 0);
+    e.press('1', 0);
+    e.press('=', 0);
+    check(has(e) && /^2\.33/.test(e.value), 'drawn: edited and worked out', e.value);
+    e = new Real();
+    ['1', '÷', '0', '='].forEach(function (k) { e.press(k, 0); });
+    check(e.error && e.paste('(6-2)/(4-1)', 0, true, true) && has(e) && !e.error, 'drawn: put in after an Error too');
+    e = put();
+    for (var n = 0; n < 40 && e.del(); n++);
+    check(!e.tree(), 'drawn: DEL takes all of it');
+    ['8', '÷', '4'].forEach(function (k) { e.press(k, 0); });
+    check(!has(e), 'drawn: DEL of all of it, and the next line is not');
+    check(!new Real().paste('10*(-)', 0, true), 'a box with - alone is no equation, nor the 10 before it');
+    e = put();
+    e.setFraction(true);
+    check(has(e), 'drawn: a/b on, still');
+    e.setFraction(false);
+    check(!has(e), 'drawn: a/b off again, in line');
+    e = new Real();
+    e.press('2', 0);
+    e.press('×', 0);
+    e.startEdit();
+    e.paste('(1/3)', 0, false, true);
+    check(e.edit.list.some(function (x) { return x.s === 'frac'; }) || JSON.stringify(e.edit.list).indexOf('"frac"') > -1, 'drawn: put in at the cursor');
 })();
 
 console.log(failures ? failures + ' of ' + checks + ' checks failed' : 'all ' + checks + ' checks passed');

@@ -861,11 +861,10 @@
             <div class="calc-find-list" id="calc-find-list" role="listbox" aria-label="Found"></div>
         </div>
     </div>
-    <!-- a tool's own window on its Calculator tab only (main.js): pop in and close at the top right, where every
-         tool popped out has them, without a bar under them -->
+    <!-- a tool's own window on its Calculator tab only (main.js): pop in at the top right, where every
+         tool popped out has it, without a bar under it; no close, as there is no tool to close -->
     <div class="calc-home-acts">
         <span class="calc-home-in" role="button" tabindex="0" aria-label="Pop in" title="Pop in"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 9v3.5a1.5 1.5 0 0 1-1.5 1.5H3.5A1.5 1.5 0 0 1 2 12.5V5a1.5 1.5 0 0 1 1.5-1.5H7" /><path d="M13 3.5L5.5 11M5.5 7v4h4" /></svg></span>
-        <span class="calc-home-close" role="button" tabindex="0" aria-label="Close" title="Close"><svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13" /></svg></span>
     </div>
     <!-- a tool's own window: the options and the guide over it, from the rail; popup.js opens the page in the frame -->
     <div class="options-over" hidden>
@@ -1257,12 +1256,14 @@
                     example: a = 1, b = −3, c = −4 gives 4.</li>
                 <li>Click a formula for a box for each of its letters. A result in the display is already in the
                     first box, to start from. Enter in a box goes on to the next empty one.</li>
-                <li>Insert, or Enter once all are filled, puts the formula into the display with its letters filled
+                <li>Once every box is filled, the answer shows under them, with its unit where the boxes have theirs, and
+                    changes as you type; rest the pointer on it to insert or copy it. Example fills empty boxes with an example.</li>
+                <li>Insert equation, or Enter once all are filled, puts the formula into the display with its letters filled
                     in, as an equation you can still change before =. Into an equation you are typing it goes in
                     brackets, as one part of it.</li>
                 <li>Values with no answer stay in the boxes, and the formula says why in place of Error: "No real
                     roots: b² − 4ac is below 0."</li>
-                <li>A formula with angles takes them in the unit in use, Deg, Rad or Grad, and says so under its
+                <li>A formula with angles takes them in the unit in use, Deg, Rad or Grad, and says so above its
                     boxes.</li>
                 <li>A formula of physics has In Physics beside Insert: its card in the Physics panel opens with what you
                     typed, where any of its letters is worked out from the others.</li>

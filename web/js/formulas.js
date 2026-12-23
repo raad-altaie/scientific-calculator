@@ -2,6 +2,7 @@
 // A formula: t its name, f how it is written (HTML), d what it gives, v its letters
 // ([key, as written, what it stands for]), x the equation it puts into the calculator,
 // a {key} for each letter, and ex an example: the letters' values and what they give.
+// u: the unit of what it gives, where its letters have theirs: 'angle', the unit of angles in use; 'money', to the cent.
 // deg: its angles are in degrees in the example; they go in the unit in use. rad: the
 // letters it takes in radians, turned into them from degrees while Deg is in use.
 // no: why values can give no answer, said in place of the calculator's Error; before it, the
@@ -230,7 +231,7 @@
                     x: 'sqrt({x}²+{y}²)', ex: [[3, 4], 5]
                 },
                 {
-                    t: 'Rectangular to polar: θ', f: 'θ = tan<sup>−1</sup>({{y|x}})',
+                    t: 'Rectangular to polar: θ', u: 'angle', f: 'θ = tan<sup>−1</sup>({{y|x}})',
                     d: 'The angle of point (x, y) from the x axis, in the unit in use; for a point right of the y axis (x &gt; 0).',
                     v: [['x', 'x', 'x of the point'], ['y', 'y', 'y of the point']],
                     x: 'atan({y}/{x})', ex: [[1, 1], 45], deg: true,
@@ -242,151 +243,151 @@
         {
             c: 'Motion and forces', list: [
                 {
-                    t: 'Speed', f: 'v = {{d|t}}',
+                    t: 'Speed', u: 'm/s', f: 'v = {{d|t}}',
                     d: 'The distance covered in each unit of time.',
                     v: [['d', 'd', 'distance (m)'], ['t', 't', 'time (s)']],
                     x: '{d}/{t}', ex: [[100, 8], 12.5],
                     zero: ['t']
                 },
                 {
-                    t: 'Final velocity', f: 'v = u + at',
+                    t: 'Final velocity', u: 'm/s', f: 'v = u + at',
                     d: 'The speed after speeding up evenly for a time.',
                     v: [['u', 'u', 'starting speed (m/s)'], ['a', 'a', 'acceleration (m/s²)'], ['t', 't', 'time (s)']],
                     x: '{u}+{a}*{t}', ex: [[2, 3, 4], 14]
                 },
                 {
-                    t: 'Distance under acceleration', f: 's = ut + ½at<sup>2</sup>',
+                    t: 'Distance under acceleration', u: 'm', f: 's = ut + ½at<sup>2</sup>',
                     d: 'How far it goes while speeding up evenly.',
                     v: [['u', 'u', 'starting speed (m/s)'], ['a', 'a', 'acceleration (m/s²)'], ['t', 't', 'time (s)']],
                     x: '{u}*{t}+0.5*{a}*{t}²', ex: [[2, 3, 4], 32]
                 },
                 {
-                    t: 'Velocity after a distance', f: 'v = [[u<sup>2</sup> + 2as]]',
+                    t: 'Velocity after a distance', u: 'm/s', f: 'v = [[u<sup>2</sup> + 2as]]',
                     d: 'The speed after speeding up evenly over a distance.',
                     v: [['u', 'u', 'starting speed (m/s)'], ['a', 'a', 'acceleration (m/s²)'], ['s', 's', 'distance (m)']],
                     x: 'sqrt({u}²+2*{a}*{s})', ex: [[0, 9.8, 10], 14],
                     no: 'It stops before that distance: u² + 2as is below 0.'
                 },
                 {
-                    t: 'Newton\'s second law', f: 'F = ma',
+                    t: 'Newton\'s second law', u: 'N', f: 'F = ma',
                     d: 'The force it takes to give a mass an acceleration.',
                     v: [['m', 'm', 'mass (kg)'], ['a', 'a', 'acceleration (m/s²)']],
                     x: '{m}*{a}', ex: [[10, 9.8], 98]
                 },
                 {
-                    t: 'Weight', f: 'W = mg',
+                    t: 'Weight', u: 'N', f: 'W = mg',
                     d: 'The force of gravity on a mass on Earth, in newtons; g = 9.80665 m/s².',
                     v: [['m', 'm', 'mass (kg)']],
                     x: '{m}*9.80665', ex: [[10], 98.0665]
                 },
                 {
-                    t: 'Momentum', f: 'p = mv',
+                    t: 'Momentum', u: 'kg·m/s', f: 'p = mv',
                     d: 'Mass times velocity.',
                     v: [['m', 'm', 'mass (kg)'], ['v', 'v', 'speed (m/s)']],
                     x: '{m}*{v}', ex: [[2, 3], 6]
                 },
                 {
-                    t: 'Kinetic energy', f: 'E = ½mv<sup>2</sup>',
+                    t: 'Kinetic energy', u: 'J', f: 'E = ½mv<sup>2</sup>',
                     d: 'The energy of a moving mass, in joules.',
                     v: [['m', 'm', 'mass (kg)'], ['v', 'v', 'speed (m/s)']],
                     x: '0.5*{m}*{v}²', ex: [[2, 3], 9]
                 },
                 {
-                    t: 'Potential energy', f: 'E = mgh',
+                    t: 'Potential energy', u: 'J', f: 'E = mgh',
                     d: 'The energy of a mass lifted to a height, in joules; g = 9.80665 m/s².',
                     v: [['m', 'm', 'mass (kg)'], ['h', 'h', 'height (m)']],
                     x: '{m}*9.80665*{h}', ex: [[2, 10], 196.133]
                 },
                 {
-                    t: 'Work', f: 'W = Fd cos θ',
+                    t: 'Work', u: 'J', f: 'W = Fd cos θ',
                     d: 'The energy a force gives over a distance, θ between the force and the way it moves.',
                     v: [['F', 'F', 'force (N)'], ['d', 'd', 'distance (m)'], ['q', 'θ', 'angle']],
                     x: '{F}*{d}*cos({q})', ex: [[10, 5, 60], 25], deg: true
                 },
                 {
-                    t: 'Power', f: 'P = {{W|t}}',
+                    t: 'Power', u: 'W', f: 'P = {{W|t}}',
                     d: 'Work done in each second, in watts.',
                     v: [['W', 'W', 'work (J)'], ['t', 't', 'time (s)']],
                     x: '{W}/{t}', ex: [[100, 4], 25],
                     zero: ['t']
                 },
                 {
-                    t: 'Centripetal force', f: 'F = {{mv<sup>2</sup>|r}}',
+                    t: 'Centripetal force', u: 'N', f: 'F = {{mv<sup>2</sup>|r}}',
                     d: 'The force that keeps a mass on a circle.',
                     v: [['m', 'm', 'mass (kg)'], ['v', 'v', 'speed (m/s)'], ['r', 'r', 'radius (m)']],
                     x: '{m}*{v}²/{r}', ex: [[2, 3, 1.5], 12],
                     zero: ['r']
                 },
                 {
-                    t: 'Hooke\'s law', f: 'F = kx',
+                    t: 'Hooke\'s law', u: 'N', f: 'F = kx',
                     d: 'The force of a spring stretched or pressed by x.',
                     v: [['k', 'k', 'spring constant (N/m)'], ['x', 'x', 'stretch (m)']],
                     x: '{k}*{x}', ex: [[200, 0.1], 20]
                 },
                 {
-                    t: 'Pendulum period', f: 'T = 2π[[{{L|g}}]]',
+                    t: 'Pendulum period', u: 's', f: 'T = 2π[[{{L|g}}]]',
                     d: 'The time of one swing back and forth, for small swings; g = 9.80665 m/s².',
                     v: [['L', 'L', 'length (m)']],
                     x: '2*pi*sqrt({L}/9.80665)', ex: [[1], 2.006409],
                     neg: ['L']
                 },
                 {
-                    t: 'Universal gravitation', f: 'F = {{Gm<sub>1</sub>m<sub>2</sub>|r<sup>2</sup>}}',
+                    t: 'Universal gravitation', u: 'N', f: 'F = {{Gm<sub>1</sub>m<sub>2</sub>|r<sup>2</sup>}}',
                     d: 'The pull between two masses; G = 6.6743 × 10<sup>−11</sup>.',
                     v: [['m1', 'm<sub>1</sub>', 'mass (kg)'], ['m2', 'm<sub>2</sub>', 'mass (kg)'], ['r', 'r', 'distance (m)']],
                     x: '6.6743E-11*{m1}*{m2}/{r}²', ex: [[5.9722e24, 1, 6.371e6], 9.820302293],
                     zero: ['r']
                 },
                 {
-                    t: 'Free-fall time', f: 't = [[{{2h|g}}]]',
+                    t: 'Free-fall time', u: 's', f: 't = [[{{2h|g}}]]',
                     d: 'How long a drop from a height takes, without air; g = 9.80665 m/s².',
                     v: [['h', 'h', 'height (m)']],
                     x: 'sqrt(2*{h}/9.80665)', ex: [[20], 2.019619977],
                     neg: ['h']
                 },
                 {
-                    t: 'Projectile range', f: 'R = {{v<sup>2</sup> sin 2θ|g}}',
+                    t: 'Projectile range', u: 'm', f: 'R = {{v<sup>2</sup> sin 2θ|g}}',
                     d: 'How far a throw goes on flat ground, without air; g = 9.80665 m/s².',
                     v: [['v', 'v', 'launch speed (m/s)'], ['q', 'θ', 'launch angle']],
                     x: '{v}²*sin(2*{q})/9.80665', ex: [[20, 45], 40.78864852], deg: true
                 },
                 {
-                    t: 'Escape velocity', f: 'v = [[{{2GM|r}}]]',
+                    t: 'Escape velocity', u: 'm/s', f: 'v = [[{{2GM|r}}]]',
                     d: 'The speed it takes to leave a planet or star for good; G = 6.6743 × 10<sup>−11</sup>.',
                     v: [['M', 'M', 'its mass (kg)'], ['r', 'r', 'distance from its center (m)']],
                     x: 'sqrt(2*6.6743E-11*{M}/{r})', ex: [[5.9722e24, 6.371e6], 11186.1652],
                     zero: ['r'], pos: ['M', 'r']
                 },
                 {
-                    t: 'Orbital speed', f: 'v = [[{{GM|r}}]]',
+                    t: 'Orbital speed', u: 'm/s', f: 'v = [[{{GM|r}}]]',
                     d: 'The speed of a circular orbit; G = 6.6743 × 10<sup>−11</sup>.',
                     v: [['M', 'M', 'mass orbited (kg)'], ['r', 'r', 'distance from its center (m)']],
                     x: 'sqrt(6.6743E-11*{M}/{r})', ex: [[5.9722e24, 6.771e6], 7672.618887],
                     zero: ['r'], pos: ['M', 'r']
                 },
                 {
-                    t: 'Kepler\'s third law', f: 'T = 2π[[{{a<sup>3</sup>|GM}}]]',
+                    t: 'Kepler\'s third law', u: 's', f: 'T = 2π[[{{a<sup>3</sup>|GM}}]]',
                     d: 'The period of an orbit, in seconds, of an orbit of semi-major axis a, half its longest width; G = 6.6743 × 10<sup>−11</sup>.',
                     v: [['a', 'a', 'size of its orbit (m)'], ['M', 'M', 'mass orbited (kg)']],
                     x: '2*pi*sqrt({a}^3/(6.6743E-11*{M}))', ex: [[6.771e6, 5.9722e24], 5544.84047],
                     zero: ['M'], pos: ['a', 'M']
                 },
                 {
-                    t: 'Rocket equation', f: 'Δv = v<sub>e</sub> ln{{m<sub>0</sub>|m<sub>f</sub>}}',
+                    t: 'Rocket equation', u: 'm/s', f: 'Δv = v<sub>e</sub> ln{{m<sub>0</sub>|m<sub>f</sub>}}',
                     d: 'The speed a rocket gains burning its fuel, by Tsiolkovsky.',
                     v: [['v', 'v<sub>e</sub>', 'exhaust speed (m/s)'], ['m0', 'm<sub>0</sub>', 'mass full (kg)'], ['mf', 'm<sub>f</sub>', 'mass empty (kg)']],
                     x: '{v}*ln({m0}/{mf})', ex: [[3000, 1000, 300], 3611.918413],
                     zero: ['mf'], pos: ['m0', 'mf']
                 },
                 {
-                    t: 'Atwood machine', f: 'a = {{(m<sub>1</sub> − m<sub>2</sub>)g|m<sub>1</sub> + m<sub>2</sub>}}',
+                    t: 'Atwood machine', u: 'm/s²', f: 'a = {{(m<sub>1</sub> − m<sub>2</sub>)g|m<sub>1</sub> + m<sub>2</sub>}}',
                     d: 'The acceleration of two masses hanging over a pulley; g = 9.80665 m/s².',
                     v: [['m1', 'm<sub>1</sub>', 'mass (kg)'], ['m2', 'm<sub>2</sub>', 'mass (kg)']],
                     x: '({m1}-{m2})*9.80665/({m1}+{m2})', ex: [[3, 2], 1.96133],
                     no: 'm₁ + m₂ cannot be 0.'
                 },
                 {
-                    t: 'Schwarzschild radius', f: 'r = {{2GM|c<sup>2</sup>}}',
+                    t: 'Schwarzschild radius', u: 'm', f: 'r = {{2GM|c<sup>2</sup>}}',
                     d: 'The radius a mass would be a black hole within, in metres; G = 6.6743 × 10<sup>−11</sup>, c = 299,792,458 m/s.',
                     v: [['M', 'M', 'its mass (kg)']],
                     x: '2*6.6743E-11*{M}/299792458²', ex: [[1.98847e30], 2953.339382]
@@ -396,46 +397,46 @@
         {
             c: 'Matter and energy', list: [
                 {
-                    t: 'Mass–energy', f: 'E = mc<sup>2</sup>',
+                    t: 'Mass–energy', u: 'J', f: 'E = mc<sup>2</sup>',
                     d: 'The energy in a mass, in joules; c = 299,792,458 m/s.',
                     v: [['m', 'm', 'mass (kg)']],
                     x: '{m}*299792458²', ex: [[1], 8.987551787e16]
                 },
                 {
-                    t: 'Density', f: 'ρ = {{m|V}}',
+                    t: 'Density', u: 'kg/m³', f: 'ρ = {{m|V}}',
                     d: 'Mass in each unit of volume.',
                     v: [['m', 'm', 'mass (kg)'], ['V', 'V', 'volume (m³)']],
                     x: '{m}/{V}', ex: [[10, 2], 5],
                     zero: ['V']
                 },
                 {
-                    t: 'Pressure', f: 'P = {{F|A}}',
+                    t: 'Pressure', u: 'Pa', f: 'P = {{F|A}}',
                     d: 'Force on each unit of area, in pascals.',
                     v: [['F', 'F', 'force (N)'], ['A', 'A', 'area (m²)']],
                     x: '{F}/{A}', ex: [[100, 0.5], 200],
                     zero: ['A']
                 },
                 {
-                    t: 'Pressure under water', f: 'P = ρgh',
+                    t: 'Pressure under water', u: 'Pa', f: 'P = ρgh',
                     d: 'The pressure of a liquid at a depth, in pascals, the air above not included; g = 9.80665 m/s².',
                     v: [['p', 'ρ', 'density (kg/m³), 1000 for water'], ['h', 'h', 'depth (m)']],
                     x: '{p}*9.80665*{h}', ex: [[1000, 10], 98066.5]
                 },
                 {
-                    t: 'Buoyancy', f: 'F = ρVg',
+                    t: 'Buoyancy', u: 'N', f: 'F = ρVg',
                     d: 'The upward push of a liquid on what is in it: the weight of the liquid pushed aside.',
                     v: [['p', 'ρ', 'density (kg/m³), 1000 for water'], ['V', 'V', 'volume under the surface (m³)']],
                     x: '{p}*{V}*9.80665', ex: [[1000, 0.002], 19.6133]
                 },
                 {
-                    t: 'Ideal gas law', f: 'P = {{nRT|V}}',
+                    t: 'Ideal gas law', u: 'Pa', f: 'P = {{nRT|V}}',
                     d: 'The pressure of a gas, in pascals; R = 8.314462618 J/(mol·K).',
                     v: [['n', 'n', 'amount (mol)'], ['T', 'T', 'temperature (K)'], ['V', 'V', 'volume (m³)']],
                     x: '{n}*8.314462618*{T}/{V}', ex: [[1, 273.15, 0.0224], 101388.1904],
                     zero: ['V']
                 },
                 {
-                    t: 'Heat energy', f: 'Q = mcΔT',
+                    t: 'Heat energy', u: 'J', f: 'Q = mcΔT',
                     d: 'The heat it takes to warm a mass; c is 4186 for water.',
                     v: [['m', 'm', 'mass (kg)'], ['c', 'c', 'specific heat (J/(kg·K))'], ['T', 'ΔT', 'temperature rise (K)']],
                     x: '{m}*{c}*{T}', ex: [[2, 4186, 10], 83720]
@@ -454,7 +455,7 @@
                     zero: ['u']
                 },
                 {
-                    t: 'Stokes\' law', f: 'v = {{2(ρ<sub>s</sub> − ρ<sub>f</sub>)gr<sup>2</sup>|9μ}}',
+                    t: 'Stokes\' law', u: 'm/s', f: 'v = {{2(ρ<sub>s</sub> − ρ<sub>f</sub>)gr<sup>2</sup>|9μ}}',
                     d: 'The speed a small ball falls no faster than through a fluid, slowly; g = 9.80665 m/s².',
                     v: [['s', 'ρ<sub>s</sub>', 'density of the ball (kg/m³)'], ['p', 'ρ<sub>f</sub>', 'density of the fluid (kg/m³), 998 for water'], ['r', 'r', 'radius of the ball (m)'],
                         ['u', 'μ', 'viscosity (Pa·s), 1.002e-3 for water']],
@@ -462,14 +463,14 @@
                     zero: ['u']
                 },
                 {
-                    t: 'Dew point', f: 'T<sub>d</sub> = {{cγ|b − γ}}',
+                    t: 'Dew point', u: '°C', f: 'T<sub>d</sub> = {{cγ|b − γ}}',
                     d: 'Where air at T °C and a humidity RH is full, and water comes out of it, in °C: γ = ln(RH/100) + bT/(c + T), b = 17.625, c = 243.04 °C.',
                     v: [['T', 'T', 'temperature (°C)'], ['h', 'RH', 'relative humidity (%)']],
                     x: '243.04*(ln({h}/100)+17.625*{T}/(243.04+{T}))/(17.625-ln({h}/100)-17.625*{T}/(243.04+{T}))', ex: [[25, 60], 16.69766352],
                     pos: ['h']
                 },
                 {
-                    t: 'Q-value', f: 'Q = (m<sub>before</sub> − m<sub>after</sub>) × 931.494',
+                    t: 'Q-value', u: 'MeV', f: 'Q = (m<sub>before</sub> − m<sub>after</sub>) × 931.494',
                     d: 'The energy a nuclear reaction or a decay gives off, in MeV, of the masses before and after; 1 u is 931.49410372 MeV.',
                     v: [['a', 'm<sub>before</sub>', 'mass before (u)'], ['b', 'm<sub>after</sub>', 'mass after (u)']],
                     x: '({a}-{b})*931.49410372', ex: [[238.050788, 238.046203], 4.270900466]
@@ -479,26 +480,26 @@
         {
             c: 'Waves and light', list: [
                 {
-                    t: 'Wave speed', f: 'v = fλ',
+                    t: 'Wave speed', u: 'm/s', f: 'v = fλ',
                     d: 'How fast a wave travels, from its frequency and wavelength.',
                     v: [['f', 'f', 'frequency (Hz)'], ['l', 'λ', 'wavelength (m)']],
                     x: '{f}*{l}', ex: [[440, 0.78], 343.2]
                 },
                 {
-                    t: 'Period', f: 'T = {{1|f}}',
+                    t: 'Period', u: 's', f: 'T = {{1|f}}',
                     d: 'The time of one cycle, from the frequency.',
                     v: [['f', 'f', 'frequency (Hz)']],
                     x: '1/{f}', ex: [[50], 0.02],
                     zero: ['f']
                 },
                 {
-                    t: 'Photon energy', f: 'E = hf',
+                    t: 'Photon energy', u: 'J', f: 'E = hf',
                     d: 'The energy of one photon, in joules; h = 6.62607015 × 10<sup>−34</sup>.',
                     v: [['f', 'f', 'frequency (Hz)']],
                     x: '6.62607015E-34*{f}', ex: [[5e14], 3.313035075e-19]
                 },
                 {
-                    t: 'Snell\'s law', f: 'θ<sub>2</sub> = sin<sup>−1</sup>({{n<sub>1</sub> sin θ<sub>1</sub>|n<sub>2</sub>}})',
+                    t: 'Snell\'s law', u: 'angle', f: 'θ<sub>2</sub> = sin<sup>−1</sup>({{n<sub>1</sub> sin θ<sub>1</sub>|n<sub>2</sub>}})',
                     d: 'The angle light bends to, going from one material into another.',
                     v: [['n1', 'n<sub>1</sub>', 'index it comes from, 1 for air'], ['q', 'θ<sub>1</sub>', 'angle of incidence'],
                         ['n2', 'n<sub>2</sub>', 'index it goes into, 1.33 for water']],
@@ -514,21 +515,21 @@
                     zero: ['f', 'd']
                 },
                 {
-                    t: 'Sound level', f: 'L = 10 log({{I|I<sub>0</sub>}})',
+                    t: 'Sound level', u: 'dB', f: 'L = 10 log({{I|I<sub>0</sub>}})',
                     d: 'Loudness in decibels; I<sub>0</sub> = 10<sup>−12</sup> W/m², the quietest sound heard.',
                     v: [['I', 'I', 'intensity (W/m²)']],
                     x: '10*log({I}/1E-12)', ex: [[1e-6], 60],
                     pos: ['I']
                 },
                 {
-                    t: 'Wien\'s law', f: 'λ = {{b|T}}',
+                    t: 'Wien\'s law', u: 'm', f: 'λ = {{b|T}}',
                     d: 'The wavelength a hot body shines brightest at; b = 2.897771955 × 10<sup>−3</sup> m·K.',
                     v: [['T', 'T', 'temperature (K)']],
                     x: '2.897771955E-3/{T}', ex: [[5772], 5.020394932e-7],
                     zero: ['T']
                 },
                 {
-                    t: 'Single-slit minimum', f: 'θ = sin<sup>−1</sup>({{mλ|a}})',
+                    t: 'Single-slit minimum', u: 'angle', f: 'θ = sin<sup>−1</sup>({{mλ|a}})',
                     d: 'The angle of the m-th dark fringe of light through a slit of width a.',
                     v: [['m', 'm', 'order, 1, 2 …'], ['l', 'λ', 'wavelength (nm)'], ['a', 'a', 'width of the slit (m)']],
                     x: 'asin({m}*{l}*1E-9/{a})', ex: [[1, 633, 1e-4], 0.3626847064], deg: true,
@@ -536,14 +537,14 @@
                     zero: ['a']
                 },
                 {
-                    t: 'Rayleigh criterion', f: 'θ = {{1.22λ|D}}',
+                    t: 'Rayleigh criterion', u: 'rad', f: 'θ = {{1.22λ|D}}',
                     d: 'The smallest angle, in radians, between two points a lens or a round hole of width D tells apart.',
                     v: [['l', 'λ', 'wavelength (nm)'], ['D', 'D', 'width of the hole (m)']],
                     x: '1.22*{l}*1E-9/{D}', ex: [[550, 5e-3], 1.342e-4],
                     zero: ['D']
                 },
                 {
-                    t: 'Beat frequency', f: 'f = |f<sub>1</sub> − f<sub>2</sub>|',
+                    t: 'Beat frequency', u: 'Hz', f: 'f = |f<sub>1</sub> − f<sub>2</sub>|',
                     d: 'How many times a second two notes sounded together grow loud and soft.',
                     v: [['a', 'f<sub>1</sub>', 'frequency (Hz)'], ['b', 'f<sub>2</sub>', 'frequency (Hz)']],
                     x: 'abs({a}-{b})', ex: [[440, 444], 4]
@@ -556,7 +557,7 @@
                     zero: ['a', 'b'], no: 'It has no power: n is 1, or its faces are alike.'
                 },
                 {
-                    t: 'Relativistic Doppler', f: 'λ′ = λ[[{{1 + β|1 − β}}]]',
+                    t: 'Relativistic Doppler', u: 'nm', f: 'λ′ = λ[[{{1 + β|1 − β}}]]',
                     d: 'The wavelength seen of light from a source going away at β, a part of the speed of light, below 0 coming nearer.',
                     v: [['l', 'λ', 'wavelength (nm)'], ['b', 'β', 'speed away, v/c']],
                     x: '{l}*sqrt((1+{b})/(1-{b}))', ex: [[656.3, 0.1], 725.56695],
@@ -567,25 +568,25 @@
         {
             c: 'Electricity', list: [
                 {
-                    t: 'Ohm\'s law', f: 'V = IR',
+                    t: 'Ohm\'s law', u: 'V', f: 'V = IR',
                     d: 'The voltage across a resistance.',
                     v: [['I', 'I', 'current (A)'], ['R', 'R', 'resistance (Ω)']],
                     x: '{I}*{R}', ex: [[2, 10], 20]
                 },
                 {
-                    t: 'Electric power', f: 'P = VI',
+                    t: 'Electric power', u: 'W', f: 'P = VI',
                     d: 'Power in watts, from voltage and current.',
                     v: [['V', 'V', 'voltage (V)'], ['I', 'I', 'current (A)']],
                     x: '{V}*{I}', ex: [[230, 2], 460]
                 },
                 {
-                    t: 'Power in a resistance', f: 'P = I<sup>2</sup>R',
+                    t: 'Power in a resistance', u: 'W', f: 'P = I<sup>2</sup>R',
                     d: 'The power a resistance turns into heat.',
                     v: [['I', 'I', 'current (A)'], ['R', 'R', 'resistance (Ω)']],
                     x: '{I}²*{R}', ex: [[2, 10], 40]
                 },
                 {
-                    t: 'Resistors in parallel', f: 'R = {{R<sub>1</sub>R<sub>2</sub>|R<sub>1</sub> + R<sub>2</sub>}}',
+                    t: 'Resistors in parallel', u: 'Ω', f: 'R = {{R<sub>1</sub>R<sub>2</sub>|R<sub>1</sub> + R<sub>2</sub>}}',
                     d: 'The resistance of two resistors side by side.',
                     v: [['a', 'R<sub>1</sub>', 'resistance (Ω)'], ['b', 'R<sub>2</sub>', 'resistance (Ω)']],
                     x: '{a}*{b}/({a}+{b})', ex: [[6, 3], 2],
@@ -599,60 +600,60 @@
                     no: 'C₁ + C₂ cannot be 0.'
                 },
                 {
-                    t: 'Charge', f: 'Q = It',
+                    t: 'Charge', u: 'C', f: 'Q = It',
                     d: 'The charge a current carries in a time, in coulombs.',
                     v: [['I', 'I', 'current (A)'], ['t', 't', 'time (s)']],
                     x: '{I}*{t}', ex: [[2, 30], 60]
                 },
                 {
-                    t: 'RC time constant', f: 'τ = RC',
+                    t: 'RC time constant', u: 's', f: 'τ = RC',
                     d: 'The time a capacitor takes to charge to 63% through a resistance.',
                     v: [['R', 'R', 'resistance (Ω)'], ['C', 'C', 'capacitance (F)']],
                     x: '{R}*{C}', ex: [[1000, 0.001], 1]
                 },
                 {
-                    t: 'Resonant frequency', f: 'f = {{1|2π[[LC]]}}',
+                    t: 'Resonant frequency', u: 'Hz', f: 'f = {{1|2π[[LC]]}}',
                     d: 'The frequency an LC circuit rings at, in hertz.',
                     v: [['L', 'L', 'inductance (H)'], ['C', 'C', 'capacitance (F)']],
                     x: '1/(2*pi*sqrt({L}*{C}))', ex: [[0.001, 1e-6], 5032.92121],
                     pos: ['L', 'C']
                 },
                 {
-                    t: 'Coulomb\'s law', f: 'F = {{kq<sub>1</sub>q<sub>2</sub>|r<sup>2</sup>}}',
+                    t: 'Coulomb\'s law', u: 'N', f: 'F = {{kq<sub>1</sub>q<sub>2</sub>|r<sup>2</sup>}}',
                     d: 'The force between two charges; k = 8.9875517862 × 10<sup>9</sup>.',
                     v: [['q1', 'q<sub>1</sub>', 'charge (C)'], ['q2', 'q<sub>2</sub>', 'charge (C)'], ['r', 'r', 'distance (m)']],
                     x: '8.9875517862E9*{q1}*{q2}/{r}²', ex: [[1e-6, 2e-6, 0.1], 1.797510357],
                     zero: ['r']
                 },
                 {
-                    t: 'Energy in a capacitor', f: 'E = ½CV<sup>2</sup>',
+                    t: 'Energy in a capacitor', u: 'J', f: 'E = ½CV<sup>2</sup>',
                     d: 'The energy a charged capacitor holds, in joules.',
                     v: [['C', 'C', 'capacitance (F)'], ['V', 'V', 'voltage (V)']],
                     x: '0.5*{C}*{V}²', ex: [[0.001, 10], 0.05]
                 },
                 {
-                    t: 'Impedance of RLC', f: 'Z = [[R<sup>2</sup> + (2πfL − {{1|2πfC}})<sup>2</sup>]]',
+                    t: 'Impedance of RLC', u: 'Ω', f: 'Z = [[R<sup>2</sup> + (2πfL − {{1|2πfC}})<sup>2</sup>]]',
                     d: 'The impedance of a resistor, a coil and a capacitor in series at a frequency, in ohms.',
                     v: [['R', 'R', 'resistance (Ω)'], ['L', 'L', 'inductance (H)'], ['C', 'C', 'capacitance (F)'], ['f', 'f', 'frequency (Hz)']],
                     x: 'sqrt({R}²+(2*pi*{f}*{L}-1/(2*pi*{f}*{C}))²)', ex: [[100, 0.01, 1e-6, 1000], 138.8457334],
                     zero: ['C', 'f']
                 },
                 {
-                    t: 'LM317 output', f: 'V = 1.25(1 + {{R<sub>2</sub>|R<sub>1</sub>}})',
+                    t: 'LM317 output', u: 'V', f: 'V = 1.25(1 + {{R<sub>2</sub>|R<sub>1</sub>}})',
                     d: 'The voltage an LM317 regulator gives, set by two resistors; the 50 µA out of its ADJ pin left out.',
                     v: [['a', 'R<sub>1</sub>', 'from OUT to ADJ (Ω), 240'], ['b', 'R<sub>2</sub>', 'from ADJ to 0 V (Ω)']],
                     x: '1.25*(1+{b}/{a})', ex: [[240, 720], 5],
                     zero: ['a']
                 },
                 {
-                    t: 'Wheatstone bridge', f: 'R<sub>x</sub> = {{R<sub>2</sub>R<sub>3</sub>|R<sub>1</sub>}}',
+                    t: 'Wheatstone bridge', u: 'Ω', f: 'R<sub>x</sub> = {{R<sub>2</sub>R<sub>3</sub>|R<sub>1</sub>}}',
                     d: 'The resistance that balances a bridge, no voltage between its middles: R<sub>1</sub> over R<sub>2</sub> on one side, R<sub>3</sub> over R<sub>x</sub> on the other.',
                     v: [['a', 'R<sub>1</sub>', 'resistance (Ω)'], ['b', 'R<sub>2</sub>', 'resistance (Ω)'], ['c', 'R<sub>3</sub>', 'resistance (Ω)']],
                     x: '{b}*{c}/{a}', ex: [[1000, 470, 2200], 1034],
                     zero: ['a']
                 },
                 {
-                    t: 'Three-phase power', f: 'P = [[3]] VI cos φ',
+                    t: 'Three-phase power', u: 'W', f: 'P = [[3]] VI cos φ',
                     d: 'The real power of three phases, in watts, in star or in delta.',
                     v: [['V', 'V', 'voltage between lines (V)'], ['I', 'I', 'current in a line (A)'], ['p', 'cos φ', 'power factor, 1 for a heater']],
                     x: 'sqrt(3)*{V}*{I}*{p}', ex: [[400, 16, 0.85], 9422.356393]
@@ -669,14 +670,14 @@
                     pos: ['H']
                 },
                 {
-                    t: 'Amount of substance', f: 'n = {{m|M}}',
+                    t: 'Amount of substance', u: 'mol', f: 'n = {{m|M}}',
                     d: 'Moles in a mass of a substance.',
                     v: [['m', 'm', 'mass (g)'], ['M', 'M', 'molar mass (g/mol)']],
                     x: '{m}/{M}', ex: [[36, 18], 2],
                     zero: ['M']
                 },
                 {
-                    t: 'Molarity', f: 'c = {{n|V}}',
+                    t: 'Molarity', u: 'mol/L', f: 'c = {{n|V}}',
                     d: 'The concentration of a solution, in mol/L.',
                     v: [['n', 'n', 'amount (mol)'], ['V', 'V', 'volume (L)']],
                     x: '{n}/{V}', ex: [[0.5, 2], 0.25],
@@ -698,7 +699,7 @@
                     pos: ['OH']
                 },
                 {
-                    t: '[H⁺] from pH', f: '[H<sup>+</sup>] = 10<sup>−pH</sup>',
+                    t: '[H⁺] from pH', u: 'mol/L', f: '[H<sup>+</sup>] = 10<sup>−pH</sup>',
                     d: 'The concentration of hydrogen ions, in mol/L, of a pH.',
                     v: [['p', 'pH', 'pH']],
                     x: '10^(-{p})', ex: [[3], 0.001]
@@ -719,26 +720,26 @@
                     zero: ['t1', 'p2']
                 },
                 {
-                    t: 'Molality', f: 'b = {{n|m}}',
+                    t: 'Molality', u: 'mol/kg', f: 'b = {{n|m}}',
                     d: 'Moles of solute in each kilogram of solvent, mol/kg.',
                     v: [['n', 'n', 'solute (mol)'], ['m', 'm', 'solvent (kg)']],
                     x: '{n}/{m}', ex: [[0.5, 0.25], 2],
                     zero: ['m']
                 },
                 {
-                    t: 'Boiling point elevation', f: 'ΔT = iK<sub>b</sub>b',
+                    t: 'Boiling point elevation', u: '°C', f: 'ΔT = iK<sub>b</sub>b',
                     d: 'How much higher a solution boils than its solvent. K<sub>b</sub> of water is 0.512 °C·kg/mol.',
                     v: [['i', 'i', 'van \'t Hoff factor'], ['k', 'K<sub>b</sub>', 'constant (°C·kg/mol)'], ['b', 'b', 'molality (mol/kg)']],
                     x: '{i}*{k}*{b}', ex: [[2, 0.512, 1], 1.024]
                 },
                 {
-                    t: 'Freezing point depression', f: 'ΔT = iK<sub>f</sub>b',
+                    t: 'Freezing point depression', u: '°C', f: 'ΔT = iK<sub>f</sub>b',
                     d: 'How much lower a solution freezes than its solvent. K<sub>f</sub> of water is 1.86 °C·kg/mol.',
                     v: [['i', 'i', 'van \'t Hoff factor'], ['k', 'K<sub>f</sub>', 'constant (°C·kg/mol)'], ['b', 'b', 'molality (mol/kg)']],
                     x: '{i}*{k}*{b}', ex: [[2, 1.86, 0.5], 1.86]
                 },
                 {
-                    t: 'Osmotic pressure', f: 'Π = iMRT',
+                    t: 'Osmotic pressure', u: 'atm', f: 'Π = iMRT',
                     d: 'The pressure of osmosis of a solution, in atm.',
                     v: [['i', 'i', 'van \'t Hoff factor'], ['M', 'M', 'molarity (mol/L)'], ['T', 'T', 'temperature (K)']],
                     x: '{i}*{M}*0.08205736608096*{T}', ex: [[1, 0.1, 298], 2.445309509212608]
@@ -750,20 +751,20 @@
                     x: '{x}*{p}', ex: [[0.9, 23.8], 21.42]
                 },
                 {
-                    t: 'Gibbs free energy', f: 'ΔG = ΔH − TΔS',
+                    t: 'Gibbs free energy', u: 'kJ/mol', f: 'ΔG = ΔH − TΔS',
                     d: 'Below 0, the reaction goes by itself. ΔH and ΔS in the same unit of energy: kJ and kJ/K.',
                     v: [['h', 'ΔH', 'enthalpy (kJ/mol)'], ['T', 'T', 'temperature (K)'], ['s', 'ΔS', 'entropy (kJ/(mol·K))']],
                     x: '{h}-{T}*{s}', ex: [[-92.2, 298, -0.1987], -32.9874]
                 },
                 {
-                    t: 'Free energy and K', f: 'ΔG° = −RT ln K',
+                    t: 'Free energy and K', u: 'J/mol', f: 'ΔG° = −RT ln K',
                     d: 'The standard free energy of a reaction, in J/mol, from its equilibrium constant.',
                     v: [['T', 'T', 'temperature (K)'], ['K', 'K', 'equilibrium constant']],
                     x: '-8.314462618*{T}*ln({K})', ex: [[298, 10], -5705.137788777988],
                     pos: ['K']
                 },
                 {
-                    t: 'Nernst equation', f: 'E = E° − {{RT|nF}} ln Q',
+                    t: 'Nernst equation', u: 'V', f: 'E = E° − {{RT|nF}} ln Q',
                     d: 'The voltage of a cell away from standard conditions, in V.',
                     v: [['e', 'E°', 'standard voltage (V)'], ['T', 'T', 'temperature (K)'], ['n', 'n', 'electrons moved'], ['Q', 'Q', 'reaction quotient']],
                     x: '{e}-8.314462618*{T}/({n}*96485.33212331001)*ln({Q})', ex: [[1.1, 298.15, 2, 0.01], 1.159159349683692],
@@ -803,7 +804,7 @@
                     pos: ['a', 'b']
                 },
                 {
-                    t: 'Electrolysis', f: 'm = {{ItM|nF}}',
+                    t: 'Electrolysis', u: 'g', f: 'm = {{ItM|nF}}',
                     d: 'The mass made at an electrode, in g, by a current over a time, Faraday\'s law.',
                     v: [['I', 'I', 'current (A)'], ['t', 't', 'time (s)'], ['M', 'M', 'molar mass (g/mol)'], ['n', 'n', 'electrons per ion']],
                     x: '{I}*{t}*{M}/({n}*96485.33212331001)', ex: [[2, 3600, 63.546, 2], 2.37098836647661],
@@ -840,7 +841,7 @@
                     neg: ['a']
                 },
                 {
-                    t: 'Recombination frequency', f: 'RF = {{recombinants|total}} × 100',
+                    t: 'Recombination frequency', u: 'cM', f: 'RF = {{recombinants|total}} × 100',
                     d: 'The distance between two genes, in map units (cM), from a test cross.',
                     v: [['r', 'recombinants', 'recombinant offspring'], ['n', 'total', 'all the offspring']],
                     x: '{r}/{n}*100', ex: [[170, 1000], 17],
@@ -881,7 +882,7 @@
                     zero: ['R']
                 },
                 {
-                    t: 'Solute potential', f: 'Ψ<sub>S</sub> = −iCRT',
+                    t: 'Solute potential', u: 'bar', f: 'Ψ<sub>S</sub> = −iCRT',
                     d: 'The water potential of a solution, in bars: i particles of each molecule, C in mol/L, at T in °C.',
                     v: [['i', 'i', 'particles of each, 1 of sucrose'], ['C', 'C', 'molarity (mol/L)'], ['T', 'T', 'temperature (°C)']],
                     x: '-{i}*{C}*0.0831446*({T}+273.15)', ex: [[1, 0.3, 22], -7.362038607]
@@ -894,7 +895,7 @@
                     pos: ['a', 'b'], no: 'The two temperatures cannot be the same.'
                 },
                 {
-                    t: 'Nernst potential', f: 'E = {{RT|zF}} ln {{[out]|[in]}}',
+                    t: 'Nernst potential', u: 'mV', f: 'E = {{RT|zF}} ln {{[out]|[in]}}',
                     d: 'The voltage across a membrane at which an ion is at balance, in mV.',
                     v: [['z', 'z', 'charge of the ion'], ['o', '[out]', 'concentration outside'], ['i', '[in]', 'concentration inside'], ['T', 'T', 'temperature (°C)']],
                     x: '8.314462618*({T}+273.15)/({z}*96485.33212)*ln({o}/{i})*1000', ex: [[1, 5, 140, 37], -89.05869404],
@@ -914,20 +915,20 @@
                     pos: ['L', 'K']
                 },
                 {
-                    t: 'Beer–Lambert', f: 'c = {{A|εl}}',
+                    t: 'Beer–Lambert', u: 'mol/L', f: 'c = {{A|εl}}',
                     d: 'A concentration in mol/L from its absorbance, of ε in M⁻¹cm⁻¹ and the path l in cm.',
                     v: [['A', 'A', 'absorbance'], ['e', 'ε', 'extinction coefficient (M⁻¹cm⁻¹)'], ['l', 'l', 'path (cm)']],
                     x: '{A}/({e}*{l})', ex: [[0.5, 6220, 1], 8.038585209e-5],
                     zero: ['e', 'l']
                 },
                 {
-                    t: 'DNA by A260', f: 'c = A<sub>260</sub> × 50 × dilution',
+                    t: 'DNA by A260', u: 'µg/mL', f: 'c = A<sub>260</sub> × 50 × dilution',
                     d: 'The concentration of double-stranded DNA, in µg/mL; of RNA 40, of single-stranded DNA 33 in place of 50.',
                     v: [['A', 'A<sub>260</sub>', 'absorbance at 260 nm'], ['d', 'dilution', 'times diluted']],
                     x: '{A}*50*{d}', ex: [[0.75, 10], 375]
                 },
                 {
-                    t: 'Wallace rule', f: 'T<sub>m</sub> = 2(A + T) + 4(G + C)',
+                    t: 'Wallace rule', u: '°C', f: 'T<sub>m</sub> = 2(A + T) + 4(G + C)',
                     d: 'The melting point of a short primer, in °C, of the count of each base.',
                     v: [['w', 'A + T', 'count of A and T'], ['s', 'G + C', 'count of G and C']],
                     x: '2*{w}+4*{s}', ex: [[10, 10], 60]
@@ -945,7 +946,7 @@
                     x: '2^(-{d})', ex: [[-2.5], 5.656854249]
                 },
                 {
-                    t: 'Centrifuge force', f: 'RCF = 1.118 × 10<sup>−5</sup> r × RPM<sup>2</sup>',
+                    t: 'Centrifuge force', u: '× g', f: 'RCF = 1.118 × 10<sup>−5</sup> r × RPM<sup>2</sup>',
                     d: 'The force of a centrifuge in g, of the rotor\'s radius in cm.',
                     v: [['r', 'r', 'radius (cm)'], ['N', 'RPM', 'revolutions a minute']],
                     x: '1.118E-5*{r}*{N}²', ex: [[8.4, 13000], 15871.128]
@@ -958,7 +959,7 @@
                     zero: ['a']
                 },
                 {
-                    t: 'Specific activity', f: 'SA = {{units|mg}}',
+                    t: 'Specific activity', u: 'U/mg', f: 'SA = {{units|mg}}',
                     d: 'An enzyme\'s activity for each mg of protein: the higher, the purer.',
                     v: [['u', 'units', 'activity (U)'], ['m', 'mg', 'protein (mg)']],
                     x: '{u}/{m}', ex: [[3000, 1500], 2],
@@ -993,14 +994,14 @@
                     zero: ['r']
                 },
                 {
-                    t: 'Fick\'s law', f: 'J = {{DAΔC|d}}',
+                    t: 'Fick\'s law', u: 'mol/s', f: 'J = {{DAΔC|d}}',
                     d: 'The rate a substance diffuses across a membrane, in mol/s, of SI units.',
                     v: [['D', 'D', 'diffusion coefficient (m²/s)'], ['A', 'A', 'area (m²)'], ['c', 'ΔC', 'difference (mol/m³)'], ['d', 'd', 'thickness (m)']],
                     x: '{D}*{A}*{c}/{d}', ex: [[2E-9, 1E-6, 0.1, 1E-6], 2E-10],
                     zero: ['d']
                 },
                 {
-                    t: 'Free energy of a reaction', f: 'ΔG = ΔG°′ + RT ln Q',
+                    t: 'Free energy of a reaction', u: 'kJ/mol', f: 'ΔG = ΔG°′ + RT ln Q',
                     d: 'Whether a reaction goes forward, below 0, at Q of its products over its reactants, in kJ/mol.',
                     v: [['g', 'ΔG°′', 'standard (kJ/mol)'], ['q', 'Q', 'reaction quotient'], ['T', 'T', 'temperature (°C)']],
                     x: '{g}+8.314462618E-3*({T}+273.15)*ln({q})', ex: [[-30.5, 0.001, 37], -48.31323978],
@@ -1011,25 +1012,25 @@
         {
             c: 'Health', list: [
                 {
-                    t: 'Basal metabolic rate, men', f: 'BMR = 10m + 6.25h − 5a + 5',
+                    t: 'Basal metabolic rate, men', u: 'kcal', f: 'BMR = 10m + 6.25h − 5a + 5',
                     d: 'The energy of a man at rest, kcal a day, by Mifflin and St Jeor.',
                     v: [['m', 'm', 'weight (kg)'], ['h', 'h', 'height (cm)'], ['a', 'a', 'age (years)']],
                     x: '10*{m}+6.25*{h}-5*{a}+5', ex: [[70, 175, 30], 1648.75]
                 },
                 {
-                    t: 'Basal metabolic rate, women', f: 'BMR = 10m + 6.25h − 5a − 161',
+                    t: 'Basal metabolic rate, women', u: 'kcal', f: 'BMR = 10m + 6.25h − 5a − 161',
                     d: 'The energy of a woman at rest, kcal a day, by Mifflin and St Jeor.',
                     v: [['m', 'm', 'weight (kg)'], ['h', 'h', 'height (cm)'], ['a', 'a', 'age (years)']],
                     x: '10*{m}+6.25*{h}-5*{a}-161', ex: [[60, 165, 30], 1320.25]
                 },
                 {
-                    t: 'Cardiac output', f: 'CO = HR × SV',
+                    t: 'Cardiac output', u: 'L/min', f: 'CO = HR × SV',
                     d: 'The blood the heart pumps, in L/min, of the heart rate and the stroke volume in mL.',
                     v: [['h', 'HR', 'heart rate (bpm)'], ['s', 'SV', 'stroke volume (mL)']],
                     x: '{h}*{s}/1000', ex: [[70, 70], 4.9]
                 },
                 {
-                    t: 'Mean arterial pressure', f: 'MAP = DBP + {{SBP − DBP|3}}',
+                    t: 'Mean arterial pressure', u: 'mmHg', f: 'MAP = DBP + {{SBP − DBP|3}}',
                     d: 'The mean pressure in the arteries over a beat, in mmHg.',
                     v: [['s', 'SBP', 'systolic (mmHg)'], ['d', 'DBP', 'diastolic (mmHg)']],
                     x: '{d}+({s}-{d})/3', ex: [[120, 80], 93.33333333]
@@ -1088,14 +1089,14 @@
                     zero: ['h']
                 },
                 {
-                    t: 'Renal clearance', f: 'C = {{UV|P}}',
+                    t: 'Renal clearance', u: 'mL/min', f: 'C = {{UV|P}}',
                     d: 'The plasma cleared of a substance each minute, mL/min, of its concentration in urine and plasma.',
                     v: [['U', 'U', 'concentration in urine'], ['V', 'V', 'urine flow (mL/min)'], ['P', 'P', 'concentration in plasma']],
                     x: '{U}*{V}/{P}', ex: [[120, 1, 1], 120],
                     zero: ['P']
                 },
                 {
-                    t: 'Plasma osmolality', f: 'osmolality = 2Na + glucose + urea',
+                    t: 'Plasma osmolality', u: 'mOsm/kg', f: 'osmolality = 2Na + glucose + urea',
                     d: 'The plasma\'s osmolality, in mOsm/kg, of each in mmol/L.',
                     v: [['n', 'Na', 'sodium (mmol/L)'], ['g', 'glucose', 'glucose (mmol/L)'], ['u', 'urea', 'urea (mmol/L)']],
                     x: '2*{n}+{g}+{u}', ex: [[140, 5, 5], 290]
@@ -1129,47 +1130,47 @@
         {
             c: 'Money', list: [
                 {
-                    t: 'Simple interest', f: 'I = Prt',
+                    t: 'Simple interest', u: 'money', f: 'I = Prt',
                     d: 'The interest on an amount, without interest on the interest.',
                     v: [['P', 'P', 'amount'], ['r', 'r', 'rate per year, in %'], ['t', 't', 'years']],
                     x: '{P}*{r}/100*{t}', ex: [[1000, 5, 3], 150]
                 },
                 {
-                    t: 'Compound interest', f: 'A = P(1 + {{r|n}})<sup>nt</sup>',
+                    t: 'Compound interest', u: 'money', f: 'A = P(1 + {{r|n}})<sup>nt</sup>',
                     d: 'What an amount grows to when the interest is added n times a year.',
                     v: [['P', 'P', 'amount'], ['r', 'r', 'rate per year, in %'], ['n', 'n', 'times a year'], ['t', 't', 'years']],
                     x: '{P}*(1+{r}/100/{n})^({n}*{t})', ex: [[1000, 5, 12, 10], 1647.009498],
                     zero: ['n']
                 },
                 {
-                    t: 'Continuous compounding', f: 'A = Pe<sup>rt</sup>',
+                    t: 'Continuous compounding', u: 'money', f: 'A = Pe<sup>rt</sup>',
                     d: 'What an amount grows to when the interest is added all the time.',
                     v: [['P', 'P', 'amount'], ['r', 'r', 'rate per year, in %'], ['t', 't', 'years']],
                     x: '{P}*e^({r}/100*{t})', ex: [[1000, 5, 10], 1648.721271]
                 },
                 {
-                    t: 'Loan payment', f: 'M = {{Pi|1 − (1 + i)<sup>−n</sup>}}',
+                    t: 'Loan payment', u: 'money', f: 'M = {{Pi|1 − (1 + i)<sup>−n</sup>}}',
                     d: 'The monthly payment of a loan; i is the rate per month, n the number of months.',
                     v: [['P', 'P', 'loan'], ['r', 'r', 'rate per year, in %'], ['y', 'y', 'years']],
                     x: '{P}*{r}/1200/(1-(1+{r}/1200)^(-12*{y}))', ex: [[200000, 6, 30], 1199.101050],
                     zero: [['r', 'At 0% there is no interest: the payment is the loan ÷ the months, P ÷ (12 × y).'], 'y']
                 },
                 {
-                    t: 'Present value', f: 'PV = {{FV|(1 + r)<sup>t</sup>}}',
+                    t: 'Present value', u: 'money', f: 'PV = {{FV|(1 + r)<sup>t</sup>}}',
                     d: 'What an amount in the future is worth today.',
                     v: [['F', 'FV', 'future amount'], ['r', 'r', 'rate per year, in %'], ['t', 't', 'years']],
                     x: '{F}/(1+{r}/100)^{t}', ex: [[1000, 5, 10], 613.9132535],
                     no: 'The rate cannot be −100%.'
                 },
                 {
-                    t: 'Regular savings', f: 'FV = {{M((1 + i)<sup>n</sup> − 1)|i}}',
+                    t: 'Regular savings', u: 'money', f: 'FV = {{M((1 + i)<sup>n</sup> − 1)|i}}',
                     d: 'What a deposit each month grows to; i is the rate per month, n the number of months.',
                     v: [['M', 'M', 'deposit each month'], ['r', 'r', 'rate per year, in %'], ['y', 'y', 'years']],
                     x: '{M}*((1+{r}/1200)^(12*{y})-1)/({r}/1200)', ex: [[100, 6, 10], 16387.93468],
                     zero: [['r', 'At 0% there is no interest: the savings are M × 12 × y.'], 'y']
                 },
                 {
-                    t: 'Growth rate per year', f: 'CAGR = (({{end|start}})<sup>1/t</sup> − 1) × 100',
+                    t: 'Growth rate per year', u: '%', f: 'CAGR = (({{end|start}})<sup>1/t</sup> − 1) × 100',
                     d: 'The even yearly growth, in %, that takes start to end in t years.',
                     v: [['s', 'start', 'value at the start'], ['e', 'end', 'value at the end'], ['t', 't', 'years']],
                     x: '(({e}/{s})^(1/{t})-1)*100', ex: [[1000, 2000, 5], 14.8698355],
@@ -1194,43 +1195,43 @@
                     x: '{x}/100*{y}', ex: [[15, 80], 12]
                 },
                 {
-                    t: 'Price after discount', f: 'P × (1 − {{d|100}})',
+                    t: 'Price after discount', u: 'money', f: 'P × (1 − {{d|100}})',
                     d: 'A price with a discount in percent taken off.',
                     v: [['P', 'P', 'price'], ['d', 'd', 'discount, in %']],
                     x: '{P}*(1-{d}/100)', ex: [[80, 25], 60]
                 },
                 {
-                    t: 'Price with tax', f: 'P × (1 + {{t|100}})',
+                    t: 'Price with tax', u: 'money', f: 'P × (1 + {{t|100}})',
                     d: 'A price with a tax or markup in percent added.',
                     v: [['P', 'P', 'price'], ['t', 't', 'tax, in %']],
                     x: '{P}*(1+{t}/100)', ex: [[100, 20], 120]
                 },
                 {
-                    t: 'Celsius to Fahrenheit', f: '°F = °C × {{9|5}} + 32',
+                    t: 'Celsius to Fahrenheit', u: '°F', f: '°F = °C × {{9|5}} + 32',
                     d: 'A temperature in °C, in °F.',
                     v: [['c', '°C', 'temperature']],
                     x: '{c}*9/5+32', ex: [[100], 212]
                 },
                 {
-                    t: 'Fahrenheit to Celsius', f: '°C = (°F − 32) × {{5|9}}',
+                    t: 'Fahrenheit to Celsius', u: '°C', f: '°C = (°F − 32) × {{5|9}}',
                     d: 'A temperature in °F, in °C.',
                     v: [['f', '°F', 'temperature']],
                     x: '({f}-32)*5/9', ex: [[212], 100]
                 },
                 {
-                    t: 'Celsius to kelvin', f: 'K = °C + 273.15',
+                    t: 'Celsius to kelvin', u: 'K', f: 'K = °C + 273.15',
                     d: 'A temperature in °C, in kelvin.',
                     v: [['c', '°C', 'temperature']],
                     x: '{c}+273.15', ex: [[25], 298.15]
                 },
                 {
-                    t: 'Kelvin to Celsius', f: '°C = K − 273.15',
+                    t: 'Kelvin to Celsius', u: '°C', f: '°C = K − 273.15',
                     d: 'A temperature in kelvin, in °C.',
                     v: [['k', 'K', 'temperature']],
                     x: '{k}-273.15', ex: [[300], 26.85]
                 },
                 {
-                    t: 'Body mass index', f: 'BMI = {{m|h<sup>2</sup>}}',
+                    t: 'Body mass index', u: 'kg/m²', f: 'BMI = {{m|h<sup>2</sup>}}',
                     d: 'Weight for height; 18.5 to 25 is the usual range for adults.',
                     v: [['m', 'm', 'weight (kg)'], ['h', 'h', 'height (m)']],
                     x: '{m}/{h}²', ex: [[70, 1.75], 22.85714286],
@@ -1251,7 +1252,7 @@
                     zero: ['d']
                 },
                 {
-                    t: 'Split a bill', f: 'each = {{bill × (1 + {{tip|100}})|people}}',
+                    t: 'Split a bill', u: 'money', f: 'each = {{bill × (1 + {{tip|100}})|people}}',
                     d: 'What each person pays, the tip included.',
                     v: [['b', 'bill', 'the bill'], ['t', 'tip', 'tip, in %'], ['n', 'people', 'how many pay']],
                     x: '{b}*(1+{t}/100)/{n}', ex: [[120, 15, 4], 34.5],
@@ -1493,14 +1494,14 @@
 
     // The equation of a formula with these values, as text the calculator takes in,
     // or null while a value is missing. A value that is not a plain number (-3,
-    // 1.5e6, 2/3) goes in brackets, so it stays one number in the equation: -3² is 9.
+    // 1.5e6, 2/3, 2A) goes in brackets, so it stays one number in the equation: -3² is 9. A letter alone is one already.
     // deg: angles are in degrees (true) or gradians (2); an angle the formula takes in radians (rad) is turned into them
     function fill(f, values, deg) {
         var missing = false, s = f.x.replace(/\{(\w+)\}/g, function (all, key) {
             var i = f.v.map(function (v) { return v[0]; }).indexOf(key),
                 value = String(values[i] === undefined ? '' : values[i]).trim();
             if (!value) missing = true;
-            value = /^(\d+\.?\d*|\.\d+)$/.test(value) ? value : '(' + value + ')';
+            value = /^(\d+\.?\d*|\.\d+|[A-J])$/.test(value) ? value : '(' + value + ')';
             return deg && f.rad && f.rad.indexOf(key) > -1 ? '(' + value + '*pi/' + (deg === 2 ? 200 : 180) + ')' : value;
         });
         return missing ? null : s;
@@ -1539,7 +1540,11 @@
                 return '<span class="calc-root">' + inner + '</span>'; // the √ and its bar, drawn by the style
             });
             out = out.replace(/\{\{((?:(?!\{\{|\}\})[^|])*)\|((?:(?!\{\{|\}\}).)*)\}\}/g, function (m, top, bottom) {
-                return '<span class="calc-fr"><span>' + top + '</span><span>' + bottom + '</span></span>';
+                // calc-sum: a sum, for its brackets where the fraction is in another one, written with a slash (style.css)
+                function part(t, ops) {
+                    return '<span' + (ops.test(t.replace(/\([^()]*\)/g, '')) ? ' class="calc-sum"' : '') + '>' + t + '</span>';
+                }
+                return '<span class="calc-fr">' + part(top, / [+−] /) + part(bottom, / [+−×] /) + '</span>';
             });
         } while (out !== prev);
         return out;
@@ -1669,19 +1674,6 @@
             c: 'Fun', list: [
                 { t: 'Standing wave', f: ['sin(x - p)', 'sin(x + p)', 'sin(x - p) + sin(x + p)'],
                     d: 'Two waves going opposite ways, and their sum, which only grows and shrinks: it is 0 at the same places always.', p: { p: [0, 0, 6.28] }, play: ['p'], v: [-7, 7, -3, 3], rad: true },
-                { t: 'Sun, Earth and Moon', f: ['x^2 + y^2 = 25', '(5cos(t) + cos(12t), 5sin(t) + sin(12t))', '(5cos(a) + 0.55cos(t), 5sin(a) + 0.55sin(t))',
-                    '(5cos(a) + cos(12a) + 0.22cos(t), 5sin(a) + sin(12a) + 0.22sin(t))', 'x^2 + y^2 <= 1'],
-                    d: 'The Earth going once round the Sun as a goes to 2π, the Moon twelve times round it, along the loops it draws.', p: { a: [0, 0, 6.28] }, play: ['a'], loop: ['a'], v: [-7, 7, -7, 7], rad: true,
-                    // the paths dotted, in the color of what goes along them; the Earth blue, the Moon grey, the Sun gold
-                    style: [{ d: 2, c: '#16709c' }, { d: 2, c: '#5f6b75' }, { w: 2, c: '#16709c' }, { w: 2, c: '#5f6b75' }, { c: '#c99a00' }] },
-                { t: 'Solar system', f: ['x^2 + y^2 <= 0.5', 'x^2 + y^2 = 1.6^2', 'x^2 + y^2 = 2.6^2', 'x^2 + y^2 = 3.6^2', 'x^2 + y^2 = 4.8^2',
-                    '(1.6cos(8a) + 0.15cos(t), 1.6sin(8a) + 0.15sin(t))', '(2.6cos(3a) + 0.24cos(t), 2.6sin(3a) + 0.24sin(t))',
-                    '(3.6cos(2a) + 0.26cos(t), 3.6sin(2a) + 0.26sin(t))', '(4.8cos(a) + 0.2cos(t), 4.8sin(a) + 0.2sin(t))'],
-                    d: 'The Sun and the four planets nearest it: for each time Mars goes round, the Earth goes 2 times, Venus 3 and Mercury 8, as near their own as whole turns let them. Not to scale.',
-                    p: { a: [0, 0, 6.28] }, play: ['a'], loop: ['a'], round: 16000, v: [-6, 6, -6, 6], rad: true,
-                    // the Sun gold, the orbits thin and grey; Mercury grey, Venus ochre, the Earth blue, Mars red
-                    style: [{ c: '#c99a00' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' },
-                        { w: 2, c: '#5f6b75' }, { w: 2, c: '#9c7016' }, { w: 2, c: '#16709c' }, { w: 2, c: '#b0414d' }] },
                 { t: 'Bouncing ball', f: ['0.4 + 4e^(-(x + 9)/8)abs(sin(x)) {-9 < x < b}', '(b + 0.4cos(t), 0.4 + 4e^(-(b + 9)/8)abs(sin(b)) + 0.4sin(t))'],
                     d: 'A ball at b, a little lower each bounce, and the path it leaves behind it.', p: { b: [-9, -9, 9] }, play: ['b'], v: [-10, 10, -2, 6], rad: true, square: true },
                 { t: 'Golden spiral', f: ['r = ((1 + √5)/2)^(2(θ + w)/π) {-8π, 2π}', 'r = -((1 + √5)/2)^(2(θ + w)/π) {-8π, 2π}'],
@@ -1713,7 +1705,28 @@
                     d: 'Through 0 at each zero of the zeta function at 1/2 + t i: t = 14.13, 21.02, 25.01, 30.42 and 32.94 here. The Riemann hypothesis is that every zero but –2, –4, –6… is on that line.', v: [-2, 3.5, -2.5, 2.5], rad: true },
                 { t: 'Chaos', f: ['a(n) = k a(n - 1)(1 - a(n - 1)) {a(1) = 0.5} {1, 60}'],
                     d: 'Each term k times the one before and 1 less it. At k = 2.8 it settles, at 3.2 it goes between two, at 3.9 it never settles: drag k.',
-                    p: { k: [2.5, 2.5, 4] }, play: ['k'], v: [-2, 62, -0.1, 1.1], stretch: true }
+                    p: { k: [2.5, 2.5, 4] }, play: ['k'], v: [-2, 62, -0.1, 1.1], stretch: true },
+                { t: 'Solar system', f: ['x^2 + y^2 <= 0.5', 'x^2 + y^2 = 1.3^2', 'x^2 + y^2 = 1.9^2', 'x^2 + y^2 = 2.6^2', 'x^2 + y^2 = 3.3^2',
+                    'x^2 + y^2 = 4.6^2', 'x^2 + y^2 = 6.2^2', 'x^2 + y^2 = 7.7^2', 'x^2 + y^2 = 9^2',
+                    '(1.3cos(62a) + 0.13cos(t), 1.3sin(62a) + 0.13sin(t))', '(1.9cos(24a) + 0.2cos(t), 1.9sin(24a) + 0.2sin(t))',
+                    '(2.6cos(15a) + 0.22cos(t), 2.6sin(15a) + 0.22sin(t))', '(3.3cos(8a) + 0.17cos(t), 3.3sin(8a) + 0.17sin(t))',
+                    '(4.6cos(5a + 2) + 0.5cos(t), 4.6sin(5a + 2) + 0.5sin(t))', '(6.2cos(3a + 4) + 0.42cos(t), 6.2sin(3a + 4) + 0.42sin(t))',
+                    '(7.7cos(2a + 1) + 0.3cos(t), 7.7sin(2a + 1) + 0.3sin(t))', '(9cos(a + 5) + 0.3cos(t), 9sin(a + 5) + 0.3sin(t))',
+                    '(6.2cos(3a + 4) + 0.8cos(t), 6.2sin(3a + 4) + 0.22sin(t))'],
+                    d: 'The Sun and its eight planets, each slower the farther out it is. For each time Mars goes round, the Earth goes about 2 times, Venus 3 and Mercury 8, as they do; the outer four are really far slower than here. Not to scale.',
+                    // 2π to four places, as Mercury goes 62 times round: at 6.28 it would jump as a starts again
+                    p: { a: [0, 0, 6.2832] }, play: ['a'], loop: ['a'], round: 100000, v: [-9.8, 9.8, -9.8, 9.8], rad: true,
+                    // the Sun gold, the orbits thin and grey; Mercury grey, Venus ochre, the Earth blue, Mars red,
+                    // Jupiter brown, Saturn and its ring, the last box, sand, Uranus teal and Neptune deep blue
+                    style: [{ c: '#c99a00' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' },
+                        { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' }, { w: 0, c: '#5f6b75' },
+                        { w: 2, c: '#5f6b75' }, { w: 2, c: '#9c7016' }, { w: 2, c: '#16709c' }, { w: 2, c: '#b0414d' },
+                        { w: 2, c: '#94532a' }, { w: 2, c: '#8a7430' }, { w: 2, c: '#1f7f7f' }, { w: 2, c: '#2f4fa8' }, { w: 1, c: '#8a7430' }] },
+                { t: 'Sun, Earth and Moon', f: ['x^2 + y^2 = 25', '(5cos(t) + cos(13t), 5sin(t) + sin(13t))', '(5cos(a) + 0.55cos(t), 5sin(a) + 0.55sin(t))',
+                    '(5cos(a) + cos(13a) + 0.22cos(t), 5sin(a) + sin(13a) + 0.22sin(t))', 'x^2 + y^2 <= 1'],
+                    d: 'The Earth going once round the Sun as a goes to 2π, the Moon 13 times round it, along the loops it draws.', p: { a: [0, 0, 6.28] }, play: ['a'], loop: ['a'], v: [-7, 7, -7, 7], rad: true,
+                    // the paths dotted, in the color of what goes along them; the Earth blue, the Moon grey, the Sun gold
+                    style: [{ d: 2, c: '#16709c' }, { d: 2, c: '#5f6b75' }, { w: 2, c: '#16709c' }, { w: 2, c: '#5f6b75' }, { c: '#c99a00' }] }
             ]
         }
     ];

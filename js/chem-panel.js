@@ -1783,7 +1783,7 @@
                 }
             }
 
-            // closed by its button or Esc; its own window is closed then
+            // closed by its button or Esc; its own window goes to its Calculator tab then (popup.js)
             function closeChem() {
                 if (chemAlone) ask('chem-close'); else showChem(false);
             }

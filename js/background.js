@@ -231,7 +231,7 @@ function openPanelWindow(key, fromId, done) {
 }
 
 function openBigWindow(url, min, fromId, done = () => { }) {
-    const from = fromId !== undefined ? chrome.windows.get(fromId) : chrome.windows.getLastFocused({ windowTypes: ["normal"] });
+    const from = fromId !== undefined ? chrome.windows.get(fromId) : lastBrowserWindow();
 
     from.catch(() => null).then((win) => getDisplays((displayInfo) => {
         const area = displayOf(displayInfo, win).workArea;
@@ -261,6 +261,31 @@ function openBigWindow(url, min, fromId, done = () => { }) {
         });
     }));
 }
+
+// The browser's window last used, which has the icon the popup opens under. Firefox takes no windowTypes and gives
+// the window in front, a tool's own, which has no icon: there, the one kept as it last had the focus (keepBrowserWindow).
+// The lastAccessed of their tabs does not tell: Firefox gives the time now for the tab in front of every window
+async function lastBrowserWindow() {
+    const win = await chrome.windows.getLastFocused({ windowTypes: ["normal"] }).catch(() => null);
+    if (win?.type === "normal") return win;
+
+    const { browserWindow } = await chrome.storage.session.get("browserWindow").catch(() => ({}));
+    const kept = browserWindow === undefined ? null : await chrome.windows.get(browserWindow).catch(() => null); // closed since
+    if (kept) return kept;
+
+    const tabs = await chrome.tabs.query({ active: true, windowType: "normal" });
+    if (!tabs.length) throw new Error("No browser window");
+    return chrome.windows.get(tabs[0].windowId);
+}
+
+// kept for the session, as the background page stops between
+function keepBrowserWindow(id) {
+    if (id === chrome.windows.WINDOW_ID_NONE) return;
+    chrome.windows.get(id)
+        .then((win) => win.type === "normal" && chrome.storage.session.set({ browserWindow: id }))
+        .catch(() => { }); // closed already
+}
+chrome.windows.onFocusChanged.addListener(keepBrowserWindow);
 
 // A window to the front, once the system has put it there: a moment after it is
 // asked, or half a second at most
@@ -293,7 +318,7 @@ function showCalculator() {
             bringToFront(tab.windowId);
             return;
         }
-        return chrome.windows.getLastFocused({ windowTypes: ["normal"] })
+        return lastBrowserWindow()
             .then((win) => focusWindow(win.id).then(() => chrome.action.openPopup({ windowId: win.id })))
             .catch(() => unlessOff("detachedMode", openCalculatorInDetachedMode)); // no browser window, or no popup allowed now
     });
@@ -330,7 +355,7 @@ function goWindow(from, to) {
 
         if (open) {
             bringToFront(open.windowId);
-            chrome.windows.remove(from.windowId).catch(() => { });
+            chrome.tabs.remove(from.id).catch(() => { }); // its window with it, but not one of the browser's with other tabs
         } else {
             chrome.tabs.update(from.id, { url: url });
         }
@@ -634,7 +659,7 @@ const isAdvanced = (url) => [homeUrl, graphUrl, chemUrl, chrome.runtime.getURL("
 // those of the other modes closed, then done
 function closeWindows(which) {
     return chrome.tabs.query({ url: popupPages })
-        .then((tabs) => Promise.all(tabs.filter((t) => t.url && which(t.url)).map((t) => chrome.windows.remove(t.windowId).catch(() => { }))))
+        .then((tabs) => Promise.all(tabs.filter((t) => t.url && which(t.url)).map((t) => chrome.tabs.remove(t.id).catch(() => { }))))
         .catch(() => { });
 }
 
@@ -665,7 +690,7 @@ function launchOpenMode() {
 function openFixedMode() {
     closeWindows((url) => isDetached(url) || isAdvanced(url))
         .then(() => chrome.action.setPopup({ popup: "popup.html" }))
-        .then(() => chrome.windows.getLastFocused({ windowTypes: ["normal"] }))
+        .then(() => lastBrowserWindow())
         .then((win) => (win.focused ? Promise.resolve() : focusWindow(win.id)).then(() => chrome.action.openPopup({ windowId: win.id })))
         .catch(error => {
             console.log("Failed to open popup:", error);
@@ -932,7 +957,7 @@ chrome.runtime.onMessage.addListener((message, sender, answer) => {
         showCalculator();
     } else if (message?.command === "pop-in" && sender.tab && fromExtension(sender)) {
         // a panel's own window, the graph's or the table's popped in: the calculator comes up with it open, then that window closes
-        popInTo().then(() => chrome.windows.remove(sender.tab.windowId)).catch(() => { });
+        popInTo().then(() => chrome.tabs.remove(sender.tab.id)).catch(() => { });
     } else if (message?.command === "go-window" && sender.tab && fromExtension(sender)) {
         goWindow(sender.tab, message.to);
     } else if (message?.command === "page-window" && sender.tab) {

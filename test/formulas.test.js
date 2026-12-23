@@ -30,12 +30,19 @@ Formulas.formulas.forEach(function (group) {
 
         check(keys.every(function (k) { return used.indexOf(k) > -1; }) &&
             used.every(function (k) { return keys.indexOf(k) > -1; }), f.t + ': letters', keys + ' / ' + used);
+        check(f.u === undefined || (typeof f.u === 'string' && f.u), f.t + ': its unit');
         check(f.ex[0].length === keys.length, f.t + ': example has a value for each letter');
         check(Formulas.fill(f, f.ex[0].slice(1)) === null, f.t + ': a missing value gives nothing');
         e.fnFirst = true;
         check(e.paste(s, !!f.deg), f.t + ': pasted', s);
         e.press('=', !!f.deg);
         check(!e.error && close(+e.value, f.ex[1]), f.t + ': ' + s, 'gave ' + e.value + ', not ' + f.ex[1]);
+        e = new Engine(); // and with its values in the letters A, B, C …, as a box can have them
+        e.fnFirst = true;
+        f.ex[0].forEach(function (x, i) { e.setLetter('ABCDEFGHIJ'.charAt(i), x); });
+        check(e.paste(Formulas.fill(f, f.ex[0].map(function (x, i) { return 'ABCDEFGHIJ'.charAt(i); }), !!f.deg), !!f.deg), f.t + ': pasted with letters');
+        e.press('=', !!f.deg);
+        check(!e.error && close(+e.value, f.ex[1]), f.t + ': with letters', 'gave ' + e.value);
         if (f.rad) { // the same in radians, the angle turned by hand
             e = new Engine();
             e.paste(Formulas.fill(f, f.ex[0].map(function (x, i) {

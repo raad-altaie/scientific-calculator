@@ -932,12 +932,17 @@
     flex: none;
     align-items: center;
     justify-content: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     margin-right: -2px;
     border-radius: 50%;
     color: #acb4c1;
     cursor: pointer;
+}
+
+#calculator .calc-graph-play svg {
+    width: 16px;
+    height: 16px;
 }
 
 #calculator .calc-graph-play:hover {
@@ -1014,18 +1019,31 @@
     text-align: right;
 }
 
-/* the ends: quiet numbers on the panel, a box while one is typed in */
+/* the ends: numbers in a faint box, as they can be typed in, the paper's while one is */
 #calculator .calc-graph-end {
     flex: none;
+    box-sizing: border-box;
     width: 34px;
+    padding: 1px 4px;
     border-radius: 4px;
-    color: #acb4c1;
+    background: rgba(169, 196, 181, 0.16);
+    color: #d3d9e2;
     font-size: 12px;
     text-align: center;
 }
 
+/* as wide as its number, where the browser can */
+@supports (field-sizing: content) {
+    #calculator .calc-graph-end {
+        width: auto;
+        min-width: 22px;
+        max-width: 54px;
+        field-sizing: content;
+    }
+}
+
 #calculator .calc-graph-end:hover {
-    background: #52687d;
+    background: rgba(169, 196, 181, 0.28);
 }
 
 #calculator .calc-graph-end:focus {
@@ -3057,13 +3075,101 @@
     box-shadow: 0 0 0 1px #d86672;
 }
 
-/* the note on a line of its own, then Insert in the middle */
+/* the answer of a formula, in the bar under its boxes: resting on it shows its tip, with Insert and Copy; why
+   there is none, in small */
+#calculator .calc-fx-answer {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0 6px;
+    border-radius: 4px;
+    color: #000;
+    font-size: 16px;
+    line-height: 26px;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+#calculator .calc-fx-answer[hidden],
+#calculator .calc-fx-example[hidden] {
+    display: none;
+}
+
+#calculator .calc-fx-answer:not(.calc-none):hover {
+    background: #8eab9b;
+}
+
+/* its unit, after the number, in a quieter color */
+#calculator .calc-fx-answer b + .calc-fx-not {
+    color: #465c50;
+}
+
+/* its letter and its unit fade in its tip: Insert and Copy take the number alone */
+#calculator .calc-peek-value .calc-fx-not {
+    opacity: 0.45;
+}
+
+#calculator.calc-touch .calc-fx-answer:not(.calc-none) {
+    cursor: pointer;
+}
+
+#calculator .calc-fx-answer .calc-fx-is {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#calculator .calc-fx-answer .calc-fr {
+    font-size: 0.7em;
+}
+
+#calculator .calc-fx-answer.calc-none {
+    padding: 0;
+    color: #33443b;
+    font-size: 12px;
+    line-height: 15px;
+}
+
+#calculator .calc-fx-answer.calc-none .calc-fx-is {
+    white-space: normal;
+}
+
+/* the bar at the bottom of a formula, to its edges: the answer at its start and the buttons at its end, on a line of their
+   own under it where there is no room for both */
 #calculator .calc-fx-actions {
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
-    margin-top: 7px;
+    justify-content: flex-end;
+    gap: 6px 10px;
+    margin: 10px -9px -8px;
+    padding: 7px 9px;
+    border-top: 1px solid #8eab9b;
+    border-radius: 0 0 4px 4px;
+    background: #a3bdaf;
+}
+
+/* the answer, or Example, at the start of the bar, the buttons at its end */
+#calculator .calc-fx-actions :is(.calc-fx-example, .calc-fx-answer) {
+    margin-inline-end: auto;
+}
+
+/* the answer in line with the letters of the boxes over it, 5px in: its own padding is 6px */
+#calculator .calc-fx-actions .calc-fx-answer {
+    margin-inline-start: -1px;
+}
+
+#calculator .calc-fx-actions .calc-fx-answer.calc-none {
+    margin-inline-start: 5px;
+}
+
+/* the unit of angles, beside Reset */
+#calculator .calc-sv-top .calc-fx-note {
+    flex: 1;
+    align-self: auto;
+    margin: -3px 0 6px 4px;
+    text-align: start;
 }
 
 #calculator .calc-fx-note,
@@ -3124,9 +3230,12 @@
 /* Insert, and of a formula of physics its card in the Physics panel beside it: a button without a fill, as it goes elsewhere */
 #calculator .calc-fx-btns {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 6px;
 }
 
+#calculator .calc-fx-example,
 #calculator .calc-fx-phys {
     padding: 0 10px;
     border: 1px solid #3a5872;
@@ -3139,12 +3248,34 @@
     user-select: none;
 }
 
+#calculator .calc-fx-example:hover,
 #calculator .calc-fx-phys:hover {
     background: rgba(58, 88, 114, 0.12);
 }
 
 #calculator .calc-fx-insert:active {
     background: #31495e;
+}
+
+/* in the bar of a formula a little smaller, so the answer stands out; not on a touch screen, for a finger */
+#calculator:not(.calc-touch) .calc-fx-actions .calc-fx-insert {
+    gap: 4px;
+    padding: 0 4px 0 8px;
+    font-size: 12px;
+    line-height: 22px;
+}
+
+#calculator:not(.calc-touch) .calc-fx-actions :is(.calc-fx-example, .calc-fx-phys) {
+    padding: 0 8px;
+    font-size: 12px;
+    line-height: 20px;
+}
+
+/* a box empty yet: nothing to put in */
+#calculator .calc-fx-insert.calc-off {
+    background: #3a5872;
+    opacity: 0.4;
+    cursor: default;
 }
 
 /* a faint arrow in the top right corner of a card that opens: down while it is closed, up while
@@ -6671,6 +6802,19 @@
 
 #calculator .calc-fr .calc-fr > span + span::before {
     content: '/';
+}
+
+/* (6 – 2)/(4 – 1): its brackets, which the bar of a fraction of two rows does without */
+#calculator .calc-fr .calc-fr > .calc-sum::before {
+    content: '(';
+}
+
+#calculator .calc-fr .calc-fr > span + .calc-sum::before {
+    content: '/(';
+}
+
+#calculator .calc-fr .calc-fr > .calc-sum::after {
+    content: ')';
 }
 
 /* the line above the result is small already */
@@ -10256,6 +10400,13 @@
     color: #000;
 }
 
+/* the bar of a formula to the edges of its card, of its room here */
+#calculator .calc-side .calc-fx-actions {
+    margin: 16px -20px -16px;
+    padding: 10px 20px;
+    border-radius: 0 0 10px 10px;
+}
+
 /* a list of the card open: out over its edges, while the card has no need to scroll */
 #calculator .calc-side .calc-sv-form.calc-menu-open {
     overflow: visible;
@@ -10377,7 +10528,12 @@
     padding: 0 10px 0 16px;
 }
 
-#calculator.calc-panel-big .calc-big-on .calc-fx-phys {
+#calculator.calc-panel-big .calc-big-on .calc-fx-answer:not(.calc-none) {
+    font-size: 19px;
+    line-height: 30px;
+}
+
+#calculator.calc-panel-big .calc-big-on :is(.calc-fx-example, .calc-fx-phys) {
     padding: 0 14px;
     border-radius: 6px;
     font-size: 14px;

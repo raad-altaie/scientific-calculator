@@ -604,7 +604,7 @@
 
             graph.querySelector('.calc-past-close').addEventListener('click', closeGraph, false);
 
-            // closed by its button or Esc; the graph's own window is closed then
+            // closed by its button or Esc; the graph's own window goes to its Calculator tab then (popup.js)
             function closeGraph() {
                 if (graphAlone) ask('graph-close'); else showGraph(false);
             }
@@ -894,7 +894,7 @@
                 }
                 if (saved && saved.loop && typeof saved.loop === 'object') Object.keys(saved.loop).forEach(function (k) {
                     var ms = saved.loop[k];
-                    if (graphRange[k] && typeof ms === 'number' && ms >= 500 && ms <= 60000) graphLoop[k] = ms;
+                    if (graphRange[k] && typeof ms === 'number' && ms >= 500 && ms <= 120000) graphLoop[k] = ms;
                 });
                 showGraphTab(saved && saved.tab);
             }

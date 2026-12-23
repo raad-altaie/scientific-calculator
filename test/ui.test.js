@@ -365,6 +365,29 @@ async function calculator(page, at) {
     await page.key('Escape', 27);
     check(!await open(page, '.calc-fx'), t + 'Esc closes the panel');
 
+    // the answer under the boxes once all are filled, as they are typed in; Example while they are empty
+    await page.click('.calc-fx-btn');
+    await page.calc('(function (s) { s.value = ""; })(document.querySelector(".calc-fx-search"))');
+    await page.type('newton second\r');
+    await page.calc('document.querySelector(".calc-fx-form .calc-sv-reset").click()');
+    check(await page.calc('document.querySelector(".calc-fx-answer").hidden && !document.querySelector(".calc-fx-example").hidden'), t + 'empty boxes: no answer, and Example');
+    check(await page.calc('document.querySelector(".calc-fx-insert").classList.contains("calc-off")'), t + 'and Insert equation grey');
+    await page.calc('document.querySelector(".calc-fx-example").click()');
+    check(await page.calc('!document.querySelector(".calc-fx-insert").classList.contains("calc-off")'), t + 'all filled: Insert equation is not grey');
+    note = await page.calc('document.querySelector(".calc-fx-answer .calc-fx-is").textContent');
+    check(note === 'F = 98 N' && await page.calc('document.querySelector(".calc-fx-example").hidden'), t + 'Example fills them: F = 98 N, and it goes', note);
+    await page.type('2');
+    note = await page.calc('document.querySelector(".calc-fx-answer .calc-fx-is").textContent');
+    check(note === 'F = 19.6 N', t + 'the answer follows what is typed', note);
+    check(await page.calc('(function (a, l) { return a.bottom <= l.bottom + 1 && a.top >= l.top; })(document.querySelector(".calc-fx-answer").getBoundingClientRect(), document.querySelector(".calc-fx-list").getBoundingClientRect())'),
+        t + 'and is in sight');
+    await page.calc('(function (b) { b.value = "-"; b.dispatchEvent(new Event("input", { bubbles: true })); })(document.querySelectorAll(".calc-fx-form input")[1])');
+    check(await page.calc('document.querySelector(".calc-fx-answer").hidden'), t + 'none for a box with - alone');
+    await page.calc('(function (b) { b.value = "9.8"; b.dispatchEvent(new Event("input", { bubbles: true })); })(document.querySelectorAll(".calc-fx-form input")[1])');
+    await page.hover('.calc-fx-answer');
+    check(await page.until('!document.querySelector(".calc-peek").hidden && document.querySelectorAll(".calc-peek .calc-peek-act").length === 2', 2500), t + 'resting on it shows its tip, with Insert and Copy');
+    await page.key('Escape', 27);
+
     // the tip of a formula: what it gives, its letters and an example
     await page.click('.calc-fx-btn');
     await page.calc('(function (s) { s.value = ""; s.dispatchEvent(new Event("input")); })(document.querySelector(".calc-fx-search"))');
@@ -2214,9 +2237,10 @@ async function graphBig(page, at) {
     check(await page.calc('document.querySelector(".calc-rad").textContent') !== unit, t + 'and its angle unit',
         unit + ' / ' + await page.calc('document.querySelector(".calc-rad").textContent'));
 
-    // Esc closes the window
+    // Esc goes to the calculator, in the window
     await page.key('Escape', 27);
-    check(/"close"/.test(await page.calc(sent)) && await page.calc(big), t + 'Esc closes the window; never small in it', await page.calc(sent));
+    check(!/"close"/.test(await page.calc(sent)) && (await page.calc(sent)).split('{"command":"go-window","to":"calc"}').length === 3 && await page.calc(big), // the first as y was put in
+        t + 'Esc goes to its Calculator tab; never small in it', await page.calc(sent));
     await page.send('Page.removeScriptToEvaluateOnNewDocument', { identifier: script });
 }
 

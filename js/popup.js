@@ -148,14 +148,21 @@ const goWindow = (to) => {
     chrome.runtime.sendMessage({ command: 'go-window', to: to }).catch(() => { });
 };
 
+// A tool closed in its own window, by its button or Esc: the window goes to its Calculator tab, as the website in
+// Advanced mode shows the calculator again. With Detached Mode turned off, which that tab goes with, it closes
+const closeTool = () => {
+    if (CalcPolicy.off('detachedMode')) window.close();
+    else goWindow('calc');
+};
+
 // The graph's own window, popup.html?graph: only the graph, as big as the window. Its close
-// button and Esc close the window; a value put in goes to its Calculator tab, which has it
+// button and Esc go to its Calculator tab (closeTool); a value put in goes there too, which has it
 // through the storage
 if (params.has('graph')) {
     setTitle('Graph');
     calculator.dispatchEvent(new CustomEvent('calc-graph', { detail: { big: true, alone: true } }));
     keepAtLeast({ width: MIN_WIDTH, height: 640 });
-    document.addEventListener('calc-graph-close', () => window.close());
+    document.addEventListener('calc-graph-close', closeTool);
     document.addEventListener('calc-graph-put', () => goWindow('calc'));
 } else if (params.has('chem')) {
     // The periodic table's own window, popup.html?chem: only the table, as big as the window, the same way
@@ -163,7 +170,7 @@ if (params.has('graph')) {
     calculator.dispatchEvent(new CustomEvent('calc-chem', { detail: { big: true, alone: true } }));
     // no smaller than an iPad mini is wide, and the room of the table's rows high, as in background.js
     keepAtLeast({ width: MIN_WIDTH, height: 700 });
-    document.addEventListener('calc-chem-close', () => window.close());
+    document.addEventListener('calc-chem-close', closeTool);
     document.addEventListener('calc-chem-put', () => goWindow('calc'));
 } else if (panel) {
     // Any other panel's own window, popup.html?panel=solve: only the panel, as big as the window, the same way
@@ -171,7 +178,7 @@ if (params.has('graph')) {
     calculator.dispatchEvent(new CustomEvent('calc-panel', { detail: { panel } }));
     // no smaller than an iPad mini is wide, as in background.js
     keepAtLeast({ width: MIN_WIDTH, height: 640 });
-    document.addEventListener('calc-panel-close', () => window.close());
+    document.addEventListener('calc-panel-close', closeTool);
     document.addEventListener('calc-panel-put', () => goWindow('calc'));
 } else if (params.has('calc')) {
     // A tool's own window on its Calculator tab, popup.html?calc: the calculator fills the room beside the rail of
@@ -187,7 +194,7 @@ if (params.has('graph')) {
         const side = across ? 0 : rail.width;
         const left = rail.left > 0 ? 0 : side; // right to left, the rail down the right (style.css)
         const top = across ? rail.height : 0;
-        // pop in and close under the bar: the calculator in the middle of the room under the bar, kept clear of them
+        // pop in under the bar: the calculator in the middle of the room under the bar, kept clear of it
         const clear = across ? acts.getBoundingClientRect().height : 0;
         const room = { width: window.innerWidth - side - 8, height: window.innerHeight - top - 8 };
         const size = { width: calculator.offsetWidth + 8, height: calculator.offsetHeight + 6 };
@@ -206,7 +213,6 @@ if (params.has('graph')) {
     calculator.dispatchEvent(new CustomEvent('calc-home'));
     // no smaller than the panels' windows, as the window it opens in (background.js), for going from tab to tab
     keepAtLeast({ width: MIN_WIDTH, height: 640 });
-    document.addEventListener('calc-home-close', () => window.close());
     window.addEventListener('resize', fitHome);
     fitHome();
     [['calc-big', () => 'graph'], ['calc-chem-big', () => 'chem'], ['calc-panel-big', (detail) => detail.panel]].forEach(([name, tool]) => {
