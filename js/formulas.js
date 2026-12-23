@@ -1557,17 +1557,12 @@
     var graphs = [
         {
             c: 'Functions', list: [
-                { t: 'Line', f: ['y = 2x + 1'], d: 'A slope of 2, meeting the y axis at 1.' },
                 { t: 'Parabola', f: ['x^2 - 4'], d: 'Its low at (0, –4) and its roots at ±2.' },
-                { t: 'Cubic', f: ['x^3 - 3x'], d: 'A high, a low, and where it bends the other way between them.' },
                 { t: 'Sine and cosine', f: ['sin(x)', 'cos(x)'], d: 'The two waves, a quarter of a turn apart. They follow Deg, Rad or Grad.' },
                 { t: 'Tangent', f: ['tan(x)'], d: 'Going off at each quarter turn, and again from below.' },
                 { t: 'Growth and decay', f: ['2^x', '(1/2)^x'], d: 'Doubling and halving at each step of x, both through (0, 1).' },
-                { t: 'Logarithms', f: ['ln(x)', 'log(x)'], d: 'The natural logarithm and the one to the base 10, both through (1, 0).' },
-                { t: 'Square root', f: ['sqrt(x)'], d: 'Only where x is 0 or more.' },
-                { t: 'Absolute value', f: ['abs(x)'], d: 'A V, with its corner at 0.' },
+                { t: 'Logarithms', f: ['ln(x)', 'log(x)', 'log(x, 2)'], d: 'The base goes after the number: log(8, 2) is 3. Each is 1 where x is its base.' },
                 { t: 'Reciprocal', f: ['1/x'], d: 'Two branches, nearing the axes without meeting them.' },
-                { t: 'Bell curve', f: ['e^(-x^2/2)'], d: 'The normal curve, highest at 0 and bending at ±1.' },
                 { t: 'Sinc', f: ['sin(x)/x'], d: 'A wave that dies away, 1 at 0.', rad: true }
             ]
         },
@@ -1576,15 +1571,13 @@
                 { t: 'Wave', f: ['a sin(bx + c)'], d: 'a stretches it up, b squeezes it across, c moves it along. Drag them or press ▶.',
                     p: { a: [2, -5, 5], b: [1, 0, 5], c: [0, -5, 5] }, rad: true },
                 { t: 'Vertex form', f: ['a(x - h)^2 + k'], d: 'A parabola with its turn at (h, k).', p: { a: [1, -3, 3], h: [2, -8, 8], k: [-3, -8, 8] } },
-                { t: 'Slope and intercept', f: ['m x + b'], d: 'A line of slope m meeting the y axis at b.', p: { m: [2, -5, 5], b: [1, -8, 8] } },
-                { t: 'Exponential', f: ['a e^(k x)'], d: 'Growing for k above 0, dying away below it.', p: { a: [1, -5, 5], k: [0.5, -2, 2] } }
+                { t: 'Slope and intercept', f: ['m x + b'], d: 'A line of slope m meeting the y axis at b.', p: { m: [2, -5, 5], b: [1, -8, 8] } }
             ]
         },
         {
             c: 'Equations', list: [
                 { t: 'Circle', f: ['x^2 + y^2 = 25'], d: 'All the places 5 from the middle.' },
                 { t: 'Ellipse', f: ['x^2/16 + y^2/9 = 1'], d: '4 across each way, 3 up and down.' },
-                { t: 'Hyperbola', f: ['x^2 - y^2 = 4'], d: 'Two branches, opening left and right.' },
                 { t: 'Parabola on its side', f: ['x = y^2 - 4'], d: 'x as a function of y.' },
                 { t: 'Folium of Descartes', f: ['x^3 + y^3 = 6x y'], d: 'A loop and two arms going off along y = –x – 2.' }
             ]
@@ -1592,8 +1585,6 @@
         {
             c: 'Inequalities', list: [
                 { t: 'Under a curve', f: ['y < x^2 - 4'], d: 'Shaded where it holds; its edge is dashed, not in it.' },
-                { t: 'Disc', f: ['x^2 + y^2 <= 9'], d: 'Inside the circle, the circle too.' },
-                { t: 'Band', f: ['-2 < y < 2'], d: 'Two inequalities at once, between the lines.' },
                 { t: 'Between two curves', f: ['x^2 < y < 4'], d: 'Above the parabola and under y = 4. The area button finds 32/3.' },
                 { t: 'Overlap', f: ['y >= x', 'y <= 6 - x'], d: 'Each shaded in its color, darker where both hold.' }
             ]
@@ -1602,10 +1593,7 @@
             c: 'Polar', list: [
                 { t: 'Rose', f: ['r = 4cos(2θ)'], d: 'Four petals; with 3θ, three.' },
                 { t: 'Cardioid', f: ['r = 2 + 2cos(θ)'], d: 'The heart drawn by a point of a circle rolling round another.' },
-                { t: 'Limaçon', f: ['r = 1 + 2cos(θ)'], d: 'A loop within a loop.' },
                 { t: 'Spiral', f: ['r = θ/2 {0, 6π}'], d: 'Going out as it goes round, three times.', rad: true },
-                { t: 'Lemniscate', f: ['r = sqrt(16cos(2θ))'], d: 'A figure of eight, where cos 2θ is 0 or more.' },
-                { t: 'Butterfly', f: ['r = e^(sin θ) - 2cos(4θ)'], d: 'Wings drawn by one curve of θ.' },
                 { t: 'Polar region', f: ['r < 2 + 2cos(θ)', 'r^2 = 16cos(2θ)', 'θ = π/4'], d: 'An inequality of r and θ is shaded; an equation can have r², or θ alone for a line.', rad: true }
             ]
         },
@@ -1613,9 +1601,7 @@
             c: 'Parametric', list: [
                 { t: 'Circle of t', f: ['(3cos t, 3sin t)'], d: 'x and y each a function of t, going once round.' },
                 { t: 'Lissajous', f: ['(4sin(3t), 4sin(2t))'], d: 'Two waves across each other, 3 to 2.' },
-                { t: 'Astroid', f: ['(4cos(t)^3, 4sin(t)^3)'], d: 'A star of four points.' },
-                { t: 'Epicycloid', f: ['(5cos t - cos(5t), 5sin t - sin(5t))'], d: 'A point of a circle rolling round another, four times its size.' },
-                { t: 'Cycloid', f: ['(t - sin t, 1 - cos t) {0, 6π}'], d: 'A point of a wheel rolling along the x axis.', rad: true }
+                { t: 'Cycloid', f: ['(t - sin t, 1 - cos t) {0, 6π}'], d: 'A point of a wheel rolling along the x axis. The area button finds 3π under each arch.', rad: true }
             ]
         },
         {
@@ -1624,8 +1610,7 @@
                     v: [-3, 53, -100, 1300], stretch: true },
                 { t: 'Fibonacci', f: ['a(n) = a(n - 1) + a(n - 2) {a(1) = 1, a(2) = 1} {1, 15}'], d: 'Each term the sum of the two before it, from 1 and 1, for 15 terms.',
                     v: [-1, 16, -40, 660], stretch: true },
-                { t: 'Odd numbers', f: ['a(n) = 2n + 1 {0, 20}'], d: 'A term of n alone, from n = 0 to 20.', v: [-2, 22, -4, 45], stretch: true },
-                { t: 'Halving', f: ['a(n) = a(n - 1)/2 + 1 {a(0) = 10}'], d: 'Each term half the one before, and 1: it settles at 2.', v: [-2, 22, -1, 11], stretch: true }
+                { t: 'Odd numbers', f: ['a(n) = 2n + 1 {0, 20}'], d: 'A term of n alone, from n = 0 to 20.', v: [-2, 22, -4, 45], stretch: true }
             ]
         },
         {
@@ -1634,37 +1619,27 @@
                     v: [-5, 5, -5, 5] },
                 { t: 'k times itself', f: ['dy/dx = k y {y(0) = 1}'], d: 'y growing as fast as k times itself: drag k, above 0 it grows, below 0 it dies away.',
                     p: { k: [0.5, -1, 1] }, v: [-4, 5, -1, 10], stretch: true },
-                { t: 'Cooling', f: ['dy/dx = -0.2(y - 20) {y(0) = 90, y(0) = 5}'], d: 'Newton\'s cooling: tea at 90° and a drink at 5°, both settling at a room\'s 20°.',
-                    v: [-2, 25, -5, 100], stretch: true },
-                { t: 'Logistic', f: ['dy/dx = 0.8y(1 - y/10) {y(0) = 0.5}'], d: 'Growth that slows as it nears 10, all there is room for.', v: [-3, 12, -2, 12], stretch: true },
-                { t: 'Circles', f: ['dy/dx = -x/y {y(0) = 3}'], d: 'Each solution part of a circle about 0: it stops where it goes straight down.', v: [-5, 5, -5, 5] }
+                { t: 'Logistic', f: ['dy/dx = 0.8y(1 - y/10) {y(0) = 0.5}'], d: 'Growth that slows as it nears 10, all there is room for.', v: [-3, 12, -2, 12], stretch: true }
             ]
         },
         {
             c: 'Pieces and parts', list: [
                 { t: 'In two pieces', f: ['{x < 0: -x, x^2}'], d: '–x left of 0, x² from there: the first piece that holds.' },
-                { t: 'Sign', f: ['{x < 0: -1, x > 0: 1}'], d: '–1 or 1, with nothing at 0.' },
-                { t: 'Steps', f: ['{x < 1: 0, x < 2: 1, x < 3: 2, 3}'], d: 'A staircase: the last piece is where none before holds.' },
+                { t: 'With if', f: ['if(abs(x) < 2, x^2, 4)'], d: 'As in a spreadsheet: x² where abs(x) is below 2, else 4.' },
                 { t: 'Part of a curve', f: ['x^2 {0 < x < 3}'], d: 'x² only between 0 and 3.' },
-                { t: 'Top of a circle', f: ['x^2 + y^2 = 16 {y > 0}'], d: 'An equation kept to where y is above 0.' },
-                { t: 'Humps', f: ['sin(x) {y > 0}'], d: 'A wave kept to where its value is above 0.' }
+                { t: 'Top of a circle', f: ['x^2 + y^2 = 16 {y > 0}'], d: 'An equation kept to where y is above 0.' }
             ]
         },
         {
             c: 'Functions named', list: [
                 { t: 'A function and its slope', f: ['f(x) = x^3 - 3x', "f'(x)"], d: 'f′ is 0 where f is highest and lowest.' },
-                { t: 'Sine, its slope and the next', f: ['f(x) = sin(x)', "f'(x)", "f''(x)"], d: 'Each slope is the one before a quarter of a turn on.', rad: true },
-                { t: 'Moved', f: ['f(x) = x^2', 'f(x - 3) + 1'], d: 'f moved 3 right and 1 up.' },
-                { t: 'Stretched', f: ['g(x) = sin(x)', 'g(2x)', '2g(x)'], d: 'Squeezed across, and stretched up.', rad: true }
+                { t: 'Moved', f: ['f(t) = t^2', 'f(x - 3) + 1'], d: 'f moved 3 right and 1 up. The letter in its brackets can be any, as t here.' }
             ]
         },
         {
             c: 'Points', list: [
                 { t: 'Along a line', f: ['(1, 2), (2, 4.1), (3, 5.9), (4, 8.2), (5, 9.8)'], d: 'With the line nearest them; point at it for r².', fit: 'lin' },
                 { t: 'Thrown up', f: ['(0, 0), (1, 4.2), (2, 6.1), (3, 6.3), (4, 3.9), (5, 0.2)'], d: 'Heights of a ball, with the parabola nearest them.', fit: 'quad' },
-                { t: 'Doubling', f: ['(0, 1), (1, 1.9), (2, 4.2), (3, 7.8), (4, 16.5)'], d: 'Growth, with the exponential nearest it.', fit: 'exp', v: [-1, 6, -2, 18] },
-                { t: 'Named points', f: ['A = (-3, -2)', 'B = (4, -1)', 'C = (1, 4)'], d: 'A capital letter and = before a point name it, its name beside it. Drag one: it keeps it.',
-                    v: [-6, 7, -4, 6] },
                 { t: 'Shapes', f: ['polygon((-6, -4), (-1, -4), (-3, 1))', 'segment((-6, 3), (-1, 5))', 'vector((0, 0), (4, 3))', 'circle((5, -3), 2)'],
                     d: 'A polygon, a segment, a vector and a circle, each typed by its points. Drag a corner to move it.' },
                 { t: 'Histogram and box plot', f: ['histogram([1, 2, 2, 3, 3, 3, 4, 4, 5, 7])', 'boxplot([1, 2, 2, 3, 3, 3, 4, 4, 5, 7])'],
@@ -1675,6 +1650,8 @@
                 { t: 'Text on points', f: ['4 - (x - 2)^2', '(0, 0) "Start" (2, 4) "Peak" (4, 0) "End"'], d: 'Text in quotes after a point is written beside it.', v: [-3, 7, -3, 6] },
                 { t: 'A list and its mean', f: ['a = [1, 2, 2, 3, 3, 3, 4, 9]', 'dotplot(a)', 'x = mean(a)', 'x = median(a)'],
                     d: 'A list has a letter, and mean, median, stdev and total work on it. Here each number is a dot, with their mean and median.', v: [-1, 11, -1, 6], style: [{}, {}, {}, { d: 1 }] },
+                { t: 'A curve for each number', f: ['a = [1, 2, 3]', 'a sin(x)'], d: 'A list in place of a number draws a curve for each of its numbers: three waves, each taller.', rad: true },
+                { t: 'Normal and t', f: ['normaldist(0, 1)', 'tdist(3)'], d: 'The normal curve, and Student’s t of 3 degrees of freedom: lower in the middle, its tails heavier.', v: [-5, 5, -0.05, 0.45], stretch: true },
                 { t: 'Binomial and Poisson', f: ['binomialdist(20, 0.3)', 'poissondist(6)'], d: 'The chance of each whole number: of successes in 20 tries of 0.3 each, and of events where 6 are usual.', v: [-1, 21, -0.02, 0.22], stretch: true }
             ]
         },
@@ -1685,9 +1662,7 @@
                 { t: 'Powers in a line', f: ['x^2', 'sqrt(x)', '1/x'], d: 'On log scales both ways each power of x is a straight line through (1, 1), its slope the power: 2, 1/2 and –1.',
                     logx: true, logy: true, v: [0.01, 100, 0.0001, 10000] },
                 { t: 'Low-pass filter', f: ['1/sqrt(1 + (x/1000)^2)'], d: 'The gain of a filter at each frequency in Hz: flat to 1 kHz, then ten times less each ten times higher.',
-                    logx: true, logy: true, v: [1, 1000000, 0.0001, 3] },
-                { t: 'Carbon-14', f: ['100(1/2)^(x/5730)'], d: 'The % of carbon-14 left after x years, half each 5730: a straight line on a log y scale.',
-                    logy: true, v: [-2000, 60000, 0.01, 200] }
+                    logx: true, logy: true, v: [1, 1000000, 0.0001, 3] }
             ]
         },
         {
@@ -1733,9 +1708,6 @@
                 { t: 'Square wave from sines', f: ['sin(x)', 'sin(x) + sin(3x)/3 + sin(5x)/5', 'sin(x) + sin(3x)/3 + sin(5x)/5 + sin(7x)/7 + sin(9x)/9 + sin(11x)/11 + sin(13x)/13'],
                     d: 'Waves 1, 3, 5… times as fast, each that much smaller, added up: the more of them, the squarer the wave.', v: [-7, 7, -1.6, 1.6], stretch: true, rad: true,
                     hue: [5, 4, 0], style: [{ d: 2, w: 0 }, { d: 1, w: 0 }, { w: 2 }] },
-                { t: 'Beats', f: ['2cos(x/2)', '-2cos(x/2)', 'sin(6x) + sin(7x)'],
-                    d: 'Two waves of nearly the same speed added: they swell and fade together, inside 2cos(x/2).', v: [-8, 8, -2.6, 2.6], stretch: true, rad: true,
-                    style: [{ d: 1, w: 0, c: '#b0414d' }, { d: 1, w: 0, c: '#b0414d' }, { c: '#22476a' }] },
                 { t: 'Chaos', f: ['a(n) = k a(n - 1)(1 - a(n - 1)) {a(1) = 0.5} {1, 60}'],
                     d: 'Each term k times the one before and 1 less it. At k = 2.8 it settles, at 3.2 it goes between two, at 3.9 it never settles: drag k.',
                     p: { k: [2.5, 2.5, 4] }, play: ['k'], v: [-2, 62, -0.1, 1.1], stretch: true }

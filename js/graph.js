@@ -2523,6 +2523,32 @@
                 return Math.max(ends[0], Math.min(ends[1], +(half * n / 36).toPrecision(15)));
             }
 
+            // Where a curve of t that goes one way in x comes to the x axis within reach of px, as a cycloid does at 2π, for an
+            // end of its area: it has no dots there. Its lowest off the axis of places a pixel apart, then ever closer about
+            // that one. NaN where it does not come to the axis, or goes along it
+            function areaFoot(v, fn, px) {
+                var low = null, a, b, c, d, k;
+                function off(q) {
+                    var y = Math.abs(fn.at(graphX(v, q), deg));
+                    return isFinite(y) ? y : Infinity;
+                }
+                for (k = -8; k <= 8; k++) {
+                    d = off(px + k);
+                    if (!low || d < low.d) low = { d: d, q: px + k };
+                }
+                if (off(px - 8) < 1e-4 * v.uy && off(px + 8) < 1e-4 * v.uy) return NaN; // it goes along the axis: no one place
+                a = low.q - 1;
+                b = low.q + 1;
+                for (k = 0; k < 90; k++) {
+                    c = a + (b - a) * 0.382;
+                    d = b - (b - a) * 0.382;
+                    if (off(c) < off(d)) b = d; else a = c;
+                }
+                c = (a + b) / 2;
+                d = Math.min(off(a), off(b), off(c));
+                return d < 1e-4 * v.uy ? +graphX(v, c).toPrecision(12) : NaN; // v.uy: a pixel up
+            }
+
             // an end of an area, at px of the plot: the x of a dot within reach of a curve of it, a
             // root or a crossing, else of a line of the grid within reach, else the x there to a round
             // step some 5 pixels wide, 1, 2 or 5 times a power of ten: 2 and not 2.04
@@ -2536,6 +2562,8 @@
                     if ((of(p.i) || of(p.j)) && d <= 8 && (!best || d < best.d)) best = { d: d, x: p.x };
                 });
                 if (best) return best.x;
+                best = !graphFns[r.i] && r.j === undefined && areaFn(r.i) ? areaFoot(v, areaFn(r.i), px) : NaN;
+                if (isFinite(best)) return best;
                 if (Math.abs(plotX(v, Math.round(x / grid) * grid) - px) <= 6) return +(Math.round(x / grid) * grid).toPrecision(12);
                 return graphLook.logx && x < fine ? +x.toPrecision(1) : +(Math.round(x / fine) * fine).toPrecision(12); // never 0 on a log scale, far out
             }

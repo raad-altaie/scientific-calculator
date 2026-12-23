@@ -1044,10 +1044,10 @@ async function graphPanel(page, at) {
         await page.calc('document.querySelector(".calc-graph-slider[data-k=h] .calc-graph-val input").value') === '2',
         t + 'examples: with its sliders set', await boxes());
     await page.click('.calc-graph-tab[data-tab="examples"]');
-    await page.type('stretched');
+    await page.type('moved');
     await page.click('.calc-graph-ex-list .calc-gx-row');
     await sleep(300);
-    check(await boxes() === 'g(x) = sin(x) | g(2x) | 2g(x)' && !await page.calc('document.querySelector(".calc-graph-slider")'),
+    check(await boxes() === 'f(t) = t^2 | f(x - 3) + 1' && !await page.calc('document.querySelector(".calc-graph-slider")'),
         t + 'examples: a click draws one, its boxes only, the sliders before gone', await boxes());
 
     // what is not a function says so, and draws nothing
@@ -2075,11 +2075,11 @@ async function graphSlopeField(page, at) {
     await page.clickAt('.calc-graph-plot', -6, 6);
     check(await page.calc(box) === 'dy/dx = x - y {y(0) = 0,5; y(-6) = 6}', t + 'decimal comma: a start added after a ;', await page.calc(box));
 
-    // an example
+    // an example, its numbers with the decimal comma still set
     await page.click('.calc-graph-tab[data-tab="examples"]');
-    await page.type('circles\r');
+    await page.type('logistic\r');
     await sleep(200);
-    check(await page.calc(box) === 'dy/dx = -x/y {y(0) = 3}' && !await page.calc('document.querySelector(".calc-graph-fn").classList.contains("calc-bad")'),
+    check(await page.calc(box) === 'dy/dx = 0,8y(1 - y/10) {y(0) = 0,5}' && !await page.calc('document.querySelector(".calc-graph-fn").classList.contains("calc-bad")'),
         t + 'an example of them, drawn', await page.calc(box));
 }
 
@@ -2549,6 +2549,7 @@ async function graphAreas(page, at) {
         [['r = 2cos(θ)'], [0.5, 0.1, 0.6, 0.3, 0.5, 0.6], /^Area swept From θ = To θ = Area = 1\.019525506\[0\.17453/, 'round 0 in a polar curve'],
         [['x^3 + y^3 = 6x y'], [0.5, 1, 2, 1, 5, 1], /^Area of the region .*Area = 5\.433111211\[0\.5\]\[5\]$/, 'the loop of x³ + y³ = 6xy'],
         [['(t - sin t, 1 - cos t) {0, 2π}'], [0, 0.5, 3, 0.5, 8, 0.5], /^Area under the curve .*Area = 9\.424777961\[0\]\[8\]$/, 'under an arch of a cycloid'],
+        [['(t - sin t, 1 - cos t) {0, 6π}'], [0.1, 0.5, 3, 0.5, 6.2, 0.5], /Area = 9\.424777961\[0\]\[6\.28318530718\]$/, 'to where a cycloid comes to the axis'],
         [['(3cos t, 3sin t)'], [0, 0.2, 1, 0.2, 5, 0.2], /^Area inside the curve .*Area = 14\.13716694\[0\]\[5\]$/, 'half a circle of t'],
         [['polygon((0,0),(4,0),(0,4))'], [0.5, 0.5, 1, 0.5, 2, 0.5], /^Area of the polygon .*Area = 4\.125\[0\.5\]\[2\]$/, 'a part of a polygon']
     ]) {
