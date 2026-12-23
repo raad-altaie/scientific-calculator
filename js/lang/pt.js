@@ -5992,6 +5992,8 @@ CalcLang.add("pt", {
     "rod_bob_at_end": "Uma haste, o peso na ponta e o arco em que oscila, a seu ângulo.",
     "square_wave_from_sines": "Onda quadrada com senos",
     "waves_1_3_5": "Ondas 1, 3, 5… vezes mais rápidas, cada uma outro tanto menor, somadas: quanto mais delas, mais quadrada a onda.",
+    "riemann_zeta_function": "Função zeta de Riemann",
+    "through_0_at_each": "Passa por 0 em cada zero da função zeta em 1/2 + t i: aqui, t = 14.13, 21.02, 25.01, 30.42 e 32.94. A hipótese de Riemann diz que todos os zeros, exceto –2, –4, –6…, estão nessa reta.",
     "chaos": "Caos",
     "each_term_k_times": "Cada termo é k vezes o anterior vezes 1 menos ele. Com k = 2.8 ele se estabiliza, com 3.2 alterna entre dois valores e com 3.9 nunca se estabiliza: arraste k.",
 

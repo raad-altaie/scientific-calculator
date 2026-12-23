@@ -1267,6 +1267,36 @@
         return n.t === 'sum' || n.t === 'prod' || n.t === 'int';
     }
 
+    // What a sum or product n sums at its letter k, with all of it that stays the same at every x worked out once and kept: of
+    // cos(x ln(k))/sqrt(k) at 7, ln(7) and sqrt(7) are numbers. What a function of an angle gives is not, as it goes with the
+    // unit, nor is a letter of a slider or a stored one, nor a sum within it, which finds k as before. Of 1000 terms at most
+    function termOf(n, k) {
+        if (n.v === 'x' || Math.abs(k) > 500) return n.arg;
+        n.settled = n.settled || {};
+        return n.settled[k] || (n.settled[k] = settle(n.arg, n.v, k));
+    }
+
+    function settle(n, letter, k) {
+        var out, v;
+        if (n.t === 'group') return settle(n.arg, letter, k);
+        if (n.t === 'const') {
+            if (n.p) return n.v === letter ? { t: 'num', v: k } : n;
+            return /^[πτe]$/.test(n.v) ? { t: 'num', v: valueAt(n, 0, 0) } : n;
+        }
+        if (!/^(neg|fn|post|bin)$/.test(n.t)) return n;
+        out = Object.assign({}, n);
+        if (n.t === 'bin') {
+            out.l = settle(n.l, letter, k);
+            out.r = settle(n.r, letter, k);
+            if (out.l.t !== 'num' || out.r.t !== 'num') return out;
+        } else {
+            out.arg = settle(n.arg, letter, k);
+            if (out.arg.t !== 'num' || n.t !== 'neg' && ANGLE.test(n.key)) return out;
+        }
+        v = valueAt(out, 0, 0);
+        return isFinite(v) ? { t: 'num', v: v } : out;
+    }
+
     // The value of a sum, product or integral at x: of what it sums as its letter goes from the
     // one end to the other; of the whole numbers between them, MAX_TERMS at most, else none;
     // an integral as area finds it, less where its ends are the other way
@@ -1275,7 +1305,7 @@
         function of(u) {
             if (n.v === 'x') return valueAt(n.arg, u, deg, exact, vars, y);
             at[n.v] = u;
-            return valueAt(n.arg, x, deg, exact, at, y);
+            return valueAt(n.t === 'int' || exact ? n.arg : termOf(n, u), x, deg, exact, at, y);
         }
         if (!isFinite(a) || !isFinite(b)) return NaN;
         if (n.t === 'int') {
@@ -1333,7 +1363,7 @@
             case 'sum':
             case 'prod':
                 return terms(n, x0, x1, deg, vars, y0, y1, function (k, at) {
-                    return n.v === 'x' ? reachOf(n.arg, k, k, deg, vars, y0, y1) : reachOf(n.arg, x0, x1, deg, at, y0, y1);
+                    return n.v === 'x' ? reachOf(n.arg, k, k, deg, vars, y0, y1) : reachOf(termOf(n, k), x0, x1, deg, at, y0, y1);
                 });
             case 'int': return null;
             case 'many': // the mean, median and total go up as each of their numbers does; the rest only where none of them moves
@@ -1554,7 +1584,7 @@
             case 'group': return slopeReachOf(n.arg, x0, x1, deg, vars);
             case 'sum': // the slopes of its terms summed; of x itself, they stay
                 return terms(n, x0, x1, deg, vars, undefined, undefined, function (k, at) {
-                    return n.v === 'x' ? [0, 0, true] : slopeReachOf(n.arg, x0, x1, deg, at);
+                    return n.v === 'x' ? [0, 0, true] : slopeReachOf(termOf(n, k), x0, x1, deg, at);
                 });
             case 'prod':
             case 'many':
@@ -1899,22 +1929,24 @@
     // from its places along its range: us, the parameter of each, and qs, their x and y. As
     // trace draws a curve of x: the piece between two places halved until it is 3 pixels long
     // or less, or its middle is within 0.3 pixels of the line between them, unless what x and y
-    // reach between them tells it goes straight, or out of the view;
+    // reach between them tells it goes straight, or out of the view. Where that is too wide to tell, as of a sum
+    // of waves, whose terms may each be anywhere they reach, what their slopes reach tells how far from its ends it can be;
     // broken where it jumps or has no value, and on to the edge of the view the way it goes where
     // it has no end, as r = 1/cos θ at 90° however far away it is seen. { lines: as trace gives
     // them, pts: each place found, { u, px, py }, in order along it, for the pointer }
     function traceAlong(c, view, deg, us, qs) {
         var w = view.w, h = view.h, kx = (view.x1 - view.x0) / w, ky = h / (view.y1 - view.y0),
-            more = 20000, lines = [], pts = [], line = null, last = null, k, a, b;
+            more = 20000, lines = [], pts = [], line = null, last = null, slopes, piece, k, a, b;
 
         function clamp(n) {
             return Math.max(-1e9, Math.min(1e9, n));
         }
         function place(u, q) {
             q = q || c.at(u, deg);
-            return isFinite(q[0]) && isFinite(q[1]) ? { u: u, px: clamp((q[0] - view.x0) / kx), py: clamp((view.y1 - q[1]) * ky) } : { u: u, px: NaN, py: NaN };
+            return isFinite(q[0]) && isFinite(q[1]) ? { u: u, q: q, px: clamp((q[0] - view.x0) / kx), py: clamp((view.y1 - q[1]) * ky) } : { u: u, px: NaN, py: NaN };
         }
         function reach(a, b) {
+            if (slopes && fine(a) && fine(b)) return within(a, b);
             return c.reach ? c.reach(a.u, b.u, deg) : null;
         }
         function fine(p) {
@@ -1925,6 +1957,14 @@
         }
         function whole(r) {
             return r[0][2] && r[1][2];
+        }
+        // what x and y reach from a to b, no farther from each than their slopes there take them
+        function within(a, b) {
+            var d = b.u - a.u;
+            return slopes.map(function (s, i) {
+                var up = Math.max(0, s[1] * d), down = Math.min(0, s[0] * d), p = a.q[i], q = b.q[i];
+                return [Math.min(p, q, Math.max(p + down, q - up)), Math.max(p, q, Math.min(p + up, q - down)), true];
+            });
         }
         // a and b out of the view on its opposite sides: then a jump between them, as of
         // r = 1/cos θ at 90°, is all that is there
@@ -1976,6 +2016,10 @@
 
         function join(a, b, depth, r) {
             var kind = plain(a, b, r), u = (a.u + b.u) / 2, m;
+            if (!kind && slopes === undefined && r && whole(r) && fine(a) && fine(b)) { // found once of each piece it starts with
+                slopes = c.slopes ? c.slopes(piece[0], piece[1], deg) : null;
+                if (slopes) kind = plain(a, b, r = within(a, b));
+            }
             if (!fine(a) && !fine(b)) return from(b);
             if (kind === 'line') return to(b);
             if (kind === 'off') return from(b);
@@ -2016,6 +2060,8 @@
         from(a);
         for (k = 1; k < us.length; k++) {
             b = place(us[k], qs[k]);
+            slopes = undefined;
+            piece = [a.u, b.u];
             join(a, b, 0, reach(a, b));
             pts.push(b);
             a = b;
@@ -3018,6 +3064,14 @@
                 turn = { t: 'const', v: 'x' };
                 r = [times(r, of({ t: 'fn', key: 'cos', arg: turn, deg: 0 }, u0 * k, u1 * k, 0)), times(r, of({ t: 'fn', key: 'sin', arg: turn, deg: 0 }, u0 * k, u1 * k, 0))];
                 return r[0] && r[1] ? r : null;
+            },
+            // what the slopes of x and y reach there, as the parameter goes on: [of x, of y], null unless it is smooth all the way
+            slopes: function (u0, u1, deg) {
+                var k = 2 * PI / full[deg || 0], turn = { t: 'bin', op: '×', l: { t: 'const', v: 'x' }, r: { t: 'num', v: k } }, r;
+                r = (polar ? ['cos', 'sin'].map(function (key) {
+                    return { t: 'bin', op: '×', l: trees[0], r: { t: 'fn', key: key, arg: turn, deg: 0 } };
+                }) : trees).map(function (tree) { return slopeReachOf(tree, u0, u1, deg, vars); });
+                return r.every(function (s) { return s && s[2] && isFinite(s[0]) && isFinite(s[1]); }) ? r : null;
             },
             angles: trees.some(angular),
             letters: letters

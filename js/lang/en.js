@@ -5991,6 +5991,8 @@ CalcLang.add("en", {
     "rod_bob_at_end": "A rod, the bob at its end and the arc it swings on, a its angle.",
     "square_wave_from_sines": "Square wave from sines",
     "waves_1_3_5": "Waves 1, 3, 5… times as fast, each that much smaller, added up: the more of them, the squarer the wave.",
+    "riemann_zeta_function": "Riemann zeta function",
+    "through_0_at_each": "Through 0 at each zero of the zeta function at 1/2 + t i: t = 14.13, 21.02, 25.01, 30.42 and 32.94 here. The Riemann hypothesis is that every zero but –2, –4, –6… is on that line.",
     "chaos": "Chaos",
     "each_term_k_times": "Each term k times the one before and 1 less it. At k = 2.8 it settles, at 3.2 it goes between two, at 3.9 it never settles: drag k.",
 

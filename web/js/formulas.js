@@ -1708,6 +1708,9 @@
                 { t: 'Square wave from sines', f: ['sin(x)', 'sin(x) + sin(3x)/3 + sin(5x)/5', 'sin(x) + sin(3x)/3 + sin(5x)/5 + sin(7x)/7 + sin(9x)/9 + sin(11x)/11 + sin(13x)/13'],
                     d: 'Waves 1, 3, 5… times as fast, each that much smaller, added up: the more of them, the squarer the wave.', v: [-7, 7, -1.6, 1.6], stretch: true, rad: true,
                     hue: [5, 4, 0], style: [{ d: 2, w: 0 }, { d: 1, w: 0 }, { w: 2 }] },
+                // as sums give it, by Euler and Maclaurin: 15 terms and what the rest come to, within 0.003 as far as t = 34
+                { t: 'Riemann zeta function', f: ['(sum(cos(t ln(n))/sqrt(n), n, 1, 15) + cos(t ln(16))/8 + (t sin(t ln(16)) + cos(t ln(16))/2)(1/768 - 4/(t^2 + 1/4)), -sum(sin(t ln(n))/sqrt(n), n, 1, 15) - sin(t ln(16))/8 + (t cos(t ln(16)) - sin(t ln(16))/2)(1/768 - 4/(t^2 + 1/4))) {0, 34}'],
+                    d: 'Through 0 at each zero of the zeta function at 1/2 + t i: t = 14.13, 21.02, 25.01, 30.42 and 32.94 here. The Riemann hypothesis is that every zero but –2, –4, –6… is on that line.', v: [-2, 3.5, -2.5, 2.5], rad: true },
                 { t: 'Chaos', f: ['a(n) = k a(n - 1)(1 - a(n - 1)) {a(1) = 0.5} {1, 60}'],
                     d: 'Each term k times the one before and 1 less it. At k = 2.8 it settles, at 3.2 it goes between two, at 3.9 it never settles: drag k.',
                     p: { k: [2.5, 2.5, 4] }, play: ['k'], v: [-2, 62, -0.1, 1.1], stretch: true }

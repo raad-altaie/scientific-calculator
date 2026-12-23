@@ -5992,6 +5992,8 @@ CalcLang.add("de", {
     "rod_bob_at_end": "Eine Stange, das Gewicht an ihrem Ende und der Bogen, auf dem es schwingt, a ihr Winkel.",
     "square_wave_from_sines": "Rechteckwelle aus Sinuswellen",
     "waves_1_3_5": "Wellen, 1-, 3-, 5-… mal so schnell und um denselben Faktor kleiner, addiert: Je mehr es sind, desto eckiger die Welle.",
+    "riemann_zeta_function": "Riemannsche Zetafunktion",
+    "through_0_at_each": "Geht bei jeder Nullstelle der Zetafunktion auf 1/2 + t i durch 0: hier t = 14.13, 21.02, 25.01, 30.42 und 32.94. Die Riemannsche Vermutung besagt, dass alle Nullstellen außer –2, –4, –6… auf dieser Geraden liegen.",
     "chaos": "Chaos",
     "each_term_k_times": "Jedes Glied ist k mal das vorige mal 1 minus dieses. Bei k = 2.8 pendelt es sich ein, bei 3.2 springt es zwischen zwei Werten, bei 3.9 kommt es nie zur Ruhe: Zieh an k.",
 

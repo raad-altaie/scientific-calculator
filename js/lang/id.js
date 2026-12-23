@@ -5992,6 +5992,8 @@ CalcLang.add("id", {
     "rod_bob_at_end": "Batang, bandul di ujungnya, dan busur ayunannya, a sudutnya.",
     "square_wave_from_sines": "Gelombang persegi dari sinus",
     "waves_1_3_5": "Gelombang 1, 3, 5… kali lebih cepat, masing-masing sekian kali lebih kecil, dijumlahkan: makin banyak, makin persegi gelombangnya.",
+    "riemann_zeta_function": "Fungsi zeta Riemann",
+    "through_0_at_each": "Melewati 0 di setiap nol fungsi zeta pada 1/2 + t i: di sini t = 14.13, 21.02, 25.01, 30.42, dan 32.94. Hipotesis Riemann menyatakan bahwa semua nol selain –2, –4, –6… ada pada garis itu.",
     "chaos": "Kekacauan",
     "each_term_k_times": "Setiap suku adalah k kali suku sebelumnya kali 1 dikurangi suku itu. Pada k = 2.8 ia stabil, pada 3.2 berganti-ganti di antara dua nilai, pada 3.9 tidak pernah stabil: geser k.",
 

@@ -1990,6 +1990,30 @@
                 return rel.parts ? { op: rel.op, parts: rel.parts.map(part) } : part(rel);
             }
 
+            // a curve of a parameter, c, that keeps what it has found, up to 100000 of each: its places, what each part of it
+            // reaches and what its slopes there do. They stay the same however it is zoomed or moved, and are most of the work
+            // of drawing one of many terms, as the zeta function. For one unit and values of its letters
+            function keptPlane(c) {
+                function keep(find) {
+                    var kept = new Map();
+                    return function (key, a, b, d) {
+                        var r = kept.get(key);
+                        if (r === undefined) {
+                            r = find(a, b, d);
+                            if (kept.size >= 100000) kept.clear();
+                            kept.set(key, r);
+                        }
+                        return r;
+                    };
+                }
+                var places = keep(c.at), parts = c.reach && keep(c.reach), slopes = c.slopes && keep(c.slopes);
+                return {
+                    at: function (u, d) { return places(u, u, d); },
+                    reach: parts && function (a, b, d) { return parts(a + ' ' + b, a, b, d); },
+                    slopes: slopes && function (a, b, d) { return slopes(a + ' ' + b, a, b, d); }
+                };
+            }
+
             function drawPlane(ctx, v, w, h, c, color, style) {
                 var at = [deg].concat(c.letters.map(function (k) { return graphVars[k]; })).join(),
                     key = [v.x, v.y, v.ux, v.uy, w, h, at, graphLook.logx, graphLook.logy].join();
@@ -2001,11 +2025,11 @@
                             us.push(ends[0] + (ends[1] - ends[0]) * k / n);
                             qs.push(c.at(us[k], deg));
                         }
-                        c.along = { key: at, us: us, qs: qs };
+                        c.along = { key: at, us: us, qs: qs, of: keptPlane(c) };
                     })();
                 }
                 if (!c.kept || c.kept.key !== key) {
-                    c.kept = CalcEngine.traceAlong(logPlane(c), drawBox(v, w, h), deg, c.along.us, logOn() ? c.along.qs.map(function (q) { return [scaleX(q[0]), scaleY(q[1])]; }) : c.along.qs);
+                    c.kept = CalcEngine.traceAlong(logPlane(c.along.of), drawBox(v, w, h), deg, c.along.us, logOn() ? c.along.qs.map(function (q) { return [scaleX(q[0]), scaleY(q[1])]; }) : c.along.qs);
                     c.kept.key = key;
                 }
                 ctx.beginPath();

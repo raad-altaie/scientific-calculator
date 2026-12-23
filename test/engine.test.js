@@ -2898,6 +2898,52 @@ dels.forEach(function (c) {
         lines = trace('tan(x)', -160, 160, -80, 80); // its 90°s 2 pixels apart
         all = lines.filter(function (l) { return l.length === 4 && l[1] === -4 && l[3] === 104; });
         check(all.length > 150, 'trace: tan x with its 90°s 2 pixels apart filled between them, with no slivers to come and go', all.length);
+        (function () { // the zeta function of the examples: its value at 1/2, its zeros, and drawn in few lines, near the curve
+            var graphs = require('../js/formulas.js').graphs, zeta, c, us = [], qs = [], k, r, off = 0, count;
+            graphs.forEach(function (g) { g.list.forEach(function (e) { if (e.t === 'Riemann zeta function') zeta = e.f[0]; }); });
+            c = Engine.plane(zeta, false, {});
+            check(Math.abs(c.at(0, 0)[0] + 1.4603545) < 1e-5 && Math.abs(c.at(0, 0)[1]) < 1e-9, 'zeta(1/2) = -1.46035', c.at(0, 0));
+            check([14.134725, 21.02204, 25.010858, 30.424876, 32.935062].every(function (t) { return Math.hypot.apply(null, c.at(t, 0)) < 0.004; }), 'zeta: 0 at its first five zeros');
+            for (k = 0; k <= 2000; k++) {
+                us.push(34 * k / 2000);
+                qs.push(c.at(us[k], 0));
+            }
+            r = Engine.traceAlong(c, { x0: -2, x1: 4, y0: -3, y1: 3, w: 300, h: 300 }, 0, us, qs);
+            count = r.lines.reduce(function (n, l) { return n + l.length / 2 - 1; }, 0);
+            check(count < 6000, 'traceAlong: a sum of waves in few lines, by what its slopes reach', count);
+            for (k = 1; k < r.pts.length; k++) { // the curve half way between two places found next to each other, from the line between
+                (function (p, q, m) {
+                    var x = (m[0] + 2) * 50, y = (3 - m[1]) * 50, dx = q.px - p.px, dy = q.py - p.py, d = Math.hypot(dx, dy);
+                    if (d) off = Math.max(off, Math.abs((x - p.px) * dy - (y - p.py) * dx) / d);
+                })(r.pts[k - 1], r.pts[k], c.at((r.pts[k - 1].u + r.pts[k].u) / 2, 0));
+            }
+            check(off < 0.4, 'traceAlong: and within 0.4 pixels of it', off);
+        })();
+        ['(3cos t, t^3 - t)', 'r = 2 + cos(3θ)', '(sum(sin(k t)/k, k, 1, 6), e^(t/9))', '(abs(t), 1/t)', '(tan(t), floor(t))'].forEach(function (f) { // the slopes of a curve of t
+            [0, 1].forEach(function (d) {
+                var c = Engine.plane(f, false, {}), k, j, u, r, p, q, bad = 0, found = 0;
+                for (k = 0; k < 200; k++) {
+                    u = k * 0.037 - 3;
+                    r = c.slopes(u, u + 0.03, d);
+                    if (!r) continue;
+                    found++;
+                    for (j = 0; j < 6; j++) {
+                        p = c.at(u + j * 0.005, d);
+                        q = c.at(u + (j + 1) * 0.005, d);
+                        if ([0, 1].some(function (i) { return !(q[i] - p[i] >= r[i][0] * 0.005 - 1e-9 && q[i] - p[i] <= r[i][1] * 0.005 + 1e-9); })) bad++;
+                    }
+                }
+                check(found > 100 && !bad, 'slopes: ' + f + ' never goes faster than they reach, unit ' + d, [found, bad]);
+            });
+        });
+        [['sum(cos(x ln(n))/sqrt(n), n, 1, 5)', function (x) { return [1, 2, 3, 4, 5].reduce(function (s, n) { return s + Math.cos(x * Math.log(n)) / Math.sqrt(n); }, 0); }],
+            ['sum(sum(j k x, j, 1, k), k, 1, 3)', function (x) { return 25 * x; }], ['sum(sum(k x, k, 1, 3), k, 1, 4)', function (x) { return 24 * x; }],
+            ['prod(x - k^2, k, 1, 3)', function (x) { return (x - 1) * (x - 4) * (x - 9); }]].forEach(function (c) { // what of each term stays, worked out once
+            var fn = Engine.graph(c[0]);
+            check([0.3, 2, 7.5, 0.3].every(function (x) { return Math.abs(fn.at(x, 0) - c[1](x)) < 1e-9 * Math.max(1, Math.abs(c[1](x))); }), c[0] + ' at one x after another');
+        });
+        check(Math.abs(Engine.graph('sum(sin(k x), k, 1, 2)').at(30, 1) - (0.5 + Math.sqrt(3) / 2)) < 1e-9 &&
+            (function (fn) { fn.at(1, 0); return Math.abs(fn.at(1, 1) - Math.sin(Math.PI / 6)) < 1e-9; })(Engine.graph('sum(sin(30k) x, k, 1, 1)')), 'a sum of sines goes with the unit');
         (function () { // r = 1/cos θ, the line x = 1, from far away: up and down the whole view, though at 90° it has no value
             var c = Engine.plane('r = 1/cos(θ)', false, {}), us = [], qs = [], k, r, ys;
             for (k = 0; k <= 2000; k++) {

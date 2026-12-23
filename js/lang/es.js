@@ -5992,6 +5992,8 @@ CalcLang.add("es", {
     "rod_bob_at_end": "Una varilla, la masa en su extremo y el arco por el que oscila, a su ángulo.",
     "square_wave_from_sines": "Onda cuadrada con senos",
     "waves_1_3_5": "Ondas 1, 3, 5… veces más rápidas, cada una otro tanto más pequeña, sumadas: cuantas más hay, más cuadrada es la onda.",
+    "riemann_zeta_function": "Función zeta de Riemann",
+    "through_0_at_each": "Pasa por 0 en cada cero de la función zeta en 1/2 + t i: aquí, t = 14.13, 21.02, 25.01, 30.42 y 32.94. La hipótesis de Riemann dice que todos los ceros, salvo –2, –4, –6…, están en esa recta.",
     "chaos": "Caos",
     "each_term_k_times": "Cada término es k por el anterior por 1 menos este. Con k = 2.8 se estabiliza, con 3.2 alterna entre dos valores y con 3.9 nunca se estabiliza: arrastra k.",
 

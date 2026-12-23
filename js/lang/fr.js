@@ -5992,6 +5992,8 @@ CalcLang.add("fr", {
     "rod_bob_at_end": "Une tige, la masse à son extrémité et l’arc qu’elle décrit, a son angle.",
     "square_wave_from_sines": "Onde carrée en sinusoïdes",
     "waves_1_3_5": "Des ondes 1, 3, 5… fois plus rapides, chacune d’autant plus petite, additionnées : plus il y en a, plus l’onde est carrée.",
+    "riemann_zeta_function": "Fonction zêta de Riemann",
+    "through_0_at_each": "Passe par 0 à chaque zéro de la fonction zêta en 1/2 + t i : ici, t = 14.13, 21.02, 25.01, 30.42 et 32.94. L’hypothèse de Riemann dit que tous les zéros, sauf –2, –4, –6…, sont sur cette droite.",
     "chaos": "Chaos",
     "each_term_k_times": "Chaque terme vaut k fois le précédent fois 1 moins celui-ci. À k = 2.8 il se stabilise, à 3.2 il alterne entre deux valeurs, à 3.9 il ne se stabilise jamais : faites glisser k.",
 

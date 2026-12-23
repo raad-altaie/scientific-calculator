@@ -5992,6 +5992,8 @@ CalcLang.add("tr", {
     "rod_bob_at_end": "Bir çubuk, ucundaki ağırlık ve salındığı yay, a açısı.",
     "square_wave_from_sines": "Sinüslerden kare dalga",
     "waves_1_3_5": "1, 3, 5… kat hızlı, her biri o kadar küçük dalgalar toplanınca: sayı arttıkça dalga daha da köşeli olur.",
+    "riemann_zeta_function": "Riemann zeta fonksiyonu",
+    "through_0_at_each": "1/2 + t i üzerinde zeta fonksiyonunun her sıfırında 0'dan geçer: burada t = 14.13, 21.02, 25.01, 30.42 ve 32.94. Riemann hipotezi, –2, –4, –6… dışındaki bütün sıfırların bu doğru üzerinde olduğunu söyler.",
     "chaos": "Kaos",
     "each_term_k_times": "Her terim, öncekinin k katı ile 1 eksi öncekinin çarpımıdır. k = 2.8’de oturur, 3.2’de iki değer arasında gidip gelir, 3.9’da hiç oturmaz: k’yi sürükleyin.",
 
