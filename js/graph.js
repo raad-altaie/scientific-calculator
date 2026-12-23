@@ -30,6 +30,15 @@
                 return graphFnList.appendChild(note);
             })(document.createElement('div')),
             graphFits = graph.querySelector('.calc-graph-fits'), // below them, of each model fitted, y ~ a x² + b: its values and r²
+            // what a box offers as a word is typed in it, under it and over the plot: polygon((0, 0), (3, 0), (0, 4)) of pol
+            graphOffers = (function (list) {
+                list.className = 'calc-graph-offers';
+                list.id = 'calc-graph-offers';
+                list.setAttribute('role', 'listbox');
+                list.setAttribute('aria-label', tr('Suggestions'));
+                list.hidden = true;
+                return graph.appendChild(list);
+            })(document.createElement('div')),
             graphNote = graph.querySelector('.calc-graph-note'),
             graphSay = graph.querySelector('.calc-graph-say'), // the point traced, for a screen reader to say
             graphPlot = graph.querySelector('.calc-graph-plot'),
@@ -146,6 +155,15 @@
                 graphFrame = 0, // the frame asked for while one plays
                 graphLast = 0, // the time of the frame before
                 GRAPH_NAMES = { root: 'Root', xint: 'x-intercept', min: 'Min', max: 'Max', infl: 'Inflection point', yint: 'y-intercept', cross: 'Crossing', data: 'Data point' },
+                // the words offered as they are typed, each as it goes in the box; what is between its brackets is selected, to
+                // type over. Those of one number, sinh(x), by their names
+                GRAPH_OFFERS = ['polygon((0, 0), (3, 0), (0, 4))', 'segment((0, 0), (3, 4))', 'vector((0, 0), (3, 2))', 'circle((0, 0), 2)', 'midpoint((0, 0), (4, 2))', 'distance((0, 0), (3, 4))',
+                    'histogram([1, 2, 2, 3])', 'boxplot([1, 2, 3, 5])', 'dotplot([1, 2, 2, 3])', 'mean([1, 2, 4])', 'median([1, 2, 4])', 'stdev([1, 2, 4])', 'stdevp([1, 2, 4])',
+                    'total([1, 2, 4])', 'length([1, 2, 4])', 'normaldist(0, 1)', 'normalpdf(x, 0, 1)', 'normalcdf(x, 0, 1)', 'tdist(5)', 'binomialdist(20, 0.3)', 'poissondist(6)',
+                    'if(x > 0, 1, 2)', 'min(x, 2)', 'max(x, 2)', 'mod(x, 3)', 'gcd(x, 12)', 'lcm(x, 4)', 'nCr(5, x)', 'nPr(5, x)', 'nthroot(x, 3)', 'hypot(x, 3)', 'sum(k x, k, 1, 3)',
+                    'prod(x - k, k, 1, 3)', 'integral(t^2, t, 0, x)'].concat(('sin cos tan sec csc cot sinh cosh tanh sech csch coth arcsin arccos arctan arcsec arccsc arccot arcsinh arccosh arctanh ' +
+                    'sqrt cbrt abs exp ln log floor ceil round trunc sign gamma erf').split(' ').map(function (k) { return k + '(x)'; })),
+                GRAPH_SIGNS = { theta: 'θ', pi: 'π', tau: 'τ' }, // and the letters typed by their names
                 // the best fits of points, one after the other on their button: a line, a parabola, aˣ, a power, ln x, a cubic and c/(1 + a e^–bx)
                 GRAPH_FITS = ['lin', 'quad', 'exp', 'pow', 'log', 'cubic', 'logistic'],
                 GRAPH_FIT_NAMES = { lin: 'linear', quad: 'quadratic', exp: 'exponential', pow: 'power', log: 'logarithmic', cubic: 'cubic', logistic: 'logistic' },
@@ -660,10 +678,14 @@
                     readGraph(true);
                     if (graphCellsRow === i) showCells(i), box.focus();
                     saveState();
+                    offer(box);
                 }, false);
+                box.addEventListener('keydown', function (e) { offerKey(e, box); }, false); // before Enter goes on
+                box.addEventListener('blur', function () { offer(null); }, false);
+                box.addEventListener('click', function () { offer(null); }, false);
                 // Enter goes on to the box of the next curve; after the last one, to a new box
                 box.addEventListener('keydown', function (e) {
-                    if (e.which !== 13) return;
+                    if (e.which !== 13 || e.defaultPrevented) return;
                     e.preventDefault();
                     if (i + 1 < graphCount) graphInputs[i + 1].focus();
                     else if (box.value.trim()) addCurve();
@@ -671,6 +693,88 @@
                 box.addEventListener('focus', drawGraph, false); // a busy graph shows the dots of this curve
                 box.addEventListener('focus', varNote, false); // and the note of A to J under it, if it has them
             });
+
+            // The words offered for the one typed before the caret, of two letters or more, the shortest first, five at most;
+            // none in the text of a point, before a bracket, or of a function typed whole, sin, which Tab leaves as it is.
+            // null puts them away
+            function offer(box) {
+                var at = box && document.activeElement === box && box.selectionStart === box.selectionEnd ? box.selectionStart : -1, text = at > -1 ? box.value.slice(0, at) : '',
+                    word = /[a-z]{2,}$/i.exec(text), list = [];
+                if (word && !/^[a-z(]/i.test(box.value.slice(at)) && (text.match(/["“”]/g) || []).length % 2 === 0) {
+                    word = word[0].toLowerCase();
+                    if (GRAPH_OFFERS.indexOf(word + '(x)') < 0) {
+                        list = Object.keys(GRAPH_SIGNS).filter(function (n) { return n.indexOf(word) === 0; }).map(function (n) { return GRAPH_SIGNS[n]; })
+                            .concat(GRAPH_OFFERS.filter(function (t) { return t.toLowerCase().indexOf(word) === 0; }).sort(function (a, b) { return a.indexOf('(') - b.indexOf('('); })).slice(0, 5);
+                    }
+                }
+                graphOffers.hidden = !list.length;
+                graphInputs.forEach(function (b) {
+                    b.removeAttribute('aria-activedescendant');
+                    if (b === box && list.length) b.setAttribute('aria-controls', graphOffers.id);
+                    else b.removeAttribute('aria-controls');
+                });
+                if (!list.length) return;
+                graphOffers.word = word.length;
+                graphOffers.innerHTML = list.map(function (t, i) {
+                    var sign = t.length === 1;
+                    return '<div role="option" id="calc-graph-offer' + i + '" aria-selected="false" data-t="' + t + '">' +
+                        (sign ? t : '<b>' + t.slice(0, word.length) + '</b>' + exampleText(t.slice(word.length)).replace(/</g, '&lt;')) + '</div>';
+                }).join('');
+                placeOffers(box);
+            }
+
+            // under their box, above it with no room there; away once it is scrolled out of the list of boxes
+            function placeOffers(box) {
+                var from = box.closest('.calc-graph-fn').getBoundingClientRect(), all = graphFnList.getBoundingClientRect(), calc = graph.getBoundingClientRect(),
+                    k = calc.width / graph.offsetWidth || 1, mid = (from.top + from.bottom) / 2, below;
+                if (mid < all.top || mid > all.bottom) return offer(null);
+                graphOffers.style.left = (from.left - calc.left) / k - graph.clientLeft + 'px';
+                graphOffers.style.maxWidth = from.width / k + 'px';
+                below = (from.bottom - calc.top) / k + 2;
+                graphOffers.style.top = Math.max(0, below + graphOffers.offsetHeight > graph.clientHeight ? (from.top - calc.top) / k - graphOffers.offsetHeight - 4 : below) - graph.clientTop + 'px';
+            }
+
+            // ↓ and ↑ go along them, Tab puts the one chosen or the first in the box, Enter only one chosen, else it goes on as
+            // ever, and Esc puts them away and nothing else
+            function offerKey(e, box) {
+                var all = [].slice.call(graphOffers.children), at = all.findIndex(function (el) { return el.classList.contains('calc-on'); });
+                if (graphOffers.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+                if (e.which === 40 || e.which === 38) {
+                    at = at < 0 ? (e.which === 40 ? 0 : all.length - 1) : (at + (e.which === 40 ? 1 : all.length - 1)) % all.length;
+                    all.forEach(function (el, i) {
+                        el.classList.toggle('calc-on', i === at);
+                        el.setAttribute('aria-selected', i === at);
+                    });
+                    box.setAttribute('aria-activedescendant', all[at].id);
+                } else if (e.which === 9 && !e.shiftKey || e.which === 13 && at > -1) {
+                    takeOffer(box, all[Math.max(0, at)].dataset.t);
+                } else if (e.which === 27) {
+                    offer(null);
+                } else {
+                    return;
+                }
+                e.preventDefault();
+                e.stopPropagation(); // Esc not the panel's as well
+            }
+
+            // the word typed made the one offered, what is between its brackets selected to type over
+            function takeOffer(box, t) {
+                var at = box.selectionStart, from = at - graphOffers.word, text = t.length > 1 ? exampleText(t) : t, open = text.indexOf('(');
+                offer(null);
+                if (box.value.length + text.length - (at - from) > box.maxLength) return;
+                box.setRangeText(text, from, at, 'end');
+                if (open > -1) box.setSelectionRange(from + open + 1, from + text.length - 1);
+                box.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+
+            graphFnList.addEventListener('scroll', function () { // they go along with it
+                if (!graphOffers.hidden && graphInputs.indexOf(document.activeElement) > -1) placeOffers(document.activeElement);
+            }, false);
+            graphOffers.addEventListener('mousedown', function (e) { e.preventDefault(); }, false); // the box keeps the focus
+            graphOffers.addEventListener('click', function (e) {
+                var el = e.target.closest('[data-t]'), box = document.activeElement;
+                if (el && graphInputs.indexOf(box) > -1) takeOffer(box, el.dataset.t);
+            }, false);
 
             function showGraph(open) {
                 var box;
@@ -699,6 +803,7 @@
             // boxes are as many as were saved with their colors; three without them, as the graph had,
             // up to the last one filled
             function loadGraph(saved) {
+                offer(null); // of the text that goes
                 var v = saved && saved.view, f = saved && (typeof saved.f === 'string' ? [saved.f] : saved.f),
                     c = saved && saved.c, n = graphRows.length;
                 if (Array.isArray(f)) {
@@ -1158,6 +1263,11 @@
                 if (r) return { plane: r };
                 if ((r = CalcEngine.valued(text, engine.comma, graphVars, defs))) return { value: r }; // a = 3, b = 2a + 1
                 if ((r = CalcEngine.shape(text, engine.comma, graphVars, defs))) return { data: r.update(deg) }; // polygon(…), histogram(…)
+                if (/^(polygon|segment|vector|histogram|dotplot|boxplot)\s*\(/i.test(text)) return null; // one point short, not s × e × g …
+                if (/^circle\s*\(/i.test(text)) {
+                    r = CalcEngine.relation(text, engine.comma, graphVars, defs);
+                    return r ? { rel: r } : null;
+                }
                 r = /^\(/.test(text) && CalcEngine.points(text, engine.comma); // (2,3) is a point, not 2.3 in brackets
                 if (r) return { data: r };
                 r = CalcEngine.graph(text, engine.comma, graphVars, defs);
@@ -1241,14 +1351,65 @@
                 showFits();
             }
 
+            // why a model has no fit
+            function noFit(m) {
+                return m.of < 0 ? tr('No points to fit: type them in a box above it.') :
+                    graphData[m.of].length < m.keys.length ? tr('No fit: more points than letters are needed.') : tr('No fit: it comes near none of them.');
+            }
+
+            // What is wrong in a box that is marked, the one typed in first: the first of these that it has, else how a function is written
+            function badNote() {
+                var focus = graphInputs.indexOf(document.activeElement), i = focus > -1 && graphRows[focus].classList.contains('calc-bad') ? focus :
+                        graphRows.findIndex(function (row) { return row.classList.contains('calc-bad'); }),
+                    typed = graphInputs[i].value.trim(), text = typed.replace(/"[^"]*"|“[^”]*”/g, ' ').trim(), own = /^([a-df-qsu-w])\s*=(?!=)([\s\S]*)$/.exec(text), shut = { '(': ')', '[': ']', '{': '}' },
+                    open = [], extra = '', find, m, k, n;
+                if (graphModels[i]) return noFit(graphModels[i]);
+                if (/["“”]/.test(text)) return tr('The text of a point needs a quote at its end as well.');
+                find = /(^|[^a-z])(polygon|segment|vector|midpoint|distance|circle)\s*\(/gi; // the points they take by name, not the radius of a circle
+                while ((m = find.exec(text))) {
+                    k = text.slice(m.index + m[0].length - 1);
+                    k = /^c/i.test(m[2]) ? k.slice(0, (k.search(/[,;]/) + 1) || k.length) : k;
+                    k = (k.replace(/\([^()]*\)(?=\s*[,;)])/g, function (all, at) { return at ? ' ' : all; }).match(/[(,;]\s*[A-Z]\d*'*(?=\s*([,;)]|$))/g) || []).map(function (t) { return t.slice(1).trim(); })
+                        .filter(function (t) { return !graphNamed.hasOwnProperty(t); })[0];
+                    if (k) return tr('No point is named {k}.', { k: k });
+                }
+                text.split('').forEach(function (c) {
+                    if (shut[c]) open.push(c);
+                    else if (/[)\]}]/.test(c) && shut[open.pop()] !== c) extra = extra || c;
+                });
+                if (extra) return tr('{c} closes no bracket.', { c: extra });
+                if (open.length) return tr('A bracket is not closed: {c}', { c: open[open.length - 1] });
+                if ((m = /[-+*\/^=<>≤≥×÷·–−,;√]$/.exec(text))) return tr('Something is missing after {c}', { c: m[0] });
+                if (own) {
+                    k = own[1];
+                    if (graphInputs.some(function (box, j) { return j < i && new RegExp('^\\s*' + k + '\\s*=(?!=)').test(box.value); }) || graphLists.hasOwnProperty(k)) return tr('{k} has a value in another box already.', { k: k });
+                    if (CalcEngine.valued(typed, engine.comma, graphVars, {}) || new RegExp('(^|[^a-z])' + k + '([^a-z]|$)').test(own[2])) return tr('{k} is worked out from itself.', { k: k });
+                }
+                find = /(^|[^a-z])([a-z])\s*\[\s*(\d+)\s*\]/g;
+                while ((m = find.exec(text))) {
+                    n = graphLists.hasOwnProperty(m[2]) && graphLists[m[2]].length;
+                    if (n && !(+m[3] >= 1 && +m[3] <= n)) return tr('The length of the list {k} is {n}.', { k: m[2], n: n });
+                }
+                m = /(^|[^a-z])([a-df-wz])\s*['′’″]+\s*\(/i.exec(text);
+                if (m && !graphInputs.some(function (box, j) { return j < graphCount && CalcEngine.named(box.value) === m[2].toLowerCase(); })) return tr('No function is named {k}: write {k}(x) = in a box.', { k: m[2] });
+                m = /^(polygon|segment|vector)\s*\(([^\[\]{}]*)\)$/i.exec(text); // how many it has, those in brackets counted as one each
+                if (m) {
+                    for (k = m[2]; k !== (n = k.replace(/\([^()]*\)/g, ' '));) k = n;
+                    n = /[()]/.test(k) ? 0 : k.split(engine.comma || /^[^,]*;/.test(k) ? ';' : ',').length;
+                    if (n && /^p/i.test(m[1]) && n < 3) return tr('A polygon takes three points or more.');
+                    if (n && !/^p/i.test(m[1]) && n !== 2) return tr('A segment or a vector takes two points.');
+                }
+                if ((m = /[@#$&\\?_]/.exec(text))) return tr('{c} is not read in a graph.', { c: m[0] });
+                return tr('Not a function of x yet: write x^2 for x², 2x for 2 × x.');
+            }
+
             // below the sliders, a line of each model, in its color: its values, each to put into the
             // calculation with a click, and r²; or why it has none
             function showFits() {
                 var lines = [];
                 graphModels.forEach(function (m, i) {
                     lines.push('<div class="calc-graph-fit" style="--c: ' + curveColor(i) + '">' + (!m.fit ?
-                        '<span class="calc-graph-fit-none">' + (m.of < 0 ? 'No points to fit: type them in a box above it.' :
-                            (graphData[m.of].length < m.keys.length ? tr('No fit: more points than letters are needed.') : tr('No fit: it comes near none of them.'))) + '</span>' :
+                        '<span class="calc-graph-fit-none">' + noFit(m) + '</span>' :
                         m.keys.map(function (k) {
                             return '<span class="calc-graph-fit-val" data-k="' + k + '"><i>' + k + '</i> = ' + local(String(+m.fit.values[k].toPrecision(6))) + '</span>';
                         }).join('') + '<span class="calc-graph-fit-r2"><i>r</i>² = ' + local(String(+m.fit.r2.toPrecision(6))) + '</span>') + '</div>');
@@ -3238,7 +3399,7 @@
                 if (graphTwice) {
                     graphNote.textContent = tr('{graphTwice}(x) is named twice: give each function its own letter.', { graphTwice: graphTwice });
                 } else if (graphRows.some(function (row) { return row.classList.contains('calc-bad'); })) {
-                    graphNote.textContent = 'Not a function of x yet: write x^2 for x², 2x for 2 × x.';
+                    graphNote.textContent = badNote();
                 } else if (sequenceNote(true)) {
                     graphNote.textContent = sequenceNote(true);
                 } else if (graphRows.some(function (row, i) { return graphData[i] && graphDiff[i] && !graphFns[i]; })) {

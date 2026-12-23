@@ -564,6 +564,52 @@
     margin: 8px 8px 0; /* the ring of the focus takes 2px of it, as the search's */
 }
 
+/* the words offered under the box typed in, over the plot (offer, graph.js): maths, left to right in every language */
+#calculator .calc-graph-offers {
+    position: absolute;
+    z-index: 5;
+    box-sizing: border-box;
+    min-width: 150px;
+    padding: 4px;
+    overflow: hidden;
+    background: #1f333c;
+    border: 1px solid #4d6b80;
+    border-radius: 7px;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+    color: #d3d9e2;
+    font-size: 13px;
+    line-height: 17px;
+    text-align: left;
+    direction: ltr;
+}
+
+#calculator .calc-graph-offers[hidden] {
+    display: none;
+}
+
+#calculator .calc-graph-offers > div {
+    padding: 4px 8px;
+    overflow: hidden;
+    border-radius: 4px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+#calculator .calc-graph-offers b {
+    color: #fff;
+}
+
+#calculator .calc-graph-offers > div:hover,
+#calculator .calc-graph-offers > .calc-on {
+    background: #3b5568;
+}
+
+#calculator.calc-big .calc-graph-offers {
+    font-size: 15px;
+    line-height: 20px;
+}
+
 /* right under the box that has them, quiet: A to J are the calculator's variables, not sliders (graph.js) */
 #calculator .calc-graph-varnote {
     flex: none;

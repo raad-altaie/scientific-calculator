@@ -1057,7 +1057,7 @@ async function graphPanel(page, at) {
     check(await page.calc('document.querySelectorAll(".calc-graph-fn:not([hidden])").length') === 1 &&
         await page.calc('JSON.parse(localStorage.getItem("graph")).view') === null, t + 'Clear leaves one box, and the view as at first');
     await page.type('x+');
-    check(/^Not a function of x/.test(await page.calc(note)) && await page.calc(ink) === 0 &&
+    check(await page.calc(note) === 'Something is missing after +' && await page.calc(ink) === 0 &&
         await page.calc('document.querySelector(".calc-graph-fn").classList.contains("calc-bad")'), t + 'x + is not a function yet',
         await page.calc(note));
     await page.key('Escape', 27);
@@ -2516,6 +2516,41 @@ async function graphLooks(page, at) {
 // or below marked; same scale and the polar grid dim; off, the same x straight, and on again as it was
 // the plot tabbed to, with nothing clicked: the arrow keys trace from the middle of the view,
 // each step said to a screen reader as the line above the plot shows it, with its curve
+// what is wrong in a box marked, and the words offered as they are typed
+async function graphHelp(page, at) {
+    var t = at + ': help: ', note = 'document.querySelector(".calc-graph-note").textContent', first = 'document.querySelector(".calc-graph-input")', c,
+        offers = '(function (o) { return o.hidden ? "" : [].map.call(o.children, function (el) { return el.textContent; }).join("|"); })(document.querySelector(".calc-graph-offers"))',
+        box = '(function (b) { return b.value + " " + b.selectionStart + "," + b.selectionEnd; })(' + first + ')';
+    async function type(text) {
+        await page.calc('(function (b) { b.value = ""; b.focus(); b.dispatchEvent(new Event("input", { bubbles: true })); })(' + first + ')');
+        for (c of text) await page.send('Input.insertText', { text: c });
+    }
+    for (c of [['polygon(A, (0,0), Z)', 'No point is named A.'], ['x + 3)', ') closes no bracket.'], ['x^2 +', 'Something is missing after +'], ['a = a + 1', 'a is worked out from itself.'],
+        ['segment((0,0))', 'A segment or a vector takes two points.'], ['polygon((0,0), (1,1))', 'A polygon takes three points or more.'],
+        ['segment((0,0), (1,1)) "T"', 'Not a function of x yet: write x^2 for x², 2x for 2 × x.'], ['circle((0,0))', 'Not a function of x yet: write x^2 for x², 2x for 2 × x.'], ['y ~ a x + b', 'No points to fit: type them in a box above it.']]) {
+        await page.fresh(at, { graph: { f: [c[0]] }, graphOn: true });
+        await page.click('.calc-graph-btn');
+        check(await page.calc(note) === c[1], t + c[0], await page.calc(note));
+    }
+    await type('pol');
+    check(await page.calc(offers) === 'polygon((0, 0), (3, 0), (0, 4))', t + 'pol offers a polygon', await page.calc(offers));
+    await page.key('Tab', 9);
+    check(await page.calc(box) === 'polygon((0, 0), (3, 0), (0, 4)) 8,30' && await page.calc(offers) === '', t + 'Tab puts it in, its points selected to type over', await page.calc(box));
+    await type('nor');
+    await page.key('ArrowDown', 40);
+    await page.key('ArrowDown', 40);
+    await page.key('Enter', 13);
+    check(await page.calc(box) === 'normalcdf(x, 0, 1) 10,17', t + '↓ and Enter choose another', await page.calc(box));
+    await type('mea');
+    await page.key('Escape', 27);
+    check(await page.calc(offers) === '' && await page.calc('document.querySelector(".calc-graph").classList.contains("calc-open")'), t + 'Esc puts them away, the graph staying');
+    await type('sin');
+    check(await page.calc(offers) === '', t + 'none for a function typed whole');
+    await type('pol');
+    await page.click('.calc-graph-undo');
+    check(await page.calc(offers) === '', t + 'Undo puts them away, the text they are of gone');
+}
+
 async function graphSay(page, at) {
     var t = at + ': said: ', say = 'document.querySelector(".calc-graph-say").textContent', found = '';
 
@@ -4927,6 +4962,7 @@ async function adminPolicy(page) {
         await graphUndo(page, '/popup.html');
         await graphLog(page, '/popup.html');
         await graphSay(page, '/popup.html');
+        await graphHelp(page, '/popup.html');
         await graphStyle(page, '/popup.html');
         await graphModel(page, '/popup.html');
         await graphShare(page, '/popup.html');
