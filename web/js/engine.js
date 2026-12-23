@@ -44,7 +44,13 @@
         },
         // in a graph, as Desmos has them: arcsec x as arccos(1/x), arccsc x as arcsin(1/x), arccot x as arccos(x/√(1 + x²)),
         // from 0 to π with no jump at 0. Not asec, acsc or acot, which a graph reads a × sec x, a slider's a
-        GRAPH_WORDS = { 'arcsec': 'asec', 'arccsc': 'acsc', 'arccot': 'acot' },
+        // and sech, csch and coth as 1 over cosh, sinh and tanh, cbrt as ∛, gamma x as (x – 1)!
+        GRAPH_WORDS = { 'arcsec': 'asec', 'arccsc': 'acsc', 'arccot': 'acot', 'sech': 'sech', 'csch': 'csch', 'coth': 'coth',
+            'cbrt': 'cbrt', 'gamma': 'gamma', 'erf': 'erf' },
+        // in a graph, functions of two or three numbers, how few and how many: nthroot(x, 4), hypot(x, 3), the normal curve
+        // of a mean and a deviation, normalpdf(x, 0, 1), what is under it up to x, normalcdf(x, 0, 1), and as Desmos has it,
+        // normaldist(0, 1), of x itself; 0 and 1 where they are left out
+        GRAPH_ARGS = { 'nthroot': [1, 2], 'hypot': [2, 2], 'normalpdf': [1, 3], 'normalcdf': [1, 3], 'normaldist': [0, 2] },
         OPS = { // operator characters in pasted text
             '+': '+', '-': '-', '−': '-', '–': '-', '—': '-', '*': '×', '×': '×', '·': '×', '⋅': '×',
             '/': '÷', '÷': '÷', '^': '^', '(': '(', ')': ')', '!': '!', '%': '%', '√': '√'
@@ -61,9 +67,9 @@
         ],
         // the names a graph's text is read with, the longest first, so sinhx is sinh x and exp is not e × …
         // what listed takes the commas of: these, or mod(…) and the like where tokens reads them as a function
-        PAIRED = new RegExp('((min|max|sum|prod|integral|integrate|[Σ∑∏∫])|(^|[(,;=<>≤≥+\\-−–*×·⋅/÷^|√∛]|\\b(' +
+        PAIRED = new RegExp('((' + Object.keys(GRAPH_ARGS).join('|') + '|round|min|max|sum|prod|integral|integrate|[Σ∑∏∫])|(^|[(,;=<>≤≥+\\-−–*×·⋅/÷^|√∛]|\\b(' +
             Object.keys(WORDS).concat(Object.keys(GRAPH_WORDS)).join('|') + '))\\s*(mod|gcd|lcm|ncr|npr))\\s*$', 'i'),
-        NAMES = new RegExp('^(' + Object.keys(WORDS).concat(Object.keys(GRAPH_WORDS), ['pi', 'e', 'x', 'ncr', 'npr', 'mod', 'gcd', 'lcm', 'min', 'max', 'sum', 'prod', 'integral', 'integrate']).sort(function (a, b) {
+        NAMES = new RegExp('^(' + Object.keys(WORDS).concat(Object.keys(GRAPH_WORDS), Object.keys(GRAPH_ARGS), ['pi', 'e', 'x', 'ncr', 'npr', 'mod', 'gcd', 'lcm', 'min', 'max', 'sum', 'prod', 'integral', 'integrate']).sort(function (a, b) {
             return b.length - a.length;
         }).join('|') + ')', 'i'),
         ZERO = BigInt(0), ONE = BigInt(1), TEN = BigInt(10), // whole numbers of any size, for exact arithmetic
@@ -110,7 +116,8 @@
             'sec': { t: 'fn', f: function (x, deg) { var c = trig(x, deg, cosDeg, Math.cos); return c ? tidy(1 / c) : NaN; } },
             'csc': { t: 'fn', f: function (x, deg) { var s = trig(x, deg, sinDeg, Math.sin); return s ? tidy(1 / s) : NaN; } },
             'cot': { t: 'fn', f: function (x, deg) { var s = trig(x, deg, sinDeg, Math.sin); return s ? tidy(trig(x, deg, cosDeg, Math.cos) / s) : NaN; } },
-            'sign': { t: 'fn', f: function (x) { return Math.sign(tidy(x)) + 0; } } // -1, 0 or 1
+            'sign': { t: 'fn', f: function (x) { return Math.sign(tidy(x)) + 0; } }, // -1, 0 or 1
+            'erf': { t: 'fn', f: erf } // of a graph
         };
 
     // ---------- accuracy ---------- //
@@ -120,6 +127,17 @@
     function tidy(x) {
         var c = +x.toPrecision(12);
         return Math.abs(c - x) <= Math.abs(x) * 4.5e-16 ? c : x;
+    }
+
+    // the error function, 2/√π × the area under e^(–t²) from 0 to x, by its series, whose terms are all of one sign
+    function erf(x) {
+        var t = Math.abs(x), sum = t, k = 0;
+        if (t > 6) return Math.sign(x);
+        while (t > sum * 1e-17) {
+            t *= 2 * x * x / (2 * ++k + 1);
+            sum += t;
+        }
+        return Math.sign(x) * Math.min(1, 2 / Math.sqrt(PI) * Math.exp(-x * x) * sum);
     }
 
     // ---------- exact + – × ÷ ---------- //
@@ -606,7 +624,7 @@
     // operator, a bar, a root or a function, |mod(x, 3) – 1|, sin mod(x, 3), as tokens reads them
     function listed(s) {
         var open = [], out = '', k, c, of = PAIRED;
-        if (!/(min|max|sum|prod|integral|integrate|mod|gcd|lcm|ncr|npr|[Σ∑∏∫])\s*\(/i.test(s)) return s;
+        if (!/(nthroot|hypot|normal(pdf|cdf|dist)|round|min|max|sum|prod|integral|integrate|mod|gcd|lcm|ncr|npr|[Σ∑∏∫])\s*\(/i.test(s)) return s;
         for (k = 0; k < s.length; k++) {
             c = s.charAt(k);
             if (c === '(') open.push(of.test(s.slice(0, k)));
@@ -708,6 +726,7 @@
                     out.push({ t: 'fn', v: 'pair', op: { mod: 'mod', gcd: 'gcd', lcm: 'lcm', ncr: 'nCr', npr: 'nPr' }[word] }); // mod(x, 3), as Desmos writes it
                 } else if (WORDS.hasOwnProperty(word)) out.push({ t: 'fn', v: WORDS[word] });
                 else if (variable && GRAPH_WORDS.hasOwnProperty(word)) out.push({ t: 'fn', v: GRAPH_WORDS[word] });
+                else if (variable && GRAPH_ARGS.hasOwnProperty(word)) out.push({ t: 'fn', v: 'args', name: word });
                 else if (word === 'pi') out.push({ t: 'const', v: 'π' });
                 else if (word === 'e') out.push({ t: 'const', v: 'e' });
                 else if (word === 'x') out.push(variable ? { t: 'const', v: 'x' } : { t: 'op', v: '×', c: '×' });
@@ -859,6 +878,30 @@
             return { t: 'fn', key: 'cos-1', arg: { t: 'bin', op: '÷', l: g, r: { t: 'fn', key: '√', arg: { t: 'bin', op: '+', l: one, r: { t: 'post', key: 'x2', arg: g } } } } };
         }
 
+        // sech, csch, coth, cbrt and gamma of f's number, of the functions there are
+        function madeOf(f) {
+            if (f.key === 'cbrt') return { t: 'fn', key: '∛', arg: f.arg };
+            if (f.key === 'gamma') return { t: 'post', key: 'x!', arg: { t: 'bin', op: '–', l: { t: 'group', arg: f.arg }, r: { t: 'num', v: '1' } } };
+            return { t: 'fn', key: '1/x', arg: { t: 'fn', key: { sech: 'cosh', csch: 'sinh', coth: 'tanh' }[f.key], arg: f.arg } };
+        }
+
+        // a function of numbers between ; in brackets, by its name and them, of the functions there are
+        function ofArgs(name, a) {
+            var x = { t: 'const', v: 'x' }, z, s;
+            function num(n) { return { t: 'num', v: String(n) }; }
+            function bin(op, l, r) { return { t: 'bin', op: op, l: l, r: r }; }
+            function fn(key, arg) { return { t: 'fn', key: key, arg: arg }; }
+            if (name === 'nthroot') return bin('x√y', a[0], a[1] || num(2));
+            if (name === 'hypot') return fn('√', bin('+', { t: 'post', key: 'x2', arg: a[0] }, { t: 'post', key: 'x2', arg: a[1] }));
+            if (name === 'normaldist') a = [x].concat(a);
+            s = a[2] || num(1);
+            z = bin('–', a[0], a[1] || num(0));
+            s = { t: 'post', key: 'x2', arg: fn('√', s) }; // the deviation, of no value below 0
+            z = bin('÷', z, s);
+            if (name === 'normalcdf') return bin('÷', bin('+', num(1), fn('erf', bin('÷', z, num(Math.SQRT2)))), num(2));
+            return bin('÷', fn('ex', { t: 'neg', arg: bin('÷', { t: 'post', key: 'x2', arg: z }, num(2)) }), bin('×', s, num(Math.sqrt(2 * PI))));
+        }
+
         function inverse() { // sin⁻¹, sin^-1, sin^(-1)
             var open;
             if (!end() && toks[i].t === 'sup' && toks[i].v === '-1') {
@@ -938,6 +981,33 @@
                 if (!end()) throw BAD;
                 return { t: 'group', arg: n, open: true };
             }
+            if (t.t === 'fn' && (t.v === 'args' || (t.v === 'round' && t.run && is('(')))) { // hypot(x, 3); round(x, 2), to 2 decimals
+                if (!is('(')) throw BAD;
+                i++;
+                n = [];
+                if (!is(')')) {
+                    n.push(need(sum()));
+                    while (is(';')) {
+                        i++;
+                        n.push(need(sum()));
+                    }
+                }
+                if (t.v === 'round') {
+                    if (n.length > 2) throw BAD;
+                    if (n.length === 2) {
+                        f = { t: 'fn', key: '10x', arg: n[1] };
+                        n = { t: 'bin', op: '÷', l: { t: 'fn', key: 'round', arg: { t: 'bin', op: '×', l: n[0], r: f } }, r: f };
+                    } else {
+                        n = { t: 'fn', key: 'round', arg: { t: 'group', arg: need(n[0]) } }; // round(x), as any function
+                    }
+                } else {
+                    if (n.length < GRAPH_ARGS[t.name][0] || n.length > GRAPH_ARGS[t.name][1]) throw BAD;
+                    n = ofArgs(t.name, n);
+                }
+                if (is(')')) i++;
+                else if (!end()) throw BAD;
+                return { t: 'group', arg: n };
+            }
             if (t.t === 'fn' && t.v === 'logy') { // log₂(8): the number, then its base
                 n = is('(') ? primary() : t.run ? run() : postfix();
                 if (n.t === 'group') n = n.arg;
@@ -949,6 +1019,7 @@
                 f.arg = need(shut(is('(') ? primary() : t.run ? run() : postfix(), f));
                 if (/^(sin|cos|tan)$/.test(f.key) && angled(f.arg)) f.deg = 1; // sin(30°) is 0.5 in Rad as well
                 if (/^(asec|acsc|acot)$/.test(f.key)) f = arcOf(f);
+                if (/^(sech|csch|coth|cbrt|gamma)$/.test(f.key)) f = madeOf(f);
                 return !p ? f : p === '2' || p === '3' ? { t: 'post', key: 'x' + p, arg: f } : { t: 'bin', op: 'yx', l: f, r: { t: 'num', v: p } };
             }
             if (t.t === 'op' && t.v === '√') {
@@ -1109,6 +1180,8 @@
             case 'const':
                 if (n.p) return vars && typeof vars[n.v] === 'number' ? vars[n.v] : 1;
                 if (VAR.test(n.v)) return stored[n.v];
+                if (n.v === 'ρ') return Math.hypot(x, y); // r and θ of a polar equation, of the place x, y
+                if (n.v === 'θ') return (Math.atan2(y, x) + (y < 0 ? 2 * PI : 0)) * (deg === 2 ? 200 : deg ? 180 : PI) / PI;
                 return n.v === 'x' ? x : n.v === 'y' ? y : n.v === 'π' ? PI : n.v === 'τ' ? 2 * PI : Math.E;
             case 'group': return valueAt(n.arg, x, deg, exact, vars, y);
             case 'call':
@@ -1221,6 +1294,7 @@
             case 'const':
                 if (n.p) return point(vars && typeof vars[n.v] === 'number' ? vars[n.v] : 1);
                 if (VAR.test(n.v)) return point(stored[n.v]);
+                if (n.v === 'ρ' || n.v === 'θ') return y0 === undefined ? null : polarReach(n.v === 'θ');
                 return n.v === 'x' ? [x0, x1, true] : n.v === 'y' ? (y0 === undefined ? null : [y0, y1, true]) : point(n.v === 'π' ? PI : n.v === 'τ' ? 2 * PI : Math.E);
             case 'group': return reachOf(n.arg, x0, x1, deg, vars, y0, y1);
             case 'call':
@@ -1254,6 +1328,7 @@
                     case 'tan-1':
                     case 'sinh':
                     case 'tanh':
+                    case 'erf':
                     case 'sinh-1': return rising(v, a, d);
                     case '√':
                     case 'log':
@@ -1326,6 +1401,17 @@
 
         function point(k) {
             return isFinite(k) ? [k, k, true] : none();
+        }
+        // how far from 0, or at what angle, the places of x0 to x1 and y0 to y1 are: the angle of its corners,
+        // all of a turn if 0 is in it or it is across the x axis on the right, where a turn starts again
+        function polarReach(angle) {
+            var all, k = (deg === 2 ? 200 : deg ? 180 : PI) / PI;
+            if (!angle) {
+                return [Math.hypot(Math.max(x0, -x1, 0), Math.max(y0, -y1, 0)), Math.hypot(Math.max(-x0, x1), Math.max(-y0, y1)), true];
+            }
+            if (y0 < 0 && y1 >= 0 && x1 >= 0 || x0 <= 0 && x1 >= 0 && y0 <= 0 && y1 >= 0) return [0, 2 * PI * k, false];
+            all = [[x0, y0], [x0, y1], [x1, y0], [x1, y1]].map(function (q) { return (Math.atan2(q[1], q[0]) + (q[1] < 0 ? 2 * PI : 0)) * k; });
+            return [Math.min.apply(null, all), Math.max.apply(null, all), true];
         }
         // a mod b, b staying, as mod has it: a less the whole number of b at or below it, from 0 toward b. Of a within
         // one such step, a less it; else all of 0 to b, with a jump, x mod 3 at 3. Not of a b that moves
@@ -1994,19 +2080,44 @@
                 return [value(k, px, py), value(k, px + s, py), value(k, px + s, py + s), value(k, px, py + s)];
             });
             want.forEach(function (on, k) {
-                var c = corners[k], at = [], e, mid;
+                var c = corners[k], at = [], es = [], e, mid, broken;
                 if (!on || !c.every(isFinite)) return;
                 for (e = 0; e < 4; e++) {
-                    if ((c[e] > 0) !== (c[(e + 1) % 4] > 0)) at.push(edge(px, py, s, c, e));
+                    if ((c[e] > 0) !== (c[(e + 1) % 4] > 0)) {
+                        at.push(edge(px, py, s, c, e));
+                        es.push(e);
+                    }
                 }
                 if (at.length < 2) return;
                 mid = parts[k].at(view.x0 + (px + s / 2) * kx, view.y1 - (py + s / 2) * ky, deg);
                 if (!(Math.abs(mid) <= 2 * Math.max.apply(null, c.map(Math.abs)))) return; // a jump, not a 0
-                [[at[0], at[1]], [at[2], at[3]]].forEach(function (l) {
+                broken = parts[k].op === '=' && (reach(k, px, py, s) || [0, 0, true])[2] === false; // a jump of an equation is no line of it: y^3 = floor(x)
+                [[at[0], at[1]], [at[2], at[3]]].forEach(function (l, j) {
+                    if (broken && l[1] && jumps(k, px, py, s, c, es[2 * j]) && jumps(k, px, py, s, c, es[2 * j + 1])) return;
                     if (l[1] && others(k, (l[0][0] + l[1][0]) / 2, (l[0][1] + l[1][1]) / 2)) out.parts[k].lines.push(l);
                 });
             });
             if (!shaded) piece(px, py, s, corners);
+        }
+
+        // true if part k jumps from one side of 0 to the other on edge e of a square, its corners c, and does not go through
+        // it: however near the two sides of the change are taken, neither is near 0
+        function jumps(k, px, py, s, c, e) {
+            var corner = [[0, 0], [s, 0], [s, s], [0, s]], p = corner[e], q = corner[(e + 1) % 4], a = c[e], b = c[(e + 1) % 4],
+                big = Math.max(Math.abs(a), Math.abs(b)), t0 = 0, t1 = 1, t, n, i;
+            for (i = 0; i < 40; i++) {
+                t = (t0 + t1) / 2;
+                n = parts[k].at(view.x0 + (px + p[0] + (q[0] - p[0]) * t) * kx, view.y1 - (py + p[1] + (q[1] - p[1]) * t) * ky, deg);
+                if (isNaN(n)) return false;
+                if ((n > 0) === (a > 0)) {
+                    t0 = t;
+                    a = n;
+                } else {
+                    t1 = t;
+                    b = n;
+                }
+            }
+            return Math.min(Math.abs(a), Math.abs(b)) > big / 100;
         }
 
         // true if each part but k holds at px, py
@@ -2180,10 +2291,10 @@
     // The inequalities in braces at the end of s, as relation reads them: x^2 {0 < x < 3},
     // {x > 0}{y < 4}. { s: what is before them, when: the inequalities }; null if one is not an
     // inequality. Braces with a colon are pieces, not that
-    function conditions(s, comma, vars, defs) {
+    function conditions(s, comma, vars, defs, polar) {
         var when = [], m, r;
         while ((m = /\{([^{}:]*)\}\s*$/.exec(s)) && m.index > 0) {
-            r = relation(m[1], comma, vars, defs);
+            r = relation(m[1], comma, vars, defs, polar);
             if (!r || r.op === '=') return null;
             when.unshift(r);
             s = s.slice(0, m.index).trim();
@@ -2299,10 +2410,11 @@
     // Two inequalities the same way, 1 < x < 3 or 0 < x^2 + y^2 <= 9, are both: parts holds each,
     // the first less the middle and the middle less the last, and op is 'and'. Inequalities in
     // braces after it keep it to where they hold, x^2 + y^2 = 25 {y > 0}: none (NaN) elsewhere
-    function relation(text, comma, vars, defs) {
-        var cut = conditions(String(text).trim(), comma, vars, defs), r;
-        if (!cut || !cut.when.length) return cut && relationOf(cut.s, comma, vars, defs);
-        r = relationOf(cut.s, comma, vars, defs);
+    // circle((1, 2), 3), a circle of its middle and its radius, is read as its equation. polar: of r and θ, as polarRelation
+    function relation(text, comma, vars, defs, polar) {
+        var cut = conditions(circled(String(text).trim(), comma), comma, vars, defs, polar), r;
+        if (!cut || !cut.when.length) return cut && relationOf(cut.s, comma, vars, defs, polar);
+        r = relationOf(cut.s, comma, vars, defs, polar);
         if (!r) return null;
         (r.parts || [r]).forEach(function (part) {
             var at = part.at, reach = part.reach;
@@ -2329,7 +2441,72 @@
         return r;
     }
 
-    function relationOf(text, comma, vars, defs) {
+    // (x – (h))^2 + (y – (k))^2 = (r)^2 of circle((h, k), r), with what comes after it; any other text as it is
+    function circled(s, comma) {
+        var m = /^circle\s*\(\s*\(/i.exec(s), depth = 0, k, parts, mid;
+        if (!m) return s;
+        for (k = s.indexOf('('); k < s.length; k++) {
+            if (s.charAt(k) === '(') depth++;
+            if (s.charAt(k) === ')' && !--depth) break;
+        }
+        if (!/^\)\s*(\{|$)/.test(s.slice(k))) return s; // nor circle(…) + 1
+        parts = apart(s.slice(s.indexOf('(') + 1, k), comma);
+        mid = parts.length === 2 && /^\s*\(([\s\S]*)\)\s*$/.exec(parts[0]);
+        mid = mid && apart(mid[1], comma);
+        if (!mid || mid.length !== 2 || !mid.concat(parts[1]).every(function (t) { return t.trim(); })) return s;
+        return '(x-(' + mid[0] + '))^2+(y-(' + mid[1] + '))^2=(' + parts[1] + ')^2' + s.slice(k + 1);
+    }
+
+    // An equation or inequality of r and θ (typed θ or theta) that plane does not take, not being r = of θ:
+    // r^2 = 4cos(2θ), θ = π/4, r < 1 + cos(θ), 1 < r < 3 {0 < θ < π}. As relation gives one, of the places x, y whose
+    // distance from 0 is r, never below 0, and whose angle is θ, from 0 up to a turn; θ = π/4 alone is the whole line.
+    // Null if the text is not one, as where r is a slider's, x^2 + y^2 = r^2
+    function polarRelation(text, comma, vars, defs) {
+        var s = String(text).trim(), m, c, r;
+        if (!/θ|theta|(^|[^a-z])r([^a-z]|$)/i.test(s)) return null;
+        s = s.replace(/θ|theta/gi, 't');
+        m = /θ|theta/i.test(text) && /^t\s*=([^=<>≤≥{}]+)$/.exec(s);
+        c = m && constant(m[1], comma, vars, defs);
+        if (c) {
+            return {
+                at: function (x, y, deg) {
+                    var a = c.at(0, deg);
+                    return y * UNARY.cos.f(a, deg) - x * UNARY.sin.f(a, deg);
+                },
+                reach: function () { return null; },
+                op: '=',
+                angles: false,
+                letters: c.letters
+            };
+        }
+        r = relation(s, comma, vars, defs, true);
+        if (r) r.angles = false; // its angle is no x: the view stays as it is in Deg
+        return r;
+    }
+
+    // An expression of numbers and sliders' letters alone, with no x: { at(x, deg), letters }, or null
+    function constant(text, comma, vars, defs) {
+        var toks = String(text).trim() && text.length <= MAX_PASTE && tokens(separators(String(text).trim(), comma), null, 2, defs), tree;
+        if (!toks || toks.some(function (t) { return t.t === 'const' && (t.v === 'x' || t.v === 'y') || t.name === 'normaldist'; })) return null;
+        tree = parse(toks);
+        if (!tree || !complete(tree)) return null;
+        return {
+            at: function (x, deg) { return valueAt(tree, 0, deg, false, vars); },
+            letters: joined([{ letters: toks.filter(function (t) { return t.p && !t.bound; }).map(function (t) { return t.v; }) }]
+                .concat(toks.filter(function (t) { return t.of; }).map(function (t) { return t.of; })))
+        };
+    }
+
+    // The value of a letter as a box gives it: a = 3, b = 2a + 1. { name, at(x, deg), letters: those it is of }, or null.
+    // Not of r and t, which r = 2 and (cos t, sin t) have, nor of itself
+    function valued(text, comma, vars, defs) {
+        var m = /^\s*([a-df-qsu-w])\s*=([^=<>≤≥]+)$/.exec(String(text)), c = m && constant(m[2], comma, vars, defs);
+        if (!c || c.letters.indexOf(m[1]) > -1) return null;
+        c.name = m[1];
+        return c;
+    }
+
+    function relationOf(text, comma, vars, defs, polar) {
         var s = separators(String(text).trim(), comma), ops = s.match(/<=|>=|=<|=>|[<>≤≥=]/g), sides,
             letters = [], trees, xy = false, names;
         if (!ops || ops.length > 2 || s.length > MAX_PASTE || /d\s*\/\s*dx/.test(s)) return null;
@@ -2337,7 +2514,15 @@
         if (ops.length === 2 && !(/[<≤]/.test(names[0]) && /[<≤]/.test(names[1]) || /[>≥]/.test(names[0]) && /[>≥]/.test(names[1]))) return null;
         sides = s.split(/<=|>=|=<|=>|[<>≤≥=]/);
         trees = sides.map(function (side) {
-            var toks = side.trim() && tokens(side, null, 2, defs), tree = toks && parse(toks);
+            var toks = side.trim() && tokens(side, null, 2, defs), tree;
+            if (toks && polar) {
+                toks = toks.map(function (t) {
+                    if (t.t !== 'const' || !t.p || t.bound || t.v !== 'r' && t.v !== 't') return t;
+                    xy = true;
+                    return { t: 'const', v: t.v === 'r' ? 'ρ' : 'θ' };
+                });
+            }
+            tree = toks && parse(toks);
             if (!tree || !complete(tree)) return null;
             toks.forEach(function (t) {
                 if (t.p && !t.bound && letters.indexOf(t.v) < 0) letters.push(t.v);
@@ -2403,14 +2588,14 @@
     // A curve of its own parameter: polar, r = 2sin(3θ), its r at each angle θ (typed θ, theta or
     // t), or parametric, (cos t, sin t), x and y at each t; t and θ go once round, 0 to 2π in the
     // unit of angles, unless {from, to} follows: r = θ {0, 6π}. Null if the text is not one, as
-    // (3, 4) is a point instead. at(t, deg) is [x, y]; range(deg) is [from, to]; kind is polar
+    // (3, 4) is a point instead; the range as an inequality too, {0 < θ < π}. at(t, deg) is [x, y]; range(deg) is [from, to]; kind is polar
     // or param; letters and angles as of graph. In the comma's place a ; with the comma in use
     function plane(text, comma, vars, defs) {
         var s = String(text).trim().replace(/θ|theta/gi, 't'), mark = comma ? ';' : /[,;]/, ends = /\{([^{}]*)\}\s*$/.exec(s),
             letters = [], polar = /^r\s*(\(\s*t\s*\))?\s*=/i.exec(s), parts, trees, found = false, range, full = [2 * PI, 360, 400];
         if (s.length > MAX_PASTE) return null;
         if (ends) {
-            range = split(ends[1]).map(function (part) {
+            range = (/^([^<>≤≥]+)(?:<=?|≤)\s*t\s*(?:<=?|≤)([^<>≤≥=]+)$/.exec(ends[1]) || [null].concat(split(ends[1]))).slice(1).map(function (part) {
                 var toks = tokens(separators(part, comma), null, false), tree = toks && parse(toks);
                 return tree && complete(tree) ? valueAt(tree, 0, 0) : NaN;
             });
@@ -2436,7 +2621,7 @@
             });
             return tree;
         });
-        if (!trees.every(Boolean) || !found) return null;
+        if (!trees.every(Boolean) || !found && !polar) return null; // r = 2 is a circle, the same at every angle
         return {
             kind: polar ? 'polar' : 'param',
             at: function (t, deg) {
@@ -2829,11 +3014,110 @@
             return out;
         }
         if (s.length > MAX_PASTE * 20) return null;
+        if (s.indexOf('[') > -1) return vars ? listedPoints(String(text), comma, vars, defs) : null;
         rest = s.replace(pair, function (all, x, y) {
             out.push({ x: +x.replace(',', '.'), y: +y.replace(',', '.') });
             return ' ';
         });
         return out.length && /^[\s,;]*$/.test(rest) ? out : vars ? lettered(String(text), comma, vars, defs) : null;
+    }
+
+    // A shape of points: polygon((0, 0), (3, 0), (0, 4)), segment((0, 0), (1, 2)), vector((0, 0), (3, 2)); or a drawing of a
+    // list of numbers: histogram([1, 2, 2, 4]), its bars 1 wide or as wide as a number after the list, dotplot([1, 2, 2])
+    // and boxplot([1, 2, 5]), its box about y = 1. A list as points gives, of letters too, with shape, its kind, and
+    // paths, the lines to draw: each its places [x, y], closed and filled or not, and arrow, of a vector. The points of
+    // a drawing are fixed, not to drag: the tops of its bars, or its five numbers. Null if the text is not one
+    function shape(text, comma, vars, defs) {
+        var m = /^(\s*(polygon|segment|vector)\s*\()([\s\S]*)\)\s*$/i.exec(text), out, update, list, width, kind;
+        function line(places, closed) {
+            return { places: places, closed: !!closed };
+        }
+        if (m) {
+            out = lettered(m[3], comma, vars, defs);
+            kind = m[2].toLowerCase();
+            if (!out || (kind === 'polygon' ? out.length < 3 : out.length !== 2)) return null;
+            out.forEach(function (q) {
+                q.at.forEach(function (span) {
+                    span[0] += m[1].length;
+                    span[1] += m[1].length;
+                });
+            });
+            update = out.update;
+            out.update = function (deg) {
+                update(deg);
+                out.paths = [line(out.map(function (q) { return [q.x, q.y]; }), kind === 'polygon')];
+                out.paths[0].arrow = kind === 'vector';
+                return out;
+            };
+        } else {
+            m = /^\s*(histogram|dotplot|boxplot)\s*\(\s*(\[[^\[\]]*\])\s*(?:[,;]([^\[\]]+))?\)\s*$/i.exec(text);
+            list = m && members(m[2], comma);
+            kind = m && m[1].toLowerCase();
+            if (!list || !list.length || (m[3] && kind !== 'histogram')) return null;
+            list = list.map(function (t) { return constant(t, comma, vars, defs); });
+            width = constant(m[3] || '1', comma, vars, defs);
+            if (!width || !list.every(Boolean)) return null;
+            out = [];
+            out.letters = joined(list.concat(width));
+            out.update = function (deg) {
+                var at = list.map(function (c) { return c.at(0, deg); }).filter(isFinite), w = width.at(0, deg), counts = {}, s;
+                function add(x, y) {
+                    out.push({ x: x, y: y, fixed: true });
+                }
+                out.length = 0;
+                out.paths = [];
+                if (!at.length || !(w > 0)) return out;
+                if (kind === 'boxplot') {
+                    s = stats(at);
+                    [s.min, s.q1, s.median, s.q3, s.max].forEach(function (x) { if (isFinite(x)) add(x, 1); });
+                    if (!isFinite(s.q1)) return out;
+                    out.paths = [line([[s.q1, 0.5], [s.q3, 0.5], [s.q3, 1.5], [s.q1, 1.5]], true), line([[s.median, 0.5], [s.median, 1.5]]),
+                        line([[s.min, 1], [s.q1, 1]]), line([[s.q3, 1], [s.max, 1]]), line([[s.min, 0.75], [s.min, 1.25]]), line([[s.max, 0.75], [s.max, 1.25]])];
+                    return out;
+                }
+                at.sort(function (a, b) { return a - b; }).forEach(function (x) {
+                    var k = kind === 'histogram' ? Math.floor(tidy(x / w) + 1e-12) : x;
+                    counts[k] = (counts[k] || 0) + 1;
+                    if (kind === 'dotplot') add(x, counts[k]);
+                });
+                if (kind === 'histogram') {
+                    Object.keys(counts).map(Number).sort(function (a, b) { return a - b; }).forEach(function (k) {
+                        var a = tidy(k * w), b = tidy((k + 1) * w);
+                        add(tidy((a + b) / 2), counts[k]);
+                        out.paths.push(line([[a, 0], [a, counts[k]], [b, counts[k]], [b, 0]], true));
+                    });
+                }
+                return out;
+            };
+        }
+        out.shape = kind;
+        return out.update(0);
+    }
+
+    // Points of lists, ([1, 2, 3], [4, 5, 6]) as (1, 4), (2, 5), (3, 6), and ([1...5], [1...5]^2): as lettered has them, not to
+    // drag, as a number of a list is not in the text once for each. Null if one is not a point
+    function listedPoints(text, comma, vars, defs) {
+        var each = members(text, comma), lists = (each || []).map(function (t) { return lettered(t, comma, vars, defs); }), out = [], of = [], depth = 0;
+        if (!lists.length || !lists.every(Boolean)) return null;
+        text.replace(/[()[]/g, function (c) { // which of the points are of a list: (1, 2) beside one is there once
+            if (c === '(' && !depth++) of.push(false);
+            if (c === ')') depth--;
+            if (c === '[') of[of.length - 1] = true;
+            return c;
+        });
+        lists.forEach(function (list, k) {
+            list.forEach(function (q, j) {
+                if (k && !of[j]) return;
+                q.fixed = true;
+                out.push(q);
+            });
+        });
+        out.letters = joined(lists);
+        out.update = function (deg) {
+            lists.forEach(function (list) { list.update(deg); });
+            return out;
+        };
+        return out;
     }
 
     // Points of which an x or a y is worked out, of the letters of sliders as vars has them:
@@ -3294,6 +3578,21 @@
         return (a + b) / 2;
     }
 
+    // From where to where a top is level to the last digits, as (x – 1)^4 + 1 is near 1, so its middle is the top and
+    // not the place the search ended; null where that is no wider than snap reaches, or is wider than s, a line and no top
+    function level(g, top, best, s) {
+        var least = best - 1e-15 * Math.max(1, Math.abs(best)), ends = [-1, 1].map(function (way) {
+            var on = 0, off = s, mid, k;
+            if (g(top + way * s) >= least) return NaN;
+            for (k = 0; k < 50; k++) {
+                mid = (on + off) / 2;
+                if (g(top + way * mid) >= least) on = mid; else off = mid;
+            }
+            return top + way * on;
+        });
+        return ends[1] - ends[0] > s * 2e-4 ? ends : null;
+    }
+
     // x found to within tol, written as short as it can be while it is as good:
     // 2, not 1.9999999999999998; 90, not 89.99999997
     function snap(x, tol, good) {
@@ -3445,8 +3744,9 @@
                     return isFinite(v) ? sign * v : -Infinity;
                 }
                 add(kind[0].filter(function () { return Date.now() <= stop; }).map(function (x) {
-                    var top = peak(g, x - step(x), x + step(x)), best = g(top);
-                    return snap(top, step(top) * 1e-4, function (q) { return g(q) >= best - 1e-15 * Math.max(1, Math.abs(best)); });
+                    var top = peak(g, x - step(x), x + step(x)), best = g(top), flat = level(g, top, best, step(x));
+                    if (flat) top = (flat[0] + flat[1]) / 2;
+                    return snap(top, flat ? (flat[1] - flat[0]) / 20 : step(top) * 1e-4, function (q) { return g(q) >= best - 1e-15 * Math.max(1, Math.abs(best)); });
                 }).filter(function (x) { return smooth(x) || sided(x, f(x), 1); }), function (x) { // a sharp top too, 2 – |x|^0.05
                     var v = c.at(x, deg, true);
                     return { t: [v === 0 ? 'root' : kind[2]], x: x, y: v, i: i }; // a lowest point at 0, as x² has, is a root
@@ -6210,6 +6510,9 @@
     Engine.solveField = solveField;
     Engine.numbers = numbers;
     Engine.points = points;
+    Engine.shape = shape;
+    Engine.valued = valued;
+    Engine.polarRelation = polarRelation;
     Engine.fitLine = fitLine;
     Engine.fit = fit;
     Engine.fitModel = fitModel;

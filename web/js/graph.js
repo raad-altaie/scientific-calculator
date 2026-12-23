@@ -138,7 +138,7 @@
                 graphVars = {}, // the value of each letter of the functions but x, as its slider sets it: a and b in a x² + b
                 graphRange = {}, // the ends of each slider, [from, to]
                 graphLetters = [], // the letters that have a slider now
-                graphSliding, // the sliders wait until the typing stops: sin is not s, i and n while it is typed
+                graphTyping, // the sliders wait until the typing stops: sin is not s, i and n while it is typed
                 GRAPH_PLAY = 4000, // a slider played goes from one end to the other in this many ms
                 GRAPH_ROUND = 7000, // and one that plays round (graphLoop) once round in this many, unless its example says: a whole orbit, slower
                 graphPlay = {}, // the sliders playing: the way each goes, 1 up or -1 down
@@ -183,6 +183,7 @@
                 graphExTop = 0, // where the examples were scrolled to: there again as the tab is, after one is drawn, till the graph is shut
                 graphRels = [], // the boxes with an equation or an inequality of x and y in place of a function of x, x² + y² = 25
                 graphPlanes = [], // the boxes with a curve of a parameter, polar, r = 2sin(3θ), or parametric, (cos t, sin t)
+                graphGiven = [], // the letters boxes give a value, a = 3, b = 2a + 1, in the order they are worked out
                 graphData = [], // the boxes with points, (1, 2), (2, 4.1): their { x, y }; the function of such a box is its best fit, if on
                 graphModels = [], // the boxes of a model to fit to points, y ~ a x² + b: { fn, keys, of: the box of the points, fit: its values and r² }
                 graphVersion = 0, // goes up as the boxes are read again, so the marks found are found again
@@ -803,24 +804,29 @@
                         return false;
                     });
                 }
+                graphGiven = valueOrder(read);
+                setValues();
                 graphFns = graphInputs.map(function (box, i) {
                     var text = texts[i], r = read[i] || {}, fn = r.fn || r.model || null, rel = r.rel || null, plane = r.plane || null,
-                        data = r.data || null, fit, row = graphRows[i];
-                    ((fn || rel || plane || data || {}).letters || []).forEach(function (k) {
+                        data = r.data || null, value = r.value || null, own = !!(value || data && data.shape), fit, given, row = graphRows[i];
+                    ((fn || rel || plane || data || value || {}).letters || []).forEach(function (k) {
                         if (letters.indexOf(k) < 0) letters.push(k);
                     });
-                    if (r.model && !graphOff[i]) graphModels[i] = { fn: r.model, keys: r.model.letters };
+                    given = r.model ? r.model.letters.filter(function (k) { return graphGiven.some(function (c) { return c.name === k; }); }) : [];
+                    if (r.model && !graphOff[i] && given.length < r.model.letters.length) { // of letters all given it is a curve as they are
+                        graphModels[i] = { fn: r.model, given: given, keys: r.model.letters.filter(function (k) { return given.indexOf(k) < 0; }) };
+                    }
                     graphRels[i] = graphOff[i] ? null : rel;
                     graphPlanes[i] = graphOff[i] ? null : plane;
                     graphData[i] = graphOff[i] ? null : data;
-                    if (!text || rel || plane) graphDiff[i] = false; // an equation has no slope of its own to draw
+                    if (!text || rel || plane || own) graphDiff[i] = false; // an equation has no slope of its own to draw
                     if (!data && graphDiff[i]) graphDiff[i] = true; // the fit of points is the slope of a function typed in their place
                     if (!text) graphOff[i] = false; // what is typed next is shown, without its slope
                     fit = data && graphDiff[i] && CalcEngine.fit(data.filter(finitePoint), fitKind(i)); // the y′ of points is their best fit
                     row.hidden = i >= graphCount;
-                    row.classList.toggle('calc-bad', !!text && !fn && !rel && !plane && !data);
+                    row.classList.toggle('calc-bad', !!text && !fn && !rel && !plane && !data && !value);
                     row.classList.toggle('calc-graph-model', !!r.model);
-                    row.classList.toggle('calc-graph-rel', !!(rel || plane));
+                    row.classList.toggle('calc-graph-rel', !!(rel || plane || own));
                     row.classList.toggle('calc-graph-data', !!data);
                     row.classList.toggle('calc-graph-live', !!(data && data.update)); // of letters: no table of numbers to type
                     row.classList.toggle('calc-graph-named', !!CalcEngine.named(text));
@@ -837,6 +843,7 @@
                 graphModels.forEach(function (m) { // its letters found, not slid
                     letters = letters.filter(function (k) { return m.keys.indexOf(k) < 0; });
                 });
+                letters = letters.filter(function (k) { return !graphGiven.some(function (c) { return c.name === k; }); }); // nor those a box gives a value
                 graphRows.forEach(function (row, i) {
                     if (graphModels[i]) row.classList.toggle('calc-bad', !graphModels[i].fit);
                 });
@@ -846,12 +853,13 @@
                 graphFnList.classList.toggle('calc-graph-many', graphCount > 3);
                 graphAdd.hidden = graphCount >= graphRows.length;
                 letters.forEach(function (k) {
-                    if (typeof graphVars[k] !== 'number') graphVars[k] = 1;
+                    if (typeof graphVars[k] !== 'number' || !isFinite(graphVars[k])) graphVars[k] = 1;
                     if (!graphRange[k]) graphRange[k] = [-10, 10];
+                    graphRange[k] = [Math.min(graphRange[k][0], graphVars[k]), Math.max(graphRange[k][1], graphVars[k])]; // the value a box gave it, a = 50, may be past them
                 });
-                clearTimeout(graphSliding);
+                clearTimeout(graphTyping);
                 if (typing && letters.join() !== graphLetters.join()) {
-                    graphSliding = setTimeout(function () {
+                    graphTyping = setTimeout(function () {
                         showSliders(letters);
                         graphRender(); // the plot has less room, or more
                         saveState();
@@ -934,7 +942,7 @@
                 range.step = step;
                 range.value = graphVars[k];
                 if (document.activeElement !== val) {
-                    val.value = sliderText(graphVars[k], step);
+                    val.value = sliderText(k);
                     val.parentNode.classList.remove('calc-bad');
                 }
                 [].forEach.call(row.querySelectorAll('.calc-graph-end'), function (end) {
@@ -956,8 +964,10 @@
                 return Math.pow(10, Math.floor(Math.log10((r[1] - r[0]) / 100)));
             }
 
-            // a value of a slider, to its step: 1.5, not 1.5000000000000002
-            function sliderText(v, step) {
+            // the value of a slider: 1.5, not 1.5000000000000002, and 3.14159 typed as it is; to its step while it plays
+            function sliderText(k) {
+                var v = graphVars[k], step = sliderStep(graphRange[k]);
+                if (!graphPlay[k]) return local(String(+v.toPrecision(12)));
                 return local(String(+v.toFixed(Math.max(0, Math.min(12, -Math.round(Math.log10(step)))))));
             }
 
@@ -1085,11 +1095,13 @@
             // them, big, is drawn too: hidden, it is not
             function graphRender() {
                 clearShown();
+                setValues();
                 if (graphTab === 'table') renderTable(); else drawGraph();
             }
 
             // What a box is: a function of x, an equation or an inequality, a curve of a parameter,
-            // points, or a model to fit to them, as { fn }, { rel }, { plane }, { data } or { model }; null if none. A sequence, a(n) = 2n + 1,
+            // points, or a model to fit to them, as { fn }, { rel }, { plane }, { data } or { model }; or the value of a letter, { value },
+            // which draws nothing; null if none. A shape, polygon(…), or a drawing of numbers, histogram(…), is points too. A sequence, a(n) = 2n + 1,
             // is a plane too, of its kind seq: it has its range and its extra boxes as a polar curve has;
             // and a slope field, dy/dx = x – y, of its kind field, read before an equation would take it
             // as one of d, y and x. defs: the functions named
@@ -1099,17 +1111,55 @@
                 if (m) return r && r.letters.length ? { model: r } : null; // y ~ a x² + b: a model of letters to fit
                 r = CalcEngine.slopeField(text, engine.comma, graphVars, defs) || CalcEngine.sequence(text, engine.comma, graphVars, defs);
                 if (r) return { plane: r };
+                if ((r = CalcEngine.valued(text, engine.comma, graphVars, defs))) return { value: r }; // a = 3, b = 2a + 1
+                if ((r = CalcEngine.shape(text, engine.comma, graphVars, defs))) return { data: r.update(deg) }; // polygon(…), histogram(…)
+                r = /^\(/.test(text) && CalcEngine.points(text, engine.comma); // (2,3) is a point, not 2.3 in brackets
+                if (r) return { data: r };
                 r = CalcEngine.graph(text, engine.comma, graphVars, defs);
                 if (r) return { fn: r };
                 if ((r = CalcEngine.relation(text, engine.comma, graphVars, defs))) return { rel: r };
                 if ((r = CalcEngine.plane(text, engine.comma, graphVars, defs))) return { plane: r };
-                return ((r = CalcEngine.points(text, engine.comma, graphVars, defs))) ? { data: r.update ? r.update(deg) : r } : null;
+                if ((r = CalcEngine.points(text, engine.comma, graphVars, defs))) return { data: r.update ? r.update(deg) : r };
+                r = CalcEngine.polarRelation(text, engine.comma, graphVars, defs); // r^2 = 4cos(2θ), r < 2
+                return r ? { rel: r } : null;
+            }
+
+            // The letters boxes give a value, a = 3, b = 2a + 1, set as the sliders and the unit are now, each after those it is of
+            function setValues() {
+                graphGiven.forEach(function (c) { graphVars[c.name] = c.at(0, deg); });
+            }
+
+            // the values of boxes in the order they can be worked out; one given twice, or of itself by way of another, marked bad: null
+            function valueOrder(read) {
+                var left = [], names = {}, more = true, out = [];
+                read.forEach(function (r, i) {
+                    if (!r || !r.value) return;
+                    if (names[r.value.name]) read[i] = null;
+                    else left.push(r.value);
+                    names[r.value.name] = true;
+                });
+                while (more) {
+                    more = false;
+                    left = left.filter(function (c) {
+                        if (c.letters.some(function (k) { return left.some(function (o) { return o.name === k; }); })) return true;
+                        out.push(c);
+                        more = true;
+                        return false;
+                    });
+                }
+                read.forEach(function (r, i) { if (r && r.value && left.indexOf(r.value) > -1) read[i] = null; });
+                return out;
+            }
+
+            // the values of the letters of a model that boxes give it, as they are now
+            function givenTo(m) {
+                return m.given.map(function (k) { return graphVars[k]; }).join();
             }
 
             // The points of sliders' letters, (a, b), worked out again as the letters and the unit are now, and
             // the best fit of each such box with them; the point pointed at or clicked moves with its own
             function livePoints() {
-                var key = JSON.stringify(graphVars) + deg, moved = false;
+                var key = JSON.stringify(graphVars) + deg, moved = graphModels.some(function (m) { return m.seen !== givenTo(m); }); // m of m x + b given by a box, of a slider
                 graphData.forEach(function (list, i) {
                     var fit;
                     if (!list || !list.update || list.seen === key) return;
@@ -1137,9 +1187,10 @@
             function fitModels() {
                 graphModels.forEach(function (m, i) {
                     var j, of = -1;
-                    for (j = i - 1; j >= 0 && of < 0; j--) if (graphData[j]) of = j;
-                    for (j = i + 1; j < graphData.length && of < 0; j++) if (graphData[j]) of = j;
+                    for (j = i - 1; j >= 0 && of < 0; j--) if (graphData[j] && !graphData[j].shape) of = j;
+                    for (j = i + 1; j < graphData.length && of < 0; j++) if (graphData[j] && !graphData[j].shape) of = j;
                     m.of = of;
+                    m.seen = givenTo(m);
                     m.fit = of > -1 ? CalcEngine.fitModel(graphData[of].filter(finitePoint), m.fn, m.keys, graphVars, deg) : null;
                 });
                 showFits();
@@ -1324,8 +1375,14 @@
                     for (g = d; Math.abs(q) % g || d % g; g--); // what both are a whole number of
                     return (q < 0 ? '-' : '') + (Math.abs(q) === g ? '' : Math.abs(q) / g) + 'π' + (g === d ? '' : '/' + d / g);
                 }
-                if (a >= 1e6 || a < 1e-4) return local(n.toExponential(Math.min(14, Math.max(2, Math.ceil(Math.log10(a / step))))).replace(/\.?0+e/, 'e'));
-                return local(String(+n.toFixed(Math.max(0, 1 - Math.floor(Math.log10(step))))));
+                if (a >= 1e6 || a < 1e-4) return local(n.toExponential(digits('toExponential', Math.min(14, Math.max(2, Math.ceil(Math.log10(a / step)))))).replace(/\.?0+e/, 'e'));
+                return local(String(+n.toFixed(digits('toFixed', Math.max(0, 1 - Math.floor(Math.log10(step)))))));
+
+                // of a step typed, up to four digits more where they tell the number whole, 12.5 and not 13; not of 1/3
+                function digits(how, d) {
+                    for (var k = d; k <= d + 4; k++) if (Math.abs(+n[how](k) - n) < step * 1e-9) return k;
+                    return d;
+                }
             }
 
             // The lines of an axis on a log scale, n pixels long: { major, minor, labels: the values of each, and even: of
@@ -1450,6 +1507,7 @@
                 clearTimeout(graphFine);
                 graphUntil = graphDrawTo || graphRough === 'fine' ? 0 : Date.now() + GRAPH_DRAW_TIME; // saved as a picture, all of it in full
                 graphRough = false;
+                setValues();
                 livePoints();
                 if (!graphDrawTo && (graphCanvas.width !== Math.round(w * r) || graphCanvas.height !== Math.round(h * r))) {
                     graphCanvas.width = Math.round(w * r); // as sharp as the screen, however the page scales the calculator
@@ -1465,6 +1523,7 @@
                         if (graphDiff[i] && !graphData[i]) drawCurve(ctx, v, w, h, slopeCurve(c), curveColor(i), true, graphStyle[i]);
                     });
                     if (graphRels[i]) drawRelation(ctx, v, w, h, graphRels[i], curveColor(i), graphStyle[i]);
+                    if (graphData[i] && graphData[i].shape) drawShape(ctx, v, graphData[i].paths, curveColor(i), graphStyle[i]);
                     if (graphPlanes[i]) ({ seq: drawSequence, field: drawField }[graphPlanes[i].kind] || drawPlane)(ctx, v, w, h, graphPlanes[i], curveColor(i), graphStyle[i]);
                 });
                 graphTangent(ctx, v, w + h, graphPinned);
@@ -1492,6 +1551,7 @@
                     graphMarks = graphBusy(graphMarksKept.marks).concat(dataMarks());
                 }
                 graphMarks.forEach(function (p) {
+                    if (p.data && (graphData[p.i].shape === 'vector' ? p.j : /plot$|gram$/.test(graphData[p.i].shape) && graphData[p.i].paths.length)) return; // an arrow's head, the top of a bar: no dot, but there to point at
                     if (p.data) graphDot(ctx, v, p, 3.5, curveColor(p.i), curveColor(p.i)); // a point typed: full
                     else graphDot(ctx, v, p, 3.5, GRAPH_INK.paper, curveColor(p.i));
                 });
@@ -1744,6 +1804,37 @@
                 });
                 ctx.strokeStyle = color;
                 strokeAs(ctx, style, false);
+            }
+
+            // The lines of a shape of points or of a drawing of numbers (shape, engine.js), the closed ones filled as an
+            // inequality is; a vector with its head. None of a line with an end of no place, as 0 on a log scale
+            function drawShape(ctx, v, paths, color, style) {
+                (paths || []).forEach(function (path) {
+                    var at = path.places.map(function (q) { return [plotX(v, q[0]), plotY(v, q[1])]; }), a, b, turn, size;
+                    if (!at.every(function (q) { return isFinite(q[0]) && isFinite(q[1]); })) return;
+                    ctx.beginPath();
+                    at.forEach(function (q, k) { ctx[k ? 'lineTo' : 'moveTo'](q[0], q[1]); });
+                    ctx.strokeStyle = ctx.fillStyle = color;
+                    if (path.closed) {
+                        ctx.closePath();
+                        ctx.globalAlpha = 0.22;
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                    }
+                    strokeAs(ctx, style, false);
+                    if (!path.arrow) return;
+                    a = at[0];
+                    b = at[1];
+                    size = Math.min(12, Math.hypot(b[0] - a[0], b[1] - a[1]));
+                    if (!size) return;
+                    turn = Math.atan2(b[1] - a[1], b[0] - a[0]);
+                    ctx.beginPath();
+                    ctx.moveTo(b[0] + 2 * Math.cos(turn), b[1] + 2 * Math.sin(turn));
+                    ctx.lineTo(b[0] - size * Math.cos(turn - 0.42), b[1] - size * Math.sin(turn - 0.42));
+                    ctx.lineTo(b[0] - size * Math.cos(turn + 0.42), b[1] - size * Math.sin(turn + 0.42));
+                    ctx.closePath();
+                    ctx.fill();
+                });
             }
 
             // A sequence, a dot in its color at each of its terms in the view, at each whole n: smaller
@@ -2096,7 +2187,7 @@
                 });
                 if (best) return best.x;
                 if (Math.abs(plotX(v, Math.round(x / grid) * grid) - px) <= 6) return +(Math.round(x / grid) * grid).toPrecision(12);
-                return +(Math.round(x / fine) * fine).toPrecision(12);
+                return graphLook.logx && x < fine ? +x.toPrecision(1) : +(Math.round(x / fine) * fine).toPrecision(12); // never 0 on a log scale, far out
             }
 
             // the drag with ∫ pressed: the area of the region where it began, from there to the pointer;
@@ -2195,6 +2286,7 @@
                     });
                     if (!next) next = { i: i, f: p.f, x: x, y: curveAt(p).at(x, deg, true) };
                 }
+                if (graphLook.lock && (plotX(v, next.x) < 0 || plotX(v, next.x) > w)) return true; // locked, no farther than the sides of the view
                 if (graphStep && graphStep.p !== next) graphStep = null;
                 graphTracing = next.i === i || next.j === i ? i : next.i;
                 graphPinned = graphAt = next;
@@ -2204,7 +2296,7 @@
                 py = plotY(v, next.y);
                 if (px < 20 || px > w - 20) dx = px < 20 ? px - 20 : px - (w - 20);
                 if (isFinite(py) && (py < 20 || py > h - 20)) dy = py < 20 ? py - 20 : py - (h - 20);
-                if (dx || dy) {
+                if ((dx || dy) && !graphLook.lock) {
                     graphView = { x: v.x + dx * v.ux, y: v.y - dy * v.uy, ux: v.ux, uy: v.uy };
                     clearTimeout(graphSaving);
                     graphSaving = setTimeout(saveState, 300);
@@ -2387,20 +2479,38 @@
                 }
 
                 // circles about 0 a step apart, from the nearest of the view to its farthest corner, and rays
-                // from 0 every so many degrees, as far; about 0 where the axes are drawn, on its whole pixel, as they are
+                // from 0 every so many degrees, as far; about 0 where the axes are drawn, on its whole pixel, as they are.
+                // Zoomed in far from 0, only the part of each in the view, as a canvas loses circles so many pixels big
                 function rings(ink, step, every) {
                     var x0 = graphX(v, 0), x1 = graphX(v, w), y0 = graphY(v, h), y1 = graphY(v, 0), cx = Math.round(plotX(v, 0)) + 0.5, cy = Math.round(plotY(v, 0)) + 0.5,
                         far = Math.max(Math.hypot(x0, y0), Math.hypot(x0, y1), Math.hypot(x1, y0), Math.hypot(x1, y1)),
-                        near = Math.hypot(Math.max(x0, 0, -x1), Math.max(y0, 0, -y1)), t;
+                        near = Math.hypot(Math.max(x0, 0, -x1), Math.max(y0, 0, -y1)), t,
+                        big = far / Math.min(v.ux, v.uy), part = near > 0 && big > 1e4, first = Math.max(1, Math.ceil(near / step)),
+                        mid = Math.atan2(y0 + y1, x0 + x1), turns, from, to, n, i;
+                    function at(r, a) { // the point r from 0 at the angle a, in pixels
+                        return [cx + r * Math.cos(a) / v.ux, cy - r * Math.sin(a) / v.uy];
+                    }
+                    if (part) { // the angles the view is between, seen from 0, and pieces short enough to look round
+                        turns = [[x0, y0], [x0, y1], [x1, y0], [x1, y1]].map(function (c) {
+                            return Math.atan2(c[1] * Math.cos(mid) - c[0] * Math.sin(mid), c[0] * Math.cos(mid) + c[1] * Math.sin(mid));
+                        });
+                        from = mid + Math.min.apply(null, turns);
+                        to = mid + Math.max.apply(null, turns);
+                        n = Math.min(5000, Math.max(8, Math.ceil((to - from) * Math.sqrt(big))));
+                    }
                     ctx.strokeStyle = ink;
                     ctx.beginPath();
-                    for (k = Math.max(1, Math.ceil(near / step)); step && k * step <= far && k < 1e4; k++) {
+                    for (k = first; step && k * step <= far && k - first < 1e4; k++) {
+                        if (part) {
+                            for (i = 0; i <= n; i++) ctx[i ? 'lineTo' : 'moveTo'].apply(ctx, at(k * step, from + (to - from) * i / n));
+                            continue;
+                        }
                         ctx.moveTo(cx + k * step / v.ux, cy);
                         ctx.ellipse(cx, cy, k * step / v.ux, k * step / v.uy, 0, 0, 2 * Math.PI);
                     }
                     for (t = 0; every && t < 360; t += every) {
-                        ctx.moveTo(cx, cy);
-                        ctx.lineTo(cx + far * Math.cos(t * Math.PI / 180) / v.ux, cy - far * Math.sin(t * Math.PI / 180) / v.uy);
+                        ctx.moveTo.apply(ctx, at(part ? near : 0, t * Math.PI / 180));
+                        ctx.lineTo.apply(ctx, at(far, t * Math.PI / 180));
                     }
                     ctx.stroke();
                 }
@@ -3280,6 +3390,7 @@
             // start stays at its x, its end at the side. It stops as the pointer comes away or lets go
             function areaSlide() {
                 var last = 0;
+                if (graphLook.lock) return; // the view stays, the area ends at its side
                 function step(t) {
                     var s = graphStart, p = graphPointers(), w = graphPlot.clientWidth, v, d;
                     graphSliding = 0;
@@ -3327,7 +3438,7 @@
                 graphData.forEach(function (list, i) {
                     (list || []).forEach(function (q, j) {
                         var d = Math.hypot(plotX(v, q.x) - at.x, plotY(v, q.y) - at.y);
-                        if (d <= reach && (!best || d < best.d) && (!q.letter || q.letter[0] || q.letter[1] || q.letter[0] === '' && q.letter[1] === '')) {
+                        if (d <= reach && (!best || d < best.d) && !q.fixed && (!q.letter || q.letter[0] || q.letter[1] || q.letter[0] === '' && q.letter[1] === '')) {
                             best = { d: d, i: i, j: j, dx: at.x - plotX(v, q.x), dy: at.y - plotY(v, q.y) };
                         }
                     });
@@ -3633,7 +3744,7 @@
                     c = (lo + hi) / 2;
                     u = (hi - lo) / n;
                 }
-                if (!isFinite(c) || !(u > 0) || !isFinite(u)) { // past what numbers reach: that axis as it starts
+                if (!isFinite(c) || !(u > 0) || !(u < 1e12)) { // past what numbers reach, or farther out than graphMove goes, where it could not be moved: that axis as it starts
                     c = 0;
                     u = on ? GRAPH_DECADES / n : GRAPH_WIDTH / plotWidth();
                 }
@@ -3756,7 +3867,7 @@
                 var lines = [], wide;
                 graphFns.forEach(function (fn, i) {
                     if (graphData[i] && !graphOff[i]) {
-                        lines.push({ i: i, text: trn(graphData[i].length, '{n} point', '{n} points') });
+                        lines.push({ i: i, text: graphData[i].shape ? graphInputs[i].value.trim() : trn(graphData[i].length, '{n} point', '{n} points') });
                         if (fn) lines.push({ i: i, text: tr('Best fit {fit}', { fit: fitText(fn.fit) }) });
                         return;
                     }
@@ -3768,7 +3879,7 @@
                         lines.push({ i: i, text: CalcEngine.named(graphInputs[i].value) ? graphInputs[i].value.trim() :
                             'y = ' + graphInputs[i].value.trim().replace(/^y\s*=\s*/i, '') });
                     }
-                    if (graphRels[i] || graphPlanes[i]) lines.push({ i: i, text: graphInputs[i].value.trim() });
+                    if (graphRels[i] || graphPlanes[i] || !graphOff[i] && CalcEngine.valued(graphInputs[i].value, engine.comma, graphVars, {})) lines.push({ i: i, text: graphInputs[i].value.trim() });
                     if (fn && graphDiff[i]) lines.push({ i: i, text: 'y′ of ' + graphInputs[i].value.trim(), dashed: true });
                 });
                 if (!lines.length) return;
@@ -3780,7 +3891,7 @@
                 }
                 if (graphLetters.length) { // and the values of its letters, without a color
                     lines.push({
-                        text: graphLetters.map(function (k) { return k + ' = ' + sliderText(graphVars[k], sliderStep(graphRange[k])); }).join(',  ')
+                        text: graphLetters.map(function (k) { return k + ' = ' + sliderText(k); }).join(',  ')
                     });
                 }
                 // a light box over the plot, lifted off it a little, so it reads apart from the curves
@@ -4024,6 +4135,7 @@
                     if (graphRange[k]) p[k] = [graphVars[k], graphRange[k][0], graphRange[k][1]];
                     return p;
                 }, {});
+                graphLetters.forEach(function (k) { if (graphLoop[k]) (g.loop = g.loop || {})[k] = graphLoop[k]; }); // those that play round
                 Object.keys(GRAPH_LOOK).forEach(function (k) { if (graphLook[k] !== GRAPH_LOOK[k]) look[k] = graphLook[k]; });
                 if (Object.keys(look).length) g.look = look;
                 bytes = new TextEncoder().encode(JSON.stringify(g));
@@ -4044,7 +4156,7 @@
                 }
                 if (!g || !Array.isArray(g.f) || !g.f.every(function (t) { return typeof t === 'string'; })) return null;
                 return {
-                    f: g.f.map(function (t) { return t.slice(0, 2000); }), c: g.c, view: g.view || null, off: g.off, d: g.d, p: g.p, s: g.s,
+                    f: g.f.map(function (t) { return t.slice(0, 2000); }), c: g.c, view: g.view || null, off: g.off, d: g.d, p: g.p, s: g.s, loop: g.loop,
                     look: Object.assign({}, GRAPH_LOOK, g.look && typeof g.look === 'object' ? g.look : {}), u: [0, 1, 2].indexOf(g.u) > -1 ? g.u : deg
                 };
             }

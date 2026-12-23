@@ -592,6 +592,42 @@ dels.forEach(function (c) {
     check(Engine.graph('asec x', false, {}).letters.join() === 'a' && Engine.graph('arc x', false, {}).letters.join() === 'a,r,c' &&
         Math.abs(Engine.graph('asec x', false, { a: 2 }).at(0.5, 0) - 2 / Math.cos(0.5)) < 1e-15,
         'graphed: asec x still a × sec x, its a a slider, as arc x is a × r × c × x');
+    (function () { // what Desmos has as well: more functions, polar equations and regions, shapes, letters given a value
+        var vars = { a: 2 };
+        [['sech(x)', 1, 1 / Math.cosh(1)], ['csch x', 1, 1 / Math.sinh(1)], ['coth(x)', 1, 1 / Math.tanh(1)], ['cbrt(x)', -8, -2], ['gamma(x)', 5, 24],
+            ['erf(x)', 1, 0.8427007929497149], ['erf(x)', -2, -0.9953222650189527], ['nthroot(x, 4)', 16, 2], ['hypot(x, 3)', 4, 5], ['normalpdf(x)', 0, 0.3989422804014327],
+            ['normaldist(1, 2)', 1, 0.19947114020071635], ['normalcdf(x, 0, 1)', 1.96, 0.9750021048517795], ['round(x, 2)', 3.14159, 3.14], ['round(x/2) + 1', 5, 4]].forEach(function (c) {
+            var f = Engine.graph(c[0], false, vars, {});
+            check(f && !f.letters.length && Math.abs(f.at(c[1], 0) - c[2]) < 1e-9, 'graphed: ' + c[0] + ' at ' + c[1], f && f.at(c[1], 0));
+        });
+        [['r < 2', 1, 1, true], ['r < 2', 2, 1, false], ['1 < r < 3', 2, 0, true], ['r^2 = 4cos(2θ)', 2, 0, true], ['θ = π/4', -3, -3, true], ['r < 3 {0 < θ < π/2}', 1, 1, true],
+            ['r < 3 {0 < θ < π/2}', 1, -1, false]].forEach(function (c) {
+            var r = Engine.polarRelation(c[0], false, vars, {});
+            check(r && Engine.holds(r, c[1], c[2], 0) === c[3], 'graphed: ' + c[0] + ' at ' + c[1] + ', ' + c[2]);
+        });
+        check(!Engine.polarRelation('t < 2', false, vars, {}) && !Engine.relation('r < 2', false, vars, {}), 'graphed: t < 2 is not polar, nor r < 2 one of x and y');
+        check(Engine.plane('r = 1 + cos(θ) {0 < θ < π}', false, vars, {}).range(0).join() === '0,' + Math.PI && Engine.plane('(t, t^2) {-2<=t<=2}', false, vars, {}).range(0).join() === '-2,2',
+            'graphed: the range of a curve of a parameter as an inequality');
+        check(Engine.shape('polygon((0,0),(3,0),(0,a))', false, vars, {})[2].y === 2 && !Engine.shape('polygon((0,0),(1,1))', false, vars, {}) && Engine.relation('circle((0,0),2)', false, vars, {}).at(0, 2, 0) === 0,
+            'graphed: a polygon of three points or more, and a circle');
+        check(Engine.shape('histogram([1,2,2,3.5])', false, vars, {}).map(function (q) { return q.x + ' ' + q.y; }).join() === '1.5 1,2.5 2,3.5 1' &&
+            Engine.shape('boxplot([1,2,3,4,10])', false, vars, {}).map(function (q) { return q.x; }).join() === '1,1.5,3,7,10', 'graphed: a histogram and a box plot of a list');
+        check(Engine.points('([1...3],[1...3]^2)', false, vars, {}).map(function (q) { return q.y; }).join() === '1,4,9', 'graphed: points of lists');
+        check(Engine.valued('b = 2a + 1', false, vars, {}).at(0, 0) === 5 && !Engine.valued('a = a + 1', false, vars, {}) && !Engine.valued('a = x', false, vars, {}) && !Engine.valued('r = 2', false, vars, {}),
+            'graphed: a letter given its value, not of itself or x');
+        check(!Engine.relation('circle((0,0),2)+1', false, vars, {}) && !!Engine.relation('circle((0,0),2) {y > 0}', false, vars, {}), 'graphed: a circle with more after it is none, but for braces');
+        check(Engine.points('(1,2),([3,4],5)', false, vars, {}).map(function (q) { return q.x; }).join() === '1,3,4', 'graphed: a point beside points of a list is there once');
+        (function (t, began) {
+            check(!!Engine.graph(t, false, {}) && Date.now() - began < 1000, 'graphed: round in round forty times over is read at once');
+        })('round('.repeat(40) + 'x' + ')'.repeat(40), Date.now());
+        (function (view) { // a jump is no line of an equation: of floor x at 1, of θ along the x axis on the right
+            function onLine(rel, x, y) {
+                return Engine.contour(rel, view, 0).parts[0].lines.some(function (l) { return Math.hypot((l[0][0] + l[1][0]) / 2 - (x + 4) * 50, (l[0][1] + l[1][1]) / 2 - (4 - y) * 50) < 4; });
+            }
+            var steps = Engine.relation('y^1 = floor(x)', false, {}, {}), spiral = Engine.polarRelation('r^2 = θ', false, {}, {});
+            check(onLine(steps, 1.5, 1) && !onLine(steps, 1, 0.5) && onLine(spiral, 0, Math.sqrt(Math.PI / 2)) && !onLine(spiral, 1.5, 0), 'graphed: no line where an equation jumps past 0');
+        })({ x0: -4, x1: 4, y0: -4, y1: 4, w: 400, h: 400 });
+    })();
     check(Math.abs(Engine.graph('sin^2 x + cos^2 x', false, {}).at(0.7, 0) - 1) < 1e-15 && Math.abs(Engine.graph('sin²x', false, {}).at(0.7, 0) - Math.sin(0.7) * Math.sin(0.7)) < 1e-15 &&
         Math.abs(Engine.graph('cos^3 2x', false, {}).at(0.4, 0) - Math.pow(Math.cos(0.8), 3)) < 1e-15 && Math.abs(Engine.graph('tan^-1 x', false, {}).at(1, 0) - Math.PI / 4) < 1e-15,
         'graphed: sin^2 x and sin²x as (sin x)², as Desmos; tan^-1 x still arctan');

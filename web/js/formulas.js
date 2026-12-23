@@ -1605,7 +1605,8 @@
                 { t: 'Limaçon', f: ['r = 1 + 2cos(θ)'], d: 'A loop within a loop.' },
                 { t: 'Spiral', f: ['r = θ/2 {0, 6π}'], d: 'Going out as it goes round, three times.', rad: true },
                 { t: 'Lemniscate', f: ['r = sqrt(16cos(2θ))'], d: 'A figure of eight, where cos 2θ is 0 or more.' },
-                { t: 'Butterfly', f: ['r = e^(sin θ) - 2cos(4θ)'], d: 'Wings drawn by one curve of θ.' }
+                { t: 'Butterfly', f: ['r = e^(sin θ) - 2cos(4θ)'], d: 'Wings drawn by one curve of θ.' },
+                { t: 'Polar region', f: ['r < 2 + 2cos(θ)', 'r^2 = 16cos(2θ)', 'θ = π/4'], d: 'An inequality of r and θ is shaded; an equation can have r², or θ alone for a line.', rad: true }
             ]
         },
         {
@@ -1663,7 +1664,12 @@
                 { t: 'Thrown up', f: ['(0, 0), (1, 4.2), (2, 6.1), (3, 6.3), (4, 3.9), (5, 0.2)'], d: 'Heights of a ball, with the parabola nearest them.', fit: 'quad' },
                 { t: 'Doubling', f: ['(0, 1), (1, 1.9), (2, 4.2), (3, 7.8), (4, 16.5)'], d: 'Growth, with the exponential nearest it.', fit: 'exp', v: [-1, 6, -2, 18] },
                 { t: 'Named points', f: ['A = (-3, -2)', 'B = (4, -1)', 'C = (1, 4)'], d: 'A capital letter and = before a point name it, its name beside it. Drag one: it keeps it.',
-                    v: [-6, 7, -4, 6] }
+                    v: [-6, 7, -4, 6] },
+                { t: 'Shapes', f: ['polygon((-6, -4), (-1, -4), (-3, 1))', 'segment((-6, 3), (-1, 5))', 'vector((0, 0), (4, 3))', 'circle((5, -3), 2)'],
+                    d: 'A polygon, a segment, a vector and a circle, each typed by its points. Drag a corner to move it.' },
+                { t: 'Histogram and box plot', f: ['histogram([1, 2, 2, 3, 3, 3, 4, 4, 5, 7])', 'boxplot([1, 2, 2, 3, 3, 3, 4, 4, 5, 7])'],
+                    d: 'How many of the numbers are in each bar, and their quartiles. A number after the list sets how wide the bars are.', v: [-1, 9, -1, 5] },
+                { t: 'Values of letters', f: ['a = 2', 'b = a/2 + 1', 'a sin(b x)'], d: 'A box can give a letter its value, even from another letter: change a and b follows.', rad: true }
             ]
         },
         {
