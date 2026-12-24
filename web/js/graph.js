@@ -3710,8 +3710,8 @@
                     (p.area ? ['a', 'b', 's'].concat(p.z > Math.abs(p.s) * (1 + 1e-9) ? 'z' : []) : seq ? ['u', 'y'] : p.u !== undefined ? ['u', 'x', 'y', 'm'] : ['x', 'y', 'm']).map(function (k) {
                         if (k === 'm' && !isFinite(p.m)) return '';
                         if (k === 's' && !isFinite(p.s)) return '<div class="calc-graph-pop-none">' + tr('Area') + ' = ' + tr('none') + '</div>';
-                        return '<div class="calc-graph-pop-row" data-put="' + k + '"><span>' + (seq ? (k === 'u' ? '<i>n</i>' : '<i>' + seq.name + '</i>(<i>n</i>)') :
-                            k === 'u' && graphPlanes[p.i] && graphPlanes[p.i].kind === 'polar' ? 'θ' : GRAPH_AXES[k] ? GRAPH_AXES[k] : tr(GRAPH_ROWS[k], { x: areaAlong(p) })) + ' = ' +
+                        return '<div class="calc-graph-pop-row" data-put="' + k + '"><span><span class="calc-graph-pop-of">' + (seq ? (k === 'u' ? '<i>n</i>' : '<i>' + seq.name + '</i>(<i>n</i>)') :
+                            k === 'u' && graphPlanes[p.i] && graphPlanes[p.i].kind === 'polar' ? 'θ' : GRAPH_AXES[k] ? GRAPH_AXES[k] : tr(GRAPH_ROWS[k], { x: areaAlong(p) })) + ' = </span>' +
                             (k === 'a' || k === 'b' ? '<input class="calc-graph-pop-end" data-end="' + k + '" value="' + endValue(p, k) +
                                 '" aria-label="' + tr(GRAPH_ROWS[k], { x: p.polar ? 'θ' : 'x' }) + '">' : graphValue(k === 'u' ? { u: ownPlace(p) } : p, k)) + '</span>' + (isFinite(p[k]) || k === 'u' ? insertIcon() : '') + '</div>';
                     }).join('');

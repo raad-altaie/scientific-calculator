@@ -659,7 +659,9 @@
             worksheet: 'clipboard', heat: 'flame', decay: 'decay', molarity: 'flask', dilution: 'dropper',
             colligative: 'thermometer', ph: 'strip', weak: 'equilibrium', buffer: 'beaker', soluble: 'crystals', ion: 'ion',
             names: 'naming', oxidation: 'plusminus', gas: 'piston', gases: 'gasbox', dalton: 'gasmix', wet: 'overwater',
-            gasvol: 'balloon', effusion: 'effusion', air: 'mountain', sound: 'speaker'
+            gasvol: 'balloon', effusion: 'effusion', air: 'mountain', sound: 'speaker',
+            rate: 'falling', arrhenius: 'energyhill', equilibrium: 'equilibrium', cell: 'battery', electrolysis: 'bolt',
+            titration: 'sigmoid'
         },
         // the formulas with no card of a panel, by name
         formulas: {
@@ -693,7 +695,16 @@
             'Escape velocity': 'rocket', 'Orbital speed': 'orbit', 'Schwarzschild radius': 'blackhole', 'Electric power': 'power',
             'Power in a resistance': 'resistor', 'Capacitors in series': 'capacitor', 'Resonant frequency': 'resonance',
             'Population growth, exponential': 'growth', 'SA:V of a sphere': 'sphere', 'Jukes–Cantor distance': 'align',
-            'Herd immunity': 'family'
+            'Herd immunity': 'family',
+            Discriminant: 'parabola', 'Vertex of a parabola': 'extrema', 'Term of an arithmetic sequence': 'stairs',
+            'Term of a geometric sequence': 'growth', 'Infinite geometric series': 'sigma', Combinations: 'urn', Permutations: 'dice',
+            'Area of a parallelogram': 'shapes', 'Area of a regular polygon': 'polygon', 'Volume of a box': 'cube',
+            'Surface of a box': 'cube', 'Surface of a cone': 'cone', 'Volume of a cone frustum': 'cone', Friction: 'incline',
+            Impulse: 'collision', 'Poiseuille\'s law': 'pipe', 'Double-slit fringes': 'slits', 'Inverse-square law': 'sun',
+            'Wire resistance': 'wire', 'Faraday\'s law': 'coil', 'Margin of error': 'errorbars', 'Sample size': 'pile',
+            't statistic': 'student', 'Coefficient of variation': 'bell2', 'Normal density': 'bellat',
+            'Binomial probability': 'binomial', 'Bayes\' theorem': 'tree', 'Profit margin': 'percent', Markup: 'tag',
+            'Return on investment': 'rising'
         },
         // the constants, by name
         constants: {

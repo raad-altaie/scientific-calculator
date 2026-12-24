@@ -1861,12 +1861,115 @@
         return lines;
     }
 
+    // ---------------- titration, equilibrium, cells ---------------- //
+
+    // The pH of va of an acid or a base of ca mol/L with v of a strong titrant of cb in it, volumes in one unit, at 25 °C:
+    // K its Ka or Kb, Infinity of a strong one. By the balance of charge, not the usual approximations
+    function titrationPH(base, ca, va, cb, K, v) {
+        var a = ca * va / (va + v), b = cb * v / (va + v), lo = -17, hi = 3, i, mid, h;
+        for (i = 0; i < 100; i++) { // of an acid, log [H⁺]; of a base the same of [OH⁻]
+            mid = (lo + hi) / 2;
+            h = Math.pow(10, mid);
+            if (h + b - 1e-14 / h - (K === Infinity ? a : a * K / (K + h)) > 0) hi = mid;
+            else lo = mid;
+        }
+        return base ? 14 + mid : -mid;
+    }
+
+    // the indicator that changes colour nearest a pH: [its name, from, to]
+    var INDICATORS = [['Methyl orange', 3.1, 4.4], ['Methyl red', 4.4, 6.2], ['Bromothymol blue', 6, 7.6], ['Phenolphthalein', 8.2, 10]];
+    function indicatorFor(ph) {
+        return INDICATORS.slice().sort(function (a, b) { return Math.abs((a[1] + a[2]) / 2 - ph) - Math.abs((b[1] + b[2]) / 2 - ph); })[0];
+    }
+
+    // An equilibrium of a balanced equation (balance), its K and what there is of each at first, [{ t, v }] in mol/L or atm;
+    // solids and liquids, marked (s) and (l), are left out. { rows: [{ t, k, side, c0, c }], Q, x how far it goes to the
+    // right } or { error }
+    function equilibrium(b, K, given) {
+        var pure = b.left.concat(b.right).filter(function (s) { return /\((s|l)\)\s*$/i.test(s.t); }),
+            rows = b.left.concat(b.right).filter(function (s) { return pure.indexOf(s) < 0; }).map(function (s) {
+                return { t: s.t, k: s.k, side: s.side, nu: -s.side * s.k, c0: 0 };
+            }), i, who, lo = -Infinity, hi = Infinity, half, lnK = Math.log(K), at, end, dir, a, z, mid, top;
+        for (i = 0; i < given.length; i++) {
+            who = rows.filter(function (r) { return sameFormula(r.t, given[i].t); })[0];
+            if (who) who.c0 = given[i].v;
+            else if (!pure.some(function (s) { return sameFormula(s.t, given[i].t); })) return { error: 'not in', t: given[i].t };
+        }
+        if (!rows.length) return { error: 'nothing' };
+        rows.forEach(function (r) { // as far as it can go each way, till one runs out
+            if (r.nu > 0) lo = Math.max(lo, -r.c0 / r.nu);
+            else hi = Math.min(hi, -r.c0 / r.nu);
+        });
+        if (!isFinite(lo) && !isFinite(hi) || !(hi - lo > 0)) return { error: 'nothing' };
+        // one side all solid, enough of it: as far that way as the equilibrium needs
+        function past(x) { return rows.reduce(function (s, r) { return s + r.nu * Math.log(r.c0 + r.nu * x); }, 0) - lnK; }
+        for (i = 1; !isFinite(hi) && i < 1e300; i *= 2) if (past(lo + i) > 0) hi = lo + i;
+        for (i = 1; !isFinite(lo) && i < 1e300; i *= 2) if (past(hi - i) < 0) lo = hi - i;
+        if (!isFinite(hi - lo)) return { error: 'nothing' };
+        // ln Q − ln K with it y from an end, what runs out there 0 to begin with, so the little left of it keeps its digits
+        function gap(y) {
+            return rows.reduce(function (s, r) { return s + r.nu * Math.log(conc(r, y)); }, 0) - lnK;
+        }
+        function conc(r, y) {
+            var c = r.c0 + r.nu * end;
+            if (Math.abs(c) < 1e-13 * Math.max(r.c0, Math.abs(r.nu * end))) c = 0;
+            return c + r.nu * dir * y;
+        }
+        half = (hi - lo) / 2;
+        end = lo;
+        dir = 1;
+        if (gap(half) < 0) { // past the middle: from the other end
+            end = hi;
+            dir = -1;
+        }
+        a = -700;
+        z = top = Math.log(half);
+        for (i = 0; i < 200; i++) {
+            mid = (a + z) / 2;
+            if ((gap(Math.exp(mid)) > 0) === (dir > 0)) z = mid;
+            else a = mid;
+        }
+        at = Math.exp(Math.min(mid, top));
+        rows.forEach(function (r) { r.c = conc(r, at); });
+        return {
+            rows: rows, x: end + dir * at,
+            Q: rows.reduce(function (q, r) { return q * Math.pow(r.c0, r.nu); }, 1)
+        };
+    }
+
+    // Half-cells, by their standard potentials at 25 °C, V: [oxidized, reduced, electrons, E°, which of them is the ion, how many of it]
+    var COUPLES = [
+        ['Li^+', 'Li', 1, -3.04, 0, 1], ['K^+', 'K', 1, -2.931, 0, 1], ['Ca^2+', 'Ca', 2, -2.868, 0, 1], ['Na^+', 'Na', 1, -2.71, 0, 1],
+        ['Mg^2+', 'Mg', 2, -2.372, 0, 1], ['Al^3+', 'Al', 3, -1.662, 0, 1], ['Mn^2+', 'Mn', 2, -1.185, 0, 1], ['Zn^2+', 'Zn', 2, -0.7618, 0, 1],
+        ['Cr^3+', 'Cr', 3, -0.744, 0, 1], ['Fe^2+', 'Fe', 2, -0.447, 0, 1], ['Cd^2+', 'Cd', 2, -0.403, 0, 1], ['Co^2+', 'Co', 2, -0.28, 0, 1],
+        ['Ni^2+', 'Ni', 2, -0.257, 0, 1], ['Sn^2+', 'Sn', 2, -0.1375, 0, 1], ['Pb^2+', 'Pb', 2, -0.1262, 0, 1], ['H^+', 'H2', 2, 0, 0, 2],
+        ['Cu^2+', 'Cu', 2, 0.3419, 0, 1], ['I2', 'I^-', 2, 0.5355, 1, 2], ['Ag^+', 'Ag', 1, 0.7996, 0, 1], ['Hg^2+', 'Hg', 2, 0.851, 0, 1],
+        ['Br2', 'Br^-', 2, 1.0873, 1, 2], ['Cl2', 'Cl^-', 2, 1.35827, 1, 2], ['Au^3+', 'Au', 3, 1.498, 0, 1], ['F2', 'F^-', 2, 2.866, 1, 2]
+    ].map(function (c) { return { ox: c[0], red: c[1], n: c[2], E: c[3], ion: c[c[4]], reduced: !!c[4], count: c[5] }; });
+
+    // A cell of two half-cells, a and b of COUPLES, their ions of ca and cb mol/L, at T kelvin: the one of the higher
+    // potential the cathode. { cathode, anode, n, E0, E, Q, G in kJ/mol, lnK, equation (balance) or null of two the same }
+    function cell(a, b, ca, cb, T) {
+        var RT = 8.314462618 * T, F = 96485.33212, eq,
+            half = function (c, conc) {
+                var lnQ = (c.reduced ? 1 : -1) * c.count * Math.log(conc); // of ox + n e⁻ → red
+                return { c: c, conc: conc, lnQ: lnQ, E: c.E - RT / (c.n * F) * lnQ };
+            },
+            p = half(a, ca), q = half(b, cb), cat = p.E >= q.E ? p : q, an = cat === p ? q : p, n = a.n * b.n / Number(gcd(BigInt(a.n), BigInt(b.n)));
+        eq = a === b ? null : balance(cat.c.ox + ' + ' + an.c.red + ' = ' + cat.c.red + ' + ' + an.c.ox);
+        return {
+            cathode: cat, anode: an, n: n, E0: cat.c.E - an.c.E, E: cat.E - an.E, Q: Math.exp(n / cat.c.n * cat.lnQ - n / an.c.n * an.lnQ),
+            G: -n * F * (cat.E - an.E) / 1000, lnK: n * F * (cat.c.E - an.c.E) / RT, equation: eq && !eq.error ? eq : null
+        };
+    }
+
     root.CalcChem = {
         elements: elements, bySymbol: bySymbol, categories: CATEGORIES, avogadro: AVOGADRO,
         parse: parse, molarMass: molarMass, html: html, plain: plain,
         balance: balance, amounts: amounts, readAmounts: readAmounts, empirical: empirical, solubility: solubility, solubilityTable: solubilityTable, ions: ions, findIon: findIon,
         oxidation: oxidation, names: names, particles: particles, spectrum: spectrum,
-        readGases: readGases, waterVapour: waterVapour, waterBoils: waterBoils, isGas: isGas, gasOf: gasOf, gasesNear: gasesNear
+        readGases: readGases, waterVapour: waterVapour, waterBoils: waterBoils, isGas: isGas, gasOf: gasOf, gasesNear: gasesNear,
+        titrationPH: titrationPH, indicatorFor: indicatorFor, equilibrium: equilibrium, couples: COUPLES, cell: cell
     };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = root.CalcChem;

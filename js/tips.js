@@ -598,12 +598,12 @@
         },
         'chem tab reactions': {
             t: 'Reactions',
-            d: 'An equation balanced, with its kind and what it oxidizes and reduces; the amounts of a reaction, its limiting reactant and percent yield; a worksheet; heat, q = mcΔT; and half-life.',
+            d: 'An equation balanced, with its kind and what it oxidizes and reduces; the amounts of a reaction, its limiting reactant and percent yield; a worksheet; heat, q = mcΔT; and half-life. Also reaction rates, equilibrium, cells and electrolysis.',
             k: ''
         },
         'chem tab solutions': {
             t: 'Solutions',
-            d: 'Molarity, dilution, the freezing and boiling point of a solution, pH, pOH, [H⁺] and [OH⁻], weak acids and bases, buffers, and what dissolves in water.',
+            d: 'Molarity, dilution, the freezing and boiling point of a solution, pH, pOH, [H⁺] and [OH⁻], weak acids and bases, buffers, and what dissolves in water. Also titration curves.',
             k: ''
         },
         'chem tab ions': {

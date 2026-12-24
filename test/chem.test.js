@@ -225,5 +225,29 @@ check(JSON.stringify(Chem.gasOf('Air')) === '{"M":28.965,"gamma":1.4,"air":true}
 check(Chem.gasesNear(32, 0.01).map(function (g) { return g.t; }).join() === 'O2,SiH4' && Chem.gasesNear(28, 0.01).map(function (g) { return g.t; }).join() === 'CO,N2,C2H4' &&
     Chem.gasesNear(29, 0.01)[0].t === 'air' && !Chem.gasesNear(500, 0.03).length, 'gasesNear: the nearest first', JSON.stringify(Chem.gasesNear(28, 0.01)));
 
+// titrations, 0.1 mol/L with 0.1 mol/L: before, half way, at the equivalence point
+check(near(Chem.titrationPH(false, 0.1, 25, 0.1, Infinity, 0), 1) && near(Chem.titrationPH(false, 0.1, 25, 0.1, Infinity, 25), 7), 'a strong acid: pH 1, then 7');
+check(near(Chem.titrationPH(false, 0.1, 25, 0.1, 1.8e-5, 12.5), 4.745) && near(Chem.titrationPH(false, 0.1, 25, 0.1, 1.8e-5, 25), 8.722), 'acetic acid: pKa half way, 8.72 at its end');
+check(near(Chem.titrationPH(true, 0.1, 25, 0.1, 1.8e-5, 25), 5.278) && Chem.indicatorFor(8.72)[0] === 'Phenolphthalein' && Chem.indicatorFor(5.28)[0] === 'Methyl red', 'ammonia, and the indicators');
+
+// equilibria: each settles where Q is K
+[['H2 + I2 = HI', 50, [['H2', 1], ['I2', 1]], [0.22048, 0.22048, 1.55904]], ['N2O4 = NO2', 0.0046, [['N2O4', 0.1]], [0.089836, 0.020328]],
+    ['AgCl(s) = Ag^+ + Cl^-', 1.8e-10, [], [1.34164e-5, 1.34164e-5]], ['CaCO3(s) = CaO(s) + CO2', 0.02, [], [0.02]]].forEach(function (c) {
+    var r = Chem.equilibrium(Chem.balance(c[0]), c[1], c[2].map(function (g) { return { t: g[0], v: g[1] }; }));
+    check(!r.error && r.rows.every(function (x, i) { return near(x.c / c[3][i], 1); }), 'equilibrium of ' + c[0], JSON.stringify(r));
+});
+check(!Chem.equilibrium(Chem.balance('AgCl(s) = Ag^+ + Cl^-'), 1.8e-10, [{ t: 'AgCl', v: 1 }]).error, 'an amount of a solid: left out, not an error');
+check(Chem.equilibrium(Chem.balance('H2 + I2 = HI'), 50, []).error === 'nothing', 'equilibrium of nothing');
+
+// cells: Daniell's, by Nernst, of concentration alone; and every two half-cells make a reaction that balances
+(function () {
+    var of = function (red) { return Chem.couples.filter(function (c) { return c.red === red; })[0]; }, c = Chem.cell(of('Zn'), of('Cu'), 1, 1, 298.15);
+    check(c.cathode.c.red === 'Cu' && c.n === 2 && near(c.E, 1.1037) && near(c.G, -212.98, 0.01), 'zinc and copper', c.E);
+    check(near(Chem.cell(of('Zn'), of('Cu'), 0.1, 0.01, 298.15).E, 1.07412) && near(Chem.cell(of('Cu'), of('Cu'), 1, 0.01, 298.15).E, 0.05916), 'by Nernst');
+    Chem.couples.forEach(function (a, i) {
+        Chem.couples.slice(i + 1).forEach(function (b) { check(!!Chem.cell(a, b, 1, 1, 298.15).equation, 'the cell of ' + a.red + ' and ' + b.red); });
+    });
+})();
+
 console.log(failures ? failures + ' of ' + checks + ' checks failed' : 'all ' + checks + ' checks passed');
 process.exit(failures ? 1 : 0);

@@ -7,7 +7,8 @@
 // letters it takes in radians, turned into them from degrees while Deg is in use.
 // no: why values can give no answer, said in place of the calculator's Error; before it, the
 // letters that cannot be 0 (zero), must be above 0 (pos) or cannot be below 0 (neg) are checked;
-// a letter with its own words is [letter, what to say].
+// a letter with its own words is [letter, what to say]. ok: of its values by letter, whether they can be, where
+// the calculator would give a number of those that cannot; no says it.
 // A constant: s its symbol, t its name, v its value, u its unit, d a note.
 // Constants of physics: CODATA 2022 (physics.nist.gov/constants)
 (function (root) {
@@ -87,6 +88,57 @@
                     d: 'An amount that grows by the same percent each period.',
                     v: [['N0', 'N<sub>0</sub>', 'starting amount'], ['r', 'r', 'growth per period, in %'], ['t', 't', 'periods']],
                     x: '{N0}*(1+{r}/100)^{t}', ex: [[100, 10, 2], 121]
+                },
+                {
+                    t: 'Discriminant', f: 'D = b<sup>2</sup> − 4ac',
+                    d: 'Above 0, ax<sup>2</sup> + bx + c = 0 has two real roots; 0, one; below 0, none.',
+                    v: [['a', 'a', 'x² coefficient'], ['b', 'b', 'x coefficient'], ['c', 'c', 'constant']],
+                    x: '{b}²-4*{a}*{c}', ex: [[1, -3, -4], 25]
+                },
+                {
+                    t: 'Vertex of a parabola', f: 'x = {{−b|2a}}',
+                    d: 'Where y = ax<sup>2</sup> + bx + c turns, its highest or lowest point.',
+                    v: [['a', 'a', 'x² coefficient'], ['b', 'b', 'x coefficient']],
+                    x: '-{b}/(2*{a})', ex: [[2, -8], 2],
+                    zero: ['a']
+                },
+                {
+                    t: 'Term of an arithmetic sequence', f: 'a<sub>n</sub> = a<sub>1</sub> + (n − 1)d',
+                    d: 'The n-th number of a sequence that grows by the same step.',
+                    v: [['a', 'a<sub>1</sub>', 'first term'], ['n', 'n', 'number of the term'], ['d', 'd', 'step']],
+                    x: '{a}+({n}-1)*{d}', ex: [[3, 10, 4], 39]
+                },
+                {
+                    t: 'Term of a geometric sequence', f: 'a<sub>n</sub> = a<sub>1</sub>r<sup>n − 1</sup>',
+                    d: 'The n-th number of a sequence multiplied by the same factor each time.',
+                    v: [['a', 'a<sub>1</sub>', 'first term'], ['r', 'r', 'factor'], ['n', 'n', 'number of the term']],
+                    x: '{a}*({r})^({n}-1)', ex: [[3, 2, 8], 384]
+                },
+                {
+                    t: 'Infinite geometric series', f: 'S = {{a<sub>1</sub>|1 − r}}',
+                    d: 'The sum of all the terms without end, of a factor r between −1 and 1.',
+                    v: [['a', 'a<sub>1</sub>', 'first term'], ['r', 'r', 'factor']],
+                    x: '{a}/(1-{r})', ex: [[1, 0.5], 2],
+                    ok: function (v) { return v.r > -1 && v.r < 1; },
+                    no: 'No sum: the factor must be between −1 and 1.'
+                },
+                {
+                    t: 'Combinations', f: 'C = {{n!|k!(n − k)!}}',
+                    d: 'How many ways to choose k of n things, their order not counted.',
+                    v: [['n', 'n', 'things'], ['k', 'k', 'chosen']],
+                    x: '({n})nCr({k})', ex: [[10, 3], 120],
+                    neg: ['n', 'k'],
+                    ok: function (v) { return whole(v.n) && whole(v.k) && v.k <= v.n; },
+                    no: 'Whole numbers, with k no more than n.'
+                },
+                {
+                    t: 'Permutations', f: 'P = {{n!|(n − k)!}}',
+                    d: 'How many ways to choose k of n things, their order counted.',
+                    v: [['n', 'n', 'things'], ['k', 'k', 'chosen']],
+                    x: '({n})nPr({k})', ex: [[10, 3], 720],
+                    neg: ['n', 'k'],
+                    ok: function (v) { return whole(v.n) && whole(v.k) && v.k <= v.n; },
+                    no: 'Whole numbers, with k no more than n.'
                 }
             ]
         },
@@ -176,6 +228,45 @@
                     d: 'The length of a piece of a circle, θ the angle it spans.',
                     v: [['r', 'r', 'radius'], ['q', 'θ', 'angle it spans']],
                     x: '{r}*{q}', ex: [[2, 90], 3.141592654], deg: true, rad: ['q']
+                },
+                {
+                    t: 'Area of a parallelogram', f: 'A = bh',
+                    d: 'The base times the height straight up from it.',
+                    v: [['b', 'b', 'base'], ['h', 'h', 'height']],
+                    x: '{b}*{h}', ex: [[6, 4], 24]
+                },
+                {
+                    t: 'Area of a regular polygon', f: 'A = {{ns<sup>2</sup>|4 tan(π/n)}}',
+                    d: 'A shape of n equal sides, each of length s.',
+                    v: [['n', 'n', 'number of sides'], ['s', 's', 'side']],
+                    x: '{n}*{s}²*cot(pi/{n})/4', ex: [[6, 2], 10.392304845413264],
+                    pos: ['n'],
+                    ok: function (v) { return whole(v.n) && v.n >= 3; },
+                    no: 'A whole number of sides, 3 or more.'
+                },
+                {
+                    t: 'Volume of a box', f: 'V = lwh',
+                    d: 'How much a box holds.',
+                    v: [['l', 'l', 'length'], ['w', 'w', 'width'], ['h', 'h', 'height']],
+                    x: '{l}*{w}*{h}', ex: [[5, 4, 3], 60]
+                },
+                {
+                    t: 'Surface of a box', f: 'A = 2(lw + lh + wh)',
+                    d: 'All six sides of a box.',
+                    v: [['l', 'l', 'length'], ['w', 'w', 'width'], ['h', 'h', 'height']],
+                    x: '2*({l}*{w}+{l}*{h}+{w}*{h})', ex: [[5, 4, 3], 94]
+                },
+                {
+                    t: 'Surface of a cone', f: 'A = πr(r + [[r<sup>2</sup> + h<sup>2</sup>]])',
+                    d: 'The side of a cone and its base.',
+                    v: [['r', 'r', 'radius'], ['h', 'h', 'height']],
+                    x: 'pi*{r}*({r}+sqrt({r}²+{h}²))', ex: [[3, 4], 75.39822368615503]
+                },
+                {
+                    t: 'Volume of a cone frustum', f: 'V = {{πh|3}}(R<sup>2</sup> + Rr + r<sup>2</sup>)',
+                    d: 'A cone with its top cut off, as a bucket.',
+                    v: [['R', 'R', 'radius of the base'], ['r', 'r', 'radius of the top'], ['h', 'h', 'height']],
+                    x: 'pi*{h}/3*({R}²+{R}*{r}+{r}²)', ex: [[3, 2, 6], 119.38052083641213]
                 }
             ]
         },
@@ -391,6 +482,37 @@
                     d: 'The radius a mass would be a black hole within, in metres; G = 6.6743 × 10<sup>−11</sup>, c = 299,792,458 m/s.',
                     v: [['M', 'M', 'its mass (kg)']],
                     x: '2*6.6743E-11*{M}/299792458²', ex: [[1.98847e30], 2953.339382]
+                },
+                {
+                    t: 'Friction', u: 'N', f: 'F = μN',
+                    d: 'The force of friction on a thing that slides.',
+                    v: [['u', 'μ', 'coefficient of friction'], ['N', 'N', 'force pressing the surfaces (N)']],
+                    x: '{u}*{N}', ex: [[0.3, 50], 15]
+                },
+                {
+                    t: 'Torque', u: 'N·m', f: 'τ = Fr sin θ',
+                    d: 'How hard a force turns something, r from its axis.',
+                    v: [['F', 'F', 'force (N)'], ['r', 'r', 'distance (m)'], ['q', 'θ', 'angle between them']],
+                    x: '{F}*{r}*sin({q})', ex: [[50, 0.3, 90], 15], deg: true
+                },
+                {
+                    t: 'Impulse', u: 'N·s', f: 'J = Ft',
+                    d: 'A force for a time: the change of momentum it makes.',
+                    v: [['F', 'F', 'force (N)'], ['t', 't', 'time (s)']],
+                    x: '{F}*{t}', ex: [[200, 0.05], 10]
+                },
+                {
+                    t: 'Energy of a spring', u: 'J', f: 'E = {{1|2}}kx<sup>2</sup>',
+                    d: 'What a spring holds, stretched or pressed by x.',
+                    v: [['k', 'k', 'spring constant (N/m)'], ['x', 'x', 'stretch (m)']],
+                    x: '{k}*{x}²/2', ex: [[200, 0.1], 1]
+                },
+                {
+                    t: 'Period of a spring', u: 's', f: 'T = 2π[[{{m|k}}]]',
+                    d: 'The time of one swing of a mass on a spring.',
+                    v: [['m', 'm', 'mass (kg)'], ['k', 'k', 'spring constant (N/m)']],
+                    x: '2*pi*sqrt({m}/{k})', ex: [[0.5, 20], 0.9934588265796102],
+                    pos: ['k'], neg: ['m']
                 }
             ]
         },
@@ -474,6 +596,54 @@
                     d: 'The energy a nuclear reaction or a decay gives off, in MeV, of the masses before and after; 1 u is 931.49410372 MeV.',
                     v: [['a', 'm<sub>before</sub>', 'mass before (u)'], ['b', 'm<sub>after</sub>', 'mass after (u)']],
                     x: '({a}-{b})*931.49410372', ex: [[238.050788, 238.046203], 4.270900466]
+                },
+                {
+                    t: 'Stefan–Boltzmann law', u: 'W', f: 'P = εσAT<sup>4</sup>',
+                    d: 'The power a hot body shines; σ is 5.670 × 10<sup>−8</sup> W/(m<sup>2</sup>·K<sup>4</sup>).',
+                    v: [['e', 'ε', 'emissivity, 1 for black'], ['A', 'A', 'area (m²)'], ['T', 'T', 'temperature (K)']],
+                    x: '{e}*5.670374419e-8*{A}*{T}^4', ex: [[1, 2, 300], 918.600655878]
+                },
+                {
+                    t: 'Carnot efficiency', u: '%', f: 'η = (1 − {{T<sub>C</sub>|T<sub>H</sub>}}) × 100',
+                    d: 'The most of its heat any engine can turn into work.',
+                    v: [['c', 'T<sub>C</sub>', 'temperature of the cold side (K)'], ['h', 'T<sub>H</sub>', 'temperature of the hot side (K)']],
+                    x: '(1-{c}/{h})*100', ex: [[300, 800], 62.5],
+                    zero: ['h'],
+                    ok: function (v) { return v.c >= 0 && v.c < v.h; },
+                    no: 'The hot side must be hotter than the cold one.'
+                },
+                {
+                    t: 'Thermal expansion', u: 'm', f: 'ΔL = αL<sub>0</sub>ΔT',
+                    d: 'How much longer a thing gets as it warms.',
+                    v: [['a', 'α', 'expansion coefficient (1/K)'], ['L', 'L<sub>0</sub>', 'length (m)'], ['T', 'ΔT', 'temperature rise (K)']],
+                    x: '{a}*{L}*{T}', ex: [[1.2e-05, 100, 40], 0.048]
+                },
+                {
+                    t: 'Heat conduction', u: 'W', f: 'P = {{kAΔT|d}}',
+                    d: 'The heat that goes through a wall each second.',
+                    v: [['k', 'k', 'thermal conductivity (W/(m·K))'], ['A', 'A', 'area (m²)'], ['T', 'ΔT', 'temperature difference (K)'], ['d', 'd', 'thickness (m)']],
+                    x: '{k}*{A}*{T}/{d}', ex: [[0.8, 2, 20, 0.005], 6400],
+                    zero: ['d']
+                },
+                {
+                    t: 'Latent heat', u: 'J', f: 'Q = mL',
+                    d: 'The heat to melt or boil a mass: L of ice is 334000 J/kg, of boiling water 2256000.',
+                    v: [['m', 'm', 'mass (kg)'], ['L', 'L', 'latent heat (J/kg)']],
+                    x: '{m}*{L}', ex: [[0.5, 334000], 167000]
+                },
+                {
+                    t: 'Young\'s modulus', u: 'Pa', f: 'E = {{FL|AΔL}}',
+                    d: 'How stiff a material is, from how far a bar of it stretches.',
+                    v: [['F', 'F', 'force (N)'], ['L', 'L', 'length (m)'], ['A', 'A', 'area (m²)'], ['x', 'ΔL', 'stretch (m)']],
+                    x: '{F}*{L}/({A}*{x})', ex: [[1000, 2, 1e-06, 0.01], 200000000000],
+                    zero: ['A', 'x']
+                },
+                {
+                    t: 'Poiseuille\'s law', u: 'm³/s', f: 'Q = {{πr<sup>4</sup>ΔP|8μL}}',
+                    d: 'The smooth flow of a liquid through a pipe: twice as wide, 16 times as much.',
+                    v: [['r', 'r', 'radius (m)'], ['P', 'ΔP', 'pressure difference (Pa)'], ['u', 'μ', 'viscosity (Pa·s), 1.002e-3 for water'], ['L', 'L', 'length (m)']],
+                    x: 'pi*{r}^4*{P}/(8*{u}*{L})', ex: [[0.01, 100, 0.001, 2], 0.00019634954084936205],
+                    zero: ['u', 'L']
                 }
             ]
         },
@@ -562,6 +732,35 @@
                     v: [['l', 'λ', 'wavelength (nm)'], ['b', 'β', 'speed away, v/c']],
                     x: '{l}*sqrt((1+{b})/(1-{b}))', ex: [[656.3, 0.1], 725.56695],
                     no: 'β is from −1 to 1, slower than light.'
+                },
+                {
+                    t: 'de Broglie wavelength', u: 'm', f: 'λ = {{h|mv}}',
+                    d: 'The wavelength of a moving particle; h is Planck\'s constant.',
+                    v: [['m', 'm', 'mass (kg)'], ['v', 'v', 'speed (m/s)']],
+                    x: '6.62607015e-34/({m}*{v})', ex: [[9.109e-31, 1000000], 7.274201504007025e-10],
+                    zero: ['m', 'v']
+                },
+                {
+                    t: 'Double-slit fringes', u: 'm', f: 'Δy = {{λL|d}}',
+                    d: 'How far apart the bright lines of two slits are on a screen.',
+                    v: [['l', 'λ', 'wavelength (m)'], ['L', 'L', 'distance to the screen (m)'], ['d', 'd', 'distance between the slits (m)']],
+                    x: '{l}*{L}/{d}', ex: [[6.33e-07, 2, 0.00025], 0.005064],
+                    zero: ['d']
+                },
+                {
+                    t: 'Doppler effect', u: 'Hz', f: 'f′ = f {{v + v<sub>o</sub>|v − v<sub>s</sub>}}',
+                    d: 'The pitch heard as a source and a listener come together; a speed is below 0 going away.',
+                    v: [['f', 'f', 'frequency (Hz)'], ['v', 'v', 'speed of sound (m/s), 343 in air'], ['o', 'v<sub>o</sub>', 'speed of the listener (m/s)'], ['s', 'v<sub>s</sub>', 'speed of the source (m/s)']],
+                    x: '{f}*({v}+{o})/({v}-{s})', ex: [[440, 343, 0, 30], 482.17252396166134],
+                    ok: function (v) { return v.s < v.v && v.o > -v.v; },
+                    no: 'Each must be slower than sound.'
+                },
+                {
+                    t: 'Inverse-square law', u: 'W/m²', f: 'I = {{P|4πr<sup>2</sup>}}',
+                    d: 'How strong sound or light is, going out all ways, a distance from its source.',
+                    v: [['P', 'P', 'power (W)'], ['r', 'r', 'distance (m)']],
+                    x: '{P}/(4*pi*{r}²)', ex: [[100, 2], 1.9894367886486917],
+                    zero: ['r']
                 }
             ]
         },
@@ -657,6 +856,53 @@
                     d: 'The real power of three phases, in watts, in star or in delta.',
                     v: [['V', 'V', 'voltage between lines (V)'], ['I', 'I', 'current in a line (A)'], ['p', 'cos φ', 'power factor, 1 for a heater']],
                     x: 'sqrt(3)*{V}*{I}*{p}', ex: [[400, 16, 0.85], 9422.356393]
+                },
+                {
+                    t: 'Voltage divider', u: 'V', f: 'V<sub>out</sub> = V<sub>in</sub>{{R<sub>2</sub>|R<sub>1</sub> + R<sub>2</sub>}}',
+                    d: 'The voltage across the second of two resistors in series.',
+                    v: [['V', 'V<sub>in</sub>', 'voltage (V)'], ['a', 'R<sub>1</sub>', 'resistance (Ω)'], ['b', 'R<sub>2</sub>', 'resistance (Ω)']],
+                    x: '{V}*{b}/({a}+{b})', ex: [[12, 1000, 2000], 8]
+                },
+                {
+                    t: 'LED resistor', u: 'Ω', f: 'R = {{V<sub>s</sub> − V<sub>f</sub>|I}}',
+                    d: 'The resistor that keeps an LED at its current.',
+                    v: [['V', 'V<sub>s</sub>', 'voltage (V)'], ['f', 'V<sub>f</sub>', 'voltage of the LED (V)'], ['I', 'I', 'current (A)']],
+                    x: '({V}-{f})/{I}', ex: [[5, 2, 0.02], 150],
+                    zero: ['I']
+                },
+                {
+                    t: 'Wire resistance', u: 'Ω', f: 'R = {{ρL|A}}',
+                    d: 'The resistance of a wire: ρ of copper is 1.68 × 10<sup>−8</sup> Ω·m.',
+                    v: [['p', 'ρ', 'resistivity (Ω·m)'], ['L', 'L', 'length (m)'], ['A', 'A', 'area (m²)']],
+                    x: '{p}*{L}/{A}', ex: [[1.68e-08, 10, 1e-06], 0.168],
+                    zero: ['A']
+                },
+                {
+                    t: 'Parallel plates', u: 'F', f: 'C = ε<sub>0</sub>ε<sub>r</sub>{{A|d}}',
+                    d: 'The capacitance of two plates; ε<sub>r</sub> is of what is between them.',
+                    v: [['e', 'ε<sub>r</sub>', 'relative permittivity, 1 for air'], ['A', 'A', 'area (m²)'], ['d', 'd', 'distance (m)']],
+                    x: '8.8541878188e-12*{e}*{A}/{d}', ex: [[1, 0.01, 0.001], 8.8541878188e-11],
+                    zero: ['d']
+                },
+                {
+                    t: 'Transformer', u: 'V', f: 'V<sub>s</sub> = V<sub>p</sub>{{N<sub>s</sub>|N<sub>p</sub>}}',
+                    d: 'The voltage out of a transformer, by the turns of its two coils.',
+                    v: [['V', 'V<sub>p</sub>', 'voltage (V)'], ['s', 'N<sub>s</sub>', 'turns of the second coil'], ['p', 'N<sub>p</sub>', 'turns of the first coil']],
+                    x: '{V}*{s}/{p}', ex: [[230, 50, 1000], 11.5],
+                    zero: ['p']
+                },
+                {
+                    t: 'Magnetic force', u: 'N', f: 'F = qvB sin θ',
+                    d: 'The force of a magnetic field on a moving charge.',
+                    v: [['q', 'q', 'charge (C)'], ['v', 'v', 'speed (m/s)'], ['B', 'B', 'magnetic field (T)'], ['a', 'θ', 'angle between them']],
+                    x: '{q}*{v}*{B}*sin({a})', ex: [[0.001, 200, 0.5, 90], 0.1], deg: true
+                },
+                {
+                    t: 'Faraday\'s law', u: 'V', f: 'ε = {{NΔΦ|t}}',
+                    d: 'The voltage made in a coil as the magnetic flux through it changes.',
+                    v: [['N', 'N', 'turns of the coil'], ['f', 'ΔΦ', 'change of the flux (Wb)'], ['t', 't', 'time (s)']],
+                    x: '{N}*{f}/{t}', ex: [[100, 0.02, 0.1], 20],
+                    zero: ['t']
                 }
             ]
         },
@@ -1124,6 +1370,58 @@
                     v: [['s', 'σ', 'standard deviation'], ['n', 'n', 'sample size']],
                     x: '{s}/sqrt({n})', ex: [[10, 25], 2],
                     pos: ['n']
+                },
+                {
+                    t: 'Margin of error', f: 'E = z{{σ|[[n]]}}',
+                    d: 'How far off the mean of a sample may be: z is 1.96 for 95%, 2.576 for 99%.',
+                    v: [['z', 'z', 'z of the confidence, 1.96 for 95%'], ['s', 'σ', 'standard deviation'], ['n', 'n', 'sample size']],
+                    x: '{z}*{s}/sqrt({n})', ex: [[1.96, 10, 25], 3.92],
+                    pos: ['n']
+                },
+                {
+                    t: 'Sample size', f: 'n = ({{zσ|E}})<sup>2</sup>',
+                    d: 'How many to ask for a margin of error E; round it up.',
+                    v: [['z', 'z', 'z of the confidence, 1.96 for 95%'], ['s', 'σ', 'standard deviation'], ['E', 'E', 'margin of error']],
+                    x: '({z}*{s}/{E})²', ex: [[1.96, 10, 2], 96.04],
+                    zero: ['E']
+                },
+                {
+                    t: 't statistic', f: 't = {{x̄ − μ|s / [[n]]}}',
+                    d: 'How far the mean of a sample is from a value, in standard errors.',
+                    v: [['x', 'x̄', 'mean of the sample'], ['m', 'μ', 'mean to compare with'], ['s', 's', 'standard deviation'], ['n', 'n', 'sample size']],
+                    x: '({x}-{m})/({s}/sqrt({n}))', ex: [[52, 50, 5, 25], 2],
+                    zero: ['s'], pos: ['n']
+                },
+                {
+                    t: 'Coefficient of variation', u: '%', f: 'CV = {{σ|μ}} × 100',
+                    d: 'How spread out values are, as a percentage of their mean.',
+                    v: [['s', 'σ', 'standard deviation'], ['m', 'μ', 'mean']],
+                    x: '{s}/{m}*100', ex: [[5, 50], 10],
+                    zero: ['m']
+                },
+                {
+                    t: 'Normal density', f: 'y = {{1|σ[[2π]]}}e<sup>−(x − μ)²/2σ²</sup>',
+                    d: 'The height of the bell curve at x.',
+                    v: [['x', 'x', 'value'], ['m', 'μ', 'mean'], ['s', 'σ', 'standard deviation']],
+                    x: '1/({s}*sqrt(2*pi))*e^(-(({x}-{m})/{s})²/2)', ex: [[1, 0, 1], 0.24197072451914337],
+                    pos: ['s']
+                },
+                {
+                    t: 'Binomial probability', f: 'P = C(n, k) p<sup>k</sup>(1 − p)<sup>n − k</sup>',
+                    d: 'The chance of exactly k successes in n tries.',
+                    v: [['n', 'n', 'tries'], ['k', 'k', 'successes'], ['p', 'p', 'chance of each, 0 to 1']],
+                    x: '({n})nCr({k})*({p})^({k})*(1-{p})^({n}-{k})', ex: [[10, 3, 0.5], 0.1171875],
+                    neg: ['n', 'k', 'p'],
+                    ok: function (v) { return whole(v.n) && whole(v.k) && v.k <= v.n && v.p >= 0 && v.p <= 1; },
+                    no: 'n and k whole numbers, with k no more than n, and a chance from 0 to 1.'
+                },
+                {
+                    t: 'Bayes\' theorem', f: 'P = {{ps|ps + (1 − p)f}}',
+                    d: 'The chance of a cause once its sign is seen, as an illness after a positive test.',
+                    v: [['p', 'p', 'chance of the cause, 0 to 1'], ['s', 's', 'chance of the sign with it'], ['f', 'f', 'chance of the sign without it']],
+                    x: '{p}*{s}/({p}*{s}+(1-{p})*{f})', ex: [[0.01, 0.9, 0.05], 0.15384615384615383],
+                    ok: function (v) { return [v.p, v.s, v.f].every(function (x) { return x >= 0 && x <= 1; }); },
+                    no: 'Each chance is from 0 to 1.'
                 }
             ]
         },
@@ -1183,6 +1481,42 @@
                     v: [['r', 'r', 'rate per year, in %']],
                     x: '72/{r}', ex: [[6], 12],
                     zero: ['r']
+                },
+                {
+                    t: 'Effective annual rate', u: '%', f: 'EAR = ((1 + {{r|100n}})<sup>n</sup> − 1) × 100',
+                    d: 'What a yearly rate comes to with interest on interest.',
+                    v: [['r', 'r', 'rate per year, in %'], ['n', 'n', 'times a year']],
+                    x: '((1+{r}/(100*{n}))^({n})-1)*100', ex: [[12, 12], 12.682503013196978],
+                    zero: ['n']
+                },
+                {
+                    t: 'Profit margin', u: '%', f: 'margin = {{price − cost|price}} × 100',
+                    d: 'The profit as a percentage of the price.',
+                    v: [['p', 'price', 'price'], ['c', 'cost', 'cost']],
+                    x: '({p}-{c})/{p}*100', ex: [[50, 30], 40],
+                    zero: ['p']
+                },
+                {
+                    t: 'Markup', u: '%', f: 'markup = {{price − cost|cost}} × 100',
+                    d: 'The profit as a percentage of the cost.',
+                    v: [['p', 'price', 'price'], ['c', 'cost', 'cost']],
+                    x: '({p}-{c})/{c}*100', ex: [[45, 30], 50],
+                    zero: ['c']
+                },
+                {
+                    t: 'Return on investment', u: '%', f: 'ROI = {{back − paid|paid}} × 100',
+                    d: 'What was gained, as a percentage of what was put in.',
+                    v: [['b', 'back', 'money back'], ['p', 'paid', 'money put in']],
+                    x: '({b}-{p})/{p}*100', ex: [[1300, 1000], 30],
+                    zero: ['p']
+                },
+                {
+                    t: 'Break-even', f: 'n = {{fixed|price − cost}}',
+                    d: 'How many must be sold to cover the costs.',
+                    v: [['f', 'fixed', 'fixed costs'], ['p', 'price', 'price'], ['c', 'cost', 'cost of each']],
+                    x: '{f}/({p}-{c})', ex: [[10000, 25, 15], 1000],
+                    ok: function (v) { return v.p > v.c; },
+                    no: 'The price must be above the cost.'
                 }
             ]
         },
@@ -1320,7 +1654,23 @@
         'Resonant frequency': ['ac', { L: 'L', C: 'C' }, { kind: '2' }],
         'Coulomb\'s law': ['coulomb', { q1: 'q1', q2: 'q2', r: 'r' }],
         'Energy in a capacitor': ['capacitor', { C: 'C', V: 'V' }],
-        'Half-life': ['decay', { N: 'N', t: 't', h: 'T' }]
+        'Half-life': ['decay', { N: 'N', t: 't', h: 'T' }],
+        'Torque': ['torque', { F: 'F', r: 'r', q: 'a' }, { kind: '0' }],
+        'Energy of a spring': ['spring', { k: 'k', x: 'x' }],
+        'Period of a spring': ['oscillator', { m: 'm', k: 'k' }, { kind: '1' }],
+        'Stefan–Boltzmann law': ['radiation', { e: 'e', A: 'A', T: 'T' }],
+        'Carnot efficiency': ['engine', { h: 'Th', c: 'Tc' }, { kind: '0' }],
+        'Thermal expansion': ['expansion', { a: 'a', L: 'x', T: 'dT' }, { kind: '0' }],
+        'Heat conduction': ['conduction', { k: 'k', A: 'A', T: 'dT', d: 'd' }],
+        'Latent heat': ['latent', { m: 'm', L: 'L' }],
+        'Young\'s modulus': ['stress', { F: 'F', A: 'A', L: 'L', x: 'dL' }],
+        'de Broglie wavelength': ['debroglie', { m: 'm', v: 'x' }, { p: '3', by: '0' }],
+        'Doppler effect': ['doppler', { f: 'f', v: 'v', o: 'o', s: 's' }, { kind: '0' }],
+        'Voltage divider': ['divider', { V: 'V', a: 'R1', b: 'R2' }],
+        'LED resistor': ['led', { V: 'V', f: 'Vf', I: 'I' }],
+        'Parallel plates': ['plates', { e: 'er', A: 'A', d: 'd' }],
+        'Transformer': ['ac', { V: 'Vp', s: 'Ns', p: 'Np' }, { kind: '0' }],
+        'Magnetic force': ['magnetic', { q: 'q', v: 'v', B: 'B', a: 'a' }, { kind: '0' }]
     };
 
     // The card of the Biology panel a formula is worked out in, as of the Physics panel's: each formula gets it as b
@@ -1364,7 +1714,9 @@
         'Continuous compounding': ['savings', { P: 'start', r: 'rate', t: 'years' }, { m: 'inf' }],
         'Loan payment': ['schedule', { P: 'loan', r: 'rate', y: 'years' }],
         'Regular savings': ['savings', { M: 'add', r: 'rate', y: 'years' }, { start: '0' }],
-        'Split a bill': ['tip', { b: 'bill', t: 'pct', n: 'people' }]
+        'Split a bill': ['tip', { b: 'bill', t: 'pct', n: 'people' }],
+        'Effective annual rate': ['rates', { r: 'apr', n: 'm' }],
+        'Break-even': ['breakeven', { f: 'fixed', p: 'price', c: 'cost' }]
     };
 
     formulas.forEach(function (group) {
@@ -1507,6 +1859,26 @@
         return missing ? null : s;
     }
 
+    // in the language in use; in English where there is none, as in the tests. What why gives of a formula's own, main.js translates
+    function tr(text, values) {
+        return root.CalcLang && root.CalcLang.t ? root.CalcLang.t(text, values) : text.replace(/\{(\w+)\}/g, function (m, k) { return values && k in values ? values[k] : m; });
+    }
+
+    function whole(x) { return x === Math.floor(x); }
+
+    // whether a formula holds of these values, by its ok({ letter: value }), where it has one: a series of a factor of 2 has no
+    // sum, though its formula gives a number. Only of plain numbers, as why
+    function holds(f, values) {
+        var v = {}, plain = true;
+        if (!f.ok) return true;
+        f.v.forEach(function (l, i) {
+            var s = String(values[i]).trim().replace(/−/g, '-').replace(',', '.');
+            v[l[0]] = s === '' ? NaN : +s;
+            if (isNaN(v[l[0]])) plain = false;
+        });
+        return !plain || f.ok(v);
+    }
+
     // Why these values give no answer: the first letter that breaks a rule of the
     // formula, else its note, else what can give none. Only plain numbers are checked
     function why(f, values) {
@@ -1514,20 +1886,22 @@
                 v = String(v).trim().replace(',', '.');
                 return /^-?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(v) ? +v : NaN;
             }),
-            rules = [['zero', ' cannot be 0.', function (x) { return x === 0; }],
-                ['pos', ' must be above 0.', function (x) { return x <= 0; }],
-                ['neg', ' cannot be below 0.', function (x) { return x < 0; }]],
+            rules = [
+                { of: 'zero', say: function (l) { return tr('{letter} cannot be 0.', { letter: l }); }, bad: function (x) { return x === 0; } },
+                { of: 'pos', say: function (l) { return tr('{letter} must be above 0.', { letter: l }); }, bad: function (x) { return x <= 0; } },
+                { of: 'neg', say: function (l) { return tr('{letter} cannot be below 0.', { letter: l }); }, bad: function (x) { return x < 0; } }
+            ],
             r, k, i, rule;
         for (r = 0; r < rules.length; r++) {
-            for (k = 0; f[rules[r][0]] && k < f[rules[r][0]].length; k++) {
-                rule = [].concat(f[rules[r][0]][k]);
+            for (k = 0; f[rules[r].of] && k < f[rules[r].of].length; k++) {
+                rule = [].concat(f[rules[r].of][k]);
                 i = f.v.map(function (v) { return v[0]; }).indexOf(rule[0]);
-                if (rules[r][2](num[i])) {
-                    return rule[1] || '<i>' + f.v[i][1] + '</i> (' + f.v[i][2].replace(/\s*\(.*\)$/, '') + ')' + rules[r][1];
+                if (rules[r].bad(num[i])) {
+                    return rule[1] || rules[r].say('<i>' + f.v[i][1] + '</i> (' + tr(f.v[i][2]).replace(/\s*[(（].*[)）]$/, '') + ')');
                 }
             }
         }
-        return f.no || 'No answer for these values: a division by 0, the root of a negative number, or a result too large to show.';
+        return f.no || tr('No answer for these values: a division by 0, the root of a negative number, or a result too large to show.');
     }
 
     // [[under]] in how a formula is written is drawn as a root, and {{top|bottom}} as a fraction,
@@ -1731,7 +2105,7 @@
         }
     ];
 
-    root.CalcFormulas = { formulas: formulas, constants: constants, graphs: graphs, fill: fill, why: why };
+    root.CalcFormulas = { formulas: formulas, constants: constants, graphs: graphs, fill: fill, why: why, holds: holds };
     if (typeof module !== 'undefined' && module.exports) {
         module.exports = root.CalcFormulas;
     }

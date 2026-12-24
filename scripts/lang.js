@@ -231,6 +231,20 @@ function scriptTexts(src) {
                     if (/^[([{]$/.test(list[j].p)) depth++;
                     else if (/^[)\]}]$/.test(list[j].p)) depth--;
                 }
+            } else if (key === 'no' || key === 'zero' || key === 'pos' || key === 'neg') { // why a formula has no answer, or a letter of it cannot be so
+                if (key === 'no') leaves(list, i + 2).forEach((text) => add(text));
+                else for (let j = i + 2, depth = 0; list[j]; j++) { // ['a', ['r', 'At 0% there is no interest …']]
+                    if (list[j].p === '[') depth++;
+                    else if (list[j].p === ']') depth--;
+                    else if (list[j].s && / /.test(list[j].s)) add(list[j].s);
+                    if (depth <= 0) break;
+                }
+            } else if (key === 'note' && after && after.p === '{') { // one of several, by what went wrong: note: { zero: 'Division by 0.', … }[r.error]
+                for (let j = i + 3, depth = 1; list[j] && depth; j++) {
+                    if (/^[([{]$/.test(list[j].p)) depth++;
+                    else if (/^[)\]}]$/.test(list[j].p)) depth--;
+                    else if (depth === 1 && list[j].s !== undefined && list[j - 1].p === ':') add(list[j].s);
+                }
             } else if (PROPS.has(key)) {
                 leaves(list, i + 2).forEach((text) => add(text));
             } else if (key === 'ph') { // what a box holds, its hint, a word of small letters as well: volts

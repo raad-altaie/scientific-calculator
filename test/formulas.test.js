@@ -60,6 +60,17 @@ Formulas.formulas.forEach(function (group) {
     });
 });
 
+// values a formula does not hold of, though it would give a number: said, not worked out; its example and letters pass
+[['Infinite geometric series', [1, 2]], ['Combinations', [3, 5]], ['Area of a regular polygon', ['2.5', 2]], ['Carnot efficiency', [800, 300]], ['Binomial probability', [10, 3, '1,5']],
+    ['Bayes\' theorem', [2, 0.9, 0.05]], ['Break-even', [100, 5, 8]], ['Doppler effect', [440, 343, 0, 400]]].forEach(function (c) {
+    var f = [].concat.apply([], Formulas.formulas.map(function (g) { return g.list; })).filter(function (g) { return g.t === c[0]; })[0];
+    check(!Formulas.holds(f, c[1]) && !!f.no, f.t + ' ' + c[1] + ': does not hold');
+    check(Formulas.holds(f, f.v.map(function () { return 'A'; })), f.t + ': of letters, as they are');
+});
+Formulas.formulas.forEach(function (group) {
+    group.list.forEach(function (f) { check(Formulas.holds(f, f.ex[0]), f.t + ': its example holds'); });
+});
+
 // values with no answer give an Error, which the panel tells of before it puts them in
 [[0, [2, 1, 4]], [0, [1, 2, 1]]].forEach(function (c, n) {
     var f = Formulas.formulas[0].list[c[0]], e = new Engine();
@@ -156,7 +167,7 @@ Formulas.formulas.forEach(function (group) {
                 f.t + ': In Physics of its own letters', JSON.stringify(f.p));
         });
     });
-    check(linked === 55, 'In Physics: every formula named in it found', linked);
+    check(linked === 71, 'In Physics: every formula named in it found', linked);
 })();
 
 // and of the Biology panel, the same
@@ -186,7 +197,7 @@ Formulas.formulas.forEach(function (group) {
                 f.t + ': In Finance of its own letters', JSON.stringify(f.fin));
         });
     });
-    check(linked === 5, 'In Finance: every formula named in it found', linked);
+    check(linked === 7, 'In Finance: every formula named in it found', linked);
 })();
 
 Formulas.constants.forEach(function (group) {

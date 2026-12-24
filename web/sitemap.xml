@@ -901,6 +901,21 @@
         <loc>https://raad.dev/calculator/chemistry/reactions/half-life/</loc>
     </url>
     <url>
+        <loc>https://raad.dev/calculator/chemistry/reactions/rate-laws/</loc>
+    </url>
+    <url>
+        <loc>https://raad.dev/calculator/chemistry/reactions/arrhenius-equation/</loc>
+    </url>
+    <url>
+        <loc>https://raad.dev/calculator/chemistry/reactions/chemical-equilibrium/</loc>
+    </url>
+    <url>
+        <loc>https://raad.dev/calculator/chemistry/reactions/electrochemical-cell/</loc>
+    </url>
+    <url>
+        <loc>https://raad.dev/calculator/chemistry/reactions/electrolysis/</loc>
+    </url>
+    <url>
         <loc>https://raad.dev/calculator/chemistry/solutions/</loc>
     </url>
     <url>
@@ -920,6 +935,9 @@
     </url>
     <url>
         <loc>https://raad.dev/calculator/chemistry/solutions/buffer/</loc>
+    </url>
+    <url>
+        <loc>https://raad.dev/calculator/chemistry/solutions/titration-curve/</loc>
     </url>
     <url>
         <loc>https://raad.dev/calculator/chemistry/solutions/solubility/</loc>

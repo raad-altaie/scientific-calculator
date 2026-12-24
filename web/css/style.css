@@ -1772,8 +1772,14 @@
     gap: 8px;
     padding: 2px 6px;
     border-radius: 4px;
+    color: #fff; /* the value, as it goes in */
     white-space: nowrap;
     cursor: pointer;
+}
+
+/* x = before it, which does not go in */
+#calculator .calc-graph-pop-of {
+    opacity: 0.6;
 }
 
 /* an area that is none, as of 1/x across 0: nothing to insert */
@@ -3122,7 +3128,7 @@
     color: #2b3a32;
 }
 
-/* its unit fades in its tip: Insert answer and Copy take the number alone */
+/* its unit fades in its tip, and that of a fact of an element: Insert and Copy take the number alone */
 #calculator .calc-peek-value .calc-fx-not {
     opacity: 0.45;
 }
@@ -7252,11 +7258,16 @@
     user-select: text;
 }
 
-/* the unit of a constant, light on the dark tip */
+/* its name and what it is, quieter than the value, which alone is white: that goes in, or is copied */
+#calculator .calc-peek:has(.calc-peek-value) :is(.calc-tip-head b, .calc-tip-body) {
+    color: #acb4c1;
+}
+
+/* the unit of a constant, light on the dark tip, faded as that of a formula: Insert and Copy take the number alone */
 #calculator .calc-peek-value .calc-fx-unit {
     color: inherit;
     font-size: 12px;
-    opacity: 0.75;
+    opacity: 0.45;
 }
 
 /* a time zone's time in its tip: white on the tip's dark, its offset and date paler */
@@ -9595,17 +9606,17 @@
 }
 
 /* tabs too many for the room scroll sideways, pop in and close staying in sight */
-#calculator.calc-panel-big .calc-big-on > .calc-past-head > :is(.calc-solve-tabs, .calc-fx-tabs) {
+#calculator .calc-past-head > :is(.calc-solve-tabs, .calc-fx-tabs) {
     min-width: 0;
     overflow-x: auto;
     scrollbar-width: none;
 }
 
-#calculator.calc-panel-big .calc-big-on > .calc-past-head > :is(.calc-solve-tabs, .calc-fx-tabs)::-webkit-scrollbar {
+#calculator .calc-past-head > :is(.calc-solve-tabs, .calc-fx-tabs)::-webkit-scrollbar {
     display: none;
 }
 
-#calculator.calc-panel-big .calc-big-on > .calc-past-head > :is(.calc-chem-size, .calc-panel-size, .calc-past-close, .calc-past-clear) {
+#calculator .calc-past-head > :is(.calc-chem-size, .calc-panel-size, .calc-past-close, .calc-past-clear) {
     flex: none;
 }
 

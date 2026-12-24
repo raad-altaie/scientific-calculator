@@ -4787,6 +4787,16 @@ async function chemistryTools(page, at) {
     await page.click('.calc-chem .calc-sv-item.calc-on .calc-sv-opt[data-c="3"]');
     check(await page.calc('!!document.querySelector(".calc-chem .calc-sv-item.calc-on input[data-k=\\"kf\\"]")') && /Kf and Kb/.test(await note()), t + 'another solvent: its Kf and Kb asked');
 
+    // the reactions' and solutions' cards of rates, equilibrium, cells and titration: each worked out, and drawn where it is
+    for (var c of [['reactions', 'rate', /^\[A\]: 0\.4723\d*; t½: 13\.86/, 1], ['reactions', 'arrhenius', /kJ\/mol: 53\.597/, 1], ['reactions', 'equilibrium', /\[HI\]: 1\.559/, 1],
+        ['reactions', 'cell', /E, V: 1\.1037/, 1], ['reactions', 'electrolysis', /^Mass, g: 1\.1854/, 0], ['solutions', 'titration', /^Equivalence point, mL: 25; pH there: 7;/, 1]]) {
+        await page.click('.calc-chem .calc-solve-tab[data-tab="' + c[0] + '"]');
+        await page.calc('document.querySelector(".calc-chem .calc-sv-item[data-id=' + c[1] + '] .calc-sv-row").click()');
+        await page.calc('(document.querySelector(".calc-chem .calc-sv-item.calc-on .calc-sv-example") || document.body).click()'); // the cell opens with its results
+        got = await tiles();
+        check(c[2].test(got) && await page.calc('document.querySelectorAll(".calc-chem .calc-sv-item.calc-on .calc-sv-drawn").length') === c[3], t + c[1], got);
+    }
+
     // the gases: each new card's Example worked out, its drawing first, or last of a curve against height or T (7 and 8); then a few of their other ways
     var gasCard = async function (i) {
         var end = i === 7 || i === 8 ? 'lastElementChild' : 'firstElementChild';

@@ -81,7 +81,26 @@
                             run: runHeat, example: { m: '100', c: '4.184', t: '25' } },
                         { id: 'decay', t: 'Half-life', f: 'N = N<sub>0</sub>(½)<sup>t ÷ t½</sup>', d: 'What is left of a radioactive substance, or of a first-order reaction, after a time: leave one of N₀, N, t and t½ empty. The same unit of time for t and t½.',
                             fields: [{ k: 'n0', l: 'N<sub>0</sub>', name: 'N₀', ph: 'or' }, { k: 'n', l: 'N', ph: 'or' }, { k: 't', l: 't', ph: 'or' }, { k: 'h', l: 't½', ph: 'or' }], cols: 2,
-                            drawnLast: true, run: runDecay, example: { n0: '100', t: '10', h: '5.27' } }
+                            drawnLast: true, run: runDecay, example: { n0: '100', t: '10', h: '5.27' } },
+                        { id: 'rate', t: 'Rate laws', f: ['[A] = [A]<sub>0</sub> − kt', '[A] = [A]<sub>0</sub>e<sup>−kt</sup>', '1/[A] = 1/[A]<sub>0</sub> + kt'], d: 'What is left of a reactant after a time, of a reaction of order zero, one or two, and its half-life. ' +
+                            'Leave one of [A]₀, [A], k and t empty. The same unit of time for k and t.',
+                            fields: [{ k: 'o', l: 'Order', choice: ['Zero', 'First', 'Second'], at: 1 }, { k: 'a0', l: '[A]<sub>0</sub>', name: '[A]₀', ph: 'or' }, { k: 'a', l: '[A]', ph: 'or' }, { k: 'k', l: 'k', ph: 'or' }, { k: 't', l: 't', ph: 'or' }], cols: 2,
+                            drawnLast: true, run: runRate, example: function (raw) { return { o: raw.o || '1', a0: '1', k: '0.05', t: '15' }; } },
+                        { id: 'arrhenius', t: 'Arrhenius equation', f: 'ln(k<sub>2</sub> ÷ k<sub>1</sub>) = E<sub>a</sub> ÷ R × (1/T<sub>1</sub> − 1/T<sub>2</sub>)', d: 'How a rate constant changes with temperature, or the activation energy from two of them: leave one of the five empty.',
+                            fields: [{ k: 'k1', l: 'k<sub>1</sub>', name: 'k₁', ph: 'or' }, { k: 't1', l: 'T<sub>1</sub>', name: 'T₁', ph: 'or' }, { k: 'k2', l: 'k<sub>2</sub>', name: 'k₂', ph: 'or' }, { k: 't2', l: 'T<sub>2</sub>', name: 'T₂', ph: 'or' },
+                                { k: 'e', l: 'E<sub>a</sub>, kJ/mol', name: 'Ea', ph: 'or' }, { k: 'tu', l: 'T in', choice: ['K', '°C'] }], cols: 2,
+                            drawnLast: true, run: runArrhenius, example: { k1: '0.01', t1: '300', k2: '0.02', t2: '310' } },
+                        { id: 'equilibrium', t: 'Chemical equilibrium', f: ['Q ⇄ K', 'ICE'], d: 'Where a reaction settles: its equation, its K and what there is of each at first, in mol/L or atm, H2 1, I2 1. What is not typed is 0. ' +
+                            'Which way it goes, and how much of each there is at equilibrium. K is of the equation as balanced; solids and liquids, marked (s) and (l), are left out.',
+                            fields: [{ k: 'eq', l: 'Equation', ph: 'H2 + I2 = HI', fn: true }, { k: 'a', l: 'At first', ph: 'H2 1, I2 1', fn: true }, { k: 'K', l: 'K', ph: '50' }], run: runEquilibrium,
+                            example: function () { return { eq: 'H2 + I2 = HI', a: listTyped(['H2 1', 'I2 1']), K: '50' }; } },
+                        { id: 'cell', t: 'Electrochemical cell', f: ['E° = E°<sub>cathode</sub> − E°<sub>anode</sub>', 'E = E° − RT/nF × ln Q'], d: 'The voltage of a cell of two half-cells, from their standard potentials, and by Nernst for ions of any concentration: ' +
+                            'which is the cathode, the reaction, ΔG and K.',
+                            fields: [{ k: 'a', l: 'Half-cell 1', wide: true, at: 'Cu', pick: halfCells }, { k: 'ca', l: 'mol/L', ph: '1', def: 1 }, { k: 'b', l: 'Half-cell 2', wide: true, at: 'Zn', pick: halfCells },
+                                { k: 'cb', l: 'mol/L', ph: '1', def: 1 }, { k: 't', l: 'T, °C', ph: '25', def: 25, name: 'T' }], run: runCell },
+                        { id: 'electrolysis', t: 'Electrolysis', f: 'm = ItM ÷ nF', d: 'What a current lays down or sets free, by Faraday\'s law: leave one of the mass, the current and the time empty. n is the electrons for each formula: Cu 2, Ag 1, Cl2 2.',
+                            fields: [{ k: 'f', l: 'Formula', ph: 'Cu', fn: true }, { k: 'n', l: 'n', ph: '2' }, { k: 'm', l: 'Mass, g', ph: 'or' }, { k: 'i', l: 'I, A', name: 'I', ph: 'or' }, { k: 't', l: 't', ph: 'or' },
+                                { k: 'u', l: 'Time in', choice: ['s', 'min', 'h'] }], cols: 2, run: runElectrolysis, example: { f: 'Cu', n: '2', i: '2', t: '30', u: '1' } }
                     ],
                     solutions: [
                         { id: 'molarity', t: 'Molarity', f: 'c = n ÷ V', d: 'The concentration of a solution, in mol/L: leave one of mass, volume and molarity empty. Without a formula, type moles in place of the mass.',
@@ -105,6 +124,13 @@
                         { id: 'buffer', t: 'Buffer', f: 'pH = pK<sub>a</sub> + log([A<sup>–</sup>] ÷ [HA])', d: 'The pH of a buffer, by Henderson–Hasselbalch: its acid HA and its base A⁻. pK<sub>a</sub>, or K<sub>a</sub>, which it takes too.',
                             fields: [{ k: 'pka', l: 'pK<sub>a</sub>', name: 'pKa', ph: '4.76' }, { k: 'a', l: '[A<sup>–</sup>]', name: '[A⁻]', ph: '0.1' }, { k: 'ha', l: '[HA]', ph: '0.1' }], cols: 3,
                             run: runBuffer, example: { pka: '4.76', a: '0.15', ha: '0.1' } },
+                        { id: 'titration', t: 'Titration curve', f: 'C<sub>a</sub>V<sub>a</sub> = C<sub>b</sub>V<sub>b</sub>', d: 'The pH as a strong base is added to an acid, or a strong acid to a base, at 25 °C: the equivalence point, the pH there and on the way, and an indicator for it.',
+                            fields: function (raw) {
+                                return [{ k: 'is', l: 'Sample', choice: ['A strong acid', 'A weak acid', 'A strong base', 'A weak base'] }, { k: 'ca', l: 'mol/L', ph: '0.1' }, { k: 'va', l: 'Volume, mL', ph: '25' }]
+                                    .concat(raw.is === '1' ? [{ k: 'k', l: 'K<sub>a</sub>', name: 'Ka', ph: '1.8e-5' }] : raw.is === '3' ? [{ k: 'k', l: 'K<sub>b</sub>', name: 'Kb', ph: '1.8e-5' }] : [],
+                                        [{ k: 'cb', l: 'Titrant, mol/L', ph: '0.1' }, { k: 'v', l: 'Added, mL', ph: 'optional' }]);
+                            }, run: runTitration,
+                            example: function (raw) { return Object.assign({ is: raw.is || '0', ca: '0.1', va: '25', cb: '0.1', v: '20' }, raw.is === '1' || raw.is === '3' ? { k: '1.8e-5' } : {}); } },
                         { id: 'soluble', t: 'Solubility', f: ['PbI<sub>2</sub>', 'BaSO<sub>4</sub>'], d: 'Whether a salt dissolves in water, by the usual table at 25 °C, and the rule: ' +
                             'the nitrates, acetates, halides, sulfates, carbonates, phosphates, hydroxides and sulfides of 20 common cations, Li⁺ to Pb²⁺.',
                             fields: [{ k: 'f', l: 'Salt', ph: 'PbI2', fn: true }], run: runSoluble }
@@ -397,6 +423,133 @@
                 ph = pka + Math.log10(n.a / n.ha);
                 return { rows: phRows(ph).rows.concat([{ l: '[A<sup>–</sup>] ÷ [HA]', v: n.a / n.ha }, { l: 'pK<sub>a</sub>', v: CalcMaths.round(pka) }]), cols: 2,
                     note: (pka !== n.pka ? 'K' + 'a was typed: its pKa is taken. ' : '') + (Math.abs(ph - pka) > 1 ? 'More than 1 from pKa: a weak buffer.' : 'Within 1 of pKa: a good buffer.') };
+            }
+
+            // the pH as a strong titrant is added to an acid or a base, to twice what it takes
+            function runTitration(n, raw) {
+                var weak = raw.is === '1' || raw.is === '3', base = raw.is > '1', none = [{ l: 'Equivalence point, mL', v: NaN, wide: true }], ve, ph, ind, rows;
+                if (!raw.ca || !raw.va || !raw.cb || (weak && !raw.k)) return { rows: none };
+                if (!(n.ca > 0 && n.va > 0 && n.cb > 0 && (!weak || n.k > 0)) || (raw.v && !(n.v >= 0))) return { rows: none, warn: true, note: 'Each above 0.' };
+                ve = n.ca * n.va / n.cb;
+                ph = function (v) { return CalcChem.titrationPH(base, n.ca, n.va, n.cb, weak ? n.k : Infinity, v); };
+                ind = CalcChem.indicatorFor(ph(ve));
+                rows = drawnTile(curveDrawing('The pH as the titrant is added', Math.max(2 * ve, raw.v ? 1.1 * n.v : 0), 0, 14, ph, { marks: [[ve, shortNum(ve) + ' mL']], at: raw.v ? n.v : ve, names: ['mL', 'pH'] }), 'Titration');
+                rows.push({ l: 'Equivalence point, mL', v: ve }, { l: 'pH there', v: +ph(ve).toFixed(3) }, { l: 'pH at first', v: +ph(0).toFixed(3) }, { l: 'pH half way', v: +ph(ve / 2).toFixed(3) });
+                if (raw.v) rows.push({ l: tr('pH after {v} mL', { v: local(String(n.v)) }), v: +ph(n.v).toFixed(3), wide: true });
+                rows.push({ l: 'Indicator', text: { 'Methyl orange': tr('Methyl orange'), 'Methyl red': tr('Methyl red'), 'Bromothymol blue': tr('Bromothymol blue'), Phenolphthalein: tr('Phenolphthalein') }[ind[0]] + ', pH ' + local(ind[1] + '–' + ind[2]), wide: true });
+                return { rows: rows, cols: 2, note: !weak || Math.abs((base ? 14 - ph(ve / 2) : ph(ve / 2)) + Math.log10(n.k)) > 0.02 ? '' : base ? 'Half way, pOH = pKb.' : 'Half way, pH = pKa.' }; // not of one too strong or too dilute
+            }
+
+            // what is left of a reactant by its order, one of [A]₀, [A], k and t worked out
+            function runRate(n, raw) {
+                var e = oneEmpty(raw, ['a0', 'a', 'k', 't'], ['[A]₀', '[A]', 'k', 't']), o = +raw.o, g, back, v, a0, k, t, h, bad, end;
+                if (!e.k) return { rows: [{ l: '[A]', v: NaN }], warn: e.warn, note: e.note };
+                g = [function (x) { return -x; }, function (x) { return -Math.log(x); }, function (x) { return 1 / x; }][o]; // g([A]) = g([A]₀) + kt
+                back = [function (y) { return Math.max(0, -y); }, function (y) { return Math.exp(-y); }, function (y) { return 1 / y; }][o];
+                v = { a: back(g(n.a0) + n.k * n.t), a0: back(g(n.a) - n.k * n.t), k: (g(n.a) - g(n.a0)) / n.t, t: (g(n.a) - g(n.a0)) / n.k }[e.k];
+                a0 = e.k === 'a0' ? v : n.a0;
+                k = e.k === 'k' ? v : n.k;
+                t = e.k === 't' ? v : n.t;
+                bad = !isFinite(v) || !(a0 > 0 && k > 0 && t >= 0) || (raw.a && !(n.a >= 0));
+                if (bad) return { rows: [{ l: { a: '[A]', a0: '[A]₀', k: 'k', t: 't' }[e.k], v: NaN }], warn: true, note: 'None: [A] is less than [A]₀, and each is above 0.' };
+                h = [a0 / (2 * k), Math.LN2 / k, 1 / (k * a0)][o];
+                end = Math.max(t * 1.25, h * 3);
+                return { rows: [{ l: { a: '[A]', a0: '[A]₀', k: 'k', t: 't' }[e.k], v: v }, { l: 't½', v: h }, { l: '% left', v: CalcMaths.round(100 * (e.k === 'a' ? v : n.a) / a0) }]
+                        .concat(drawnTile(curveDrawing('What is left, as time goes', end, 0, a0, function (x) { return back(g(a0) + k * x); }, { under: true, at: t, marks: [[h, 't½']] }))),
+                    note: o === 1 ? 'Its half-life is the same however much there is.' : '' };
+            }
+
+            // two rate constants at two temperatures and the activation energy, one of the five worked out
+            function runArrhenius(n, raw) {
+                var e = oneEmpty(raw, ['k1', 't1', 'k2', 't2', 'e'], ['k₁', 'T₁', 'k₂', 'T₂', 'Ea']), off = raw.tu === '1' ? 273.15 : 0, R = 8.314462618e-3, t1 = n.t1 + off, t2 = n.t2 + off, E = n.e, k1 = n.k1, k2 = n.k2, v, A, hi, lo;
+                if (!e.k) return { rows: [{ l: 'k₂', v: NaN }], warn: e.warn, note: e.note };
+                if (e.k === 'k2') v = k2 = k1 * Math.exp(E / R * (1 / t1 - 1 / t2));
+                if (e.k === 'k1') v = k1 = k2 / Math.exp(E / R * (1 / t1 - 1 / t2));
+                if (e.k === 'e') v = E = R * Math.log(k2 / k1) / (1 / t1 - 1 / t2);
+                if (e.k === 't2') v = (t2 = 1 / (1 / t1 - R * Math.log(k2 / k1) / E)) - off;
+                if (e.k === 't1') v = (t1 = 1 / (1 / t2 + R * Math.log(k2 / k1) / E)) - off;
+                if (!isFinite(v) || !(k1 > 0 && k2 > 0 && t1 > 0 && t2 > 0)) return { rows: [{ l: 'k₂', v: NaN }], warn: true, note: 'None: k and T in kelvin above 0, and two temperatures that differ.' };
+                A = k1 * Math.exp(E / (R * t1));
+                lo = Math.min(t1, t2);
+                hi = Math.max(t1, t2);
+                hi += Math.max(hi - lo, 5) * 0.4;
+                lo = Math.max(1, lo - Math.max(hi - lo, 5) * 0.4);
+                return { rows: [{ l: { k1: 'k₁', t1: 'T₁', k2: 'k₂', t2: 'T₂', e: 'E<sub>a</sub>, kJ/mol' }[e.k], v: v }, { l: 'k₂ ÷ k₁', v: k2 / k1 }].concat(isFinite(A) ? [{ l: 'A', v: A }] : [],
+                    drawnTile(graphDrawing('The rate constant as it warms', lo - off, hi - off, { fs: [function (x) { return k1 * Math.exp(E / R * (1 / t1 - 1 / (x + off))); }], dots: [[t1 - off, k1], [t2 - off, k2]], names: [raw.tu === '1' ? 'T, °C' : 'T, K', 'k'] }))) };
+            }
+
+            // where a reaction settles, by its K, and how it changes till then
+            function runEquilibrium(n, raw) {
+                var b, read, r, none = [{ l: 'Balanced', v: NaN, wide: true }], rows, near;
+                if (!raw.eq) return { rows: none };
+                b = CalcChem.balance(raw.eq);
+                if (b.error) return { rows: none, bad: ['eq'], warn: true, note: equationWhy(b) };
+                rows = [{ l: 'Balanced', text: b.html, copy: b.text, wide: true }];
+                if (!raw.K) return { rows: rows, note: 'Type K, and what there is of each at first.' };
+                if (!(n.K > 0)) return { rows: rows, warn: true, note: 'K above 0.' };
+                read = raw.a ? CalcChem.readGases(raw.a, engine.comma) : { list: [] };
+                if (read.error !== undefined) return { rows: rows, bad: ['a'], warn: true, note: tr('{error} is not a formula and an amount: H2 1.', { error: read.error }) };
+                r = CalcChem.equilibrium(b, n.K, read.list);
+                if (r.error === 'not in') return { rows: rows, bad: ['a'], warn: true, note: tr('{t} is not in the equation.', { t: r.t }) };
+                if (r.error) return { rows: rows, note: 'Type what there is at first: all of one side, or some of each.' };
+                near = Math.abs(Math.log(r.Q / n.K)) < 1e-9;
+                rows = drawnTile(labelBars('Each at equilibrium, beside what there was at first', r.rows.map(function (x) { return [CalcChem.plain(x.t), x.c, x.side < 0, x.c0]; })), 'At equilibrium').concat(rows);
+                r.rows.forEach(function (x) {
+                    rows.push({ l: '[' + CalcChem.html(x.t) + ']', v: x.c }, { l: tr('{name}, change', { name: CalcChem.html(x.t) }), v: x.c - x.c0 });
+                });
+                rows.push(isFinite(r.Q) ? { l: 'Q', v: r.Q, wide: true } : { l: 'Q', text: '∞', wide: true });
+                return { rows: rows, cols: 2, note: near ? 'Q = K: at equilibrium already.' : r.Q < n.K ? 'Q is below K: it goes to the right, making products.' : 'Q is above K: it goes to the left, making reactants.' };
+            }
+
+            // the half-cells to choose from, each with its standard potential
+            function halfCells() {
+                return CalcChem.couples.map(function (c) {
+                    return [c.red, CalcChem.plain(c.ox) + ' / ' + CalcChem.plain(c.red) + ', ' + local((c.E > 0 ? '+' : '') + c.E.toFixed(2)).replace('-', '−') + ' V'];
+                });
+            }
+
+            // two beakers, the anode at the left, a salt bridge between them and the electrons going round by the wire
+            function cellDrawing(c, volts) {
+                var W = 300, body = '';
+                [[c.anode, 40, 'Anode'], [c.cathode, 180, 'Cathode']].forEach(function (h) {
+                    var x = h[1], left = h[1] < 100, metal = left ? x + 18 : x + 52;
+                    body += '<path class="calc-sv-under" d="M' + x + ' 72h80v40h-80Z"/><path class="calc-sv-ground" d="M' + x + ' 56v56h80v-56"/>' +
+                        '<path class="calc-sv-seg" d="M' + metal + ' 44h10v56h-10Z"/>' + svgText(x + 40, 125, h[2], 'middle', 'calc-sv-small calc-sv-bold') +
+                        svgText(left ? x + 52 : x + 28, 108, CalcChem.plain(h[0].c.ion), 'middle', '', true) + svgText(left ? metal - 6 : metal + 16, 52, CalcChem.plain(h[0].c.ion === h[0].c.red ? h[0].c.ox : h[0].c.red), left ? 'end' : 'start', '', true);
+                });
+                body += '<path class="calc-sv-ground" d="M98 92V62h104V92M106 92V70h88V92"/><path class="calc-sv-seg calc-sv-thin" d="M63 44V20H132M168 20H237V44"/>' + svgArrow(74, 13, 116, 13, 'calc-sv-curve') +
+                    svgText(95, 8, 'e⁻', 'middle', '', true) + '<circle class="calc-sv-ground" cx="150" cy="20" r="18"/>' + svgText(150, 24, volts, 'middle', 'calc-sv-small calc-sv-bold', true);
+                return svgOf('', W, 130, 'The cell: electrons go from the anode to the cathode', body);
+            }
+
+            function runCell(n, raw) {
+                var find = function (id, at) { return CalcChem.couples.filter(function (c) { return c.red === (id || at); })[0]; }, c, K, none = [{ l: 'E, V', v: NaN }];
+                if (!(n.ca > 0 && n.cb > 0)) return { rows: none, warn: true, note: 'A concentration above 0.' };
+                if (!(n.t > -273.15)) return { rows: none, warn: true, note: 'A temperature above −273.15 °C.' };
+                c = CalcChem.cell(find(raw.a, 'Cu'), find(raw.b, 'Zn'), n.ca, n.cb, n.t + 273.15);
+                if (Math.abs(c.E) < 1e-12) return { rows: [{ l: 'E, V', v: 0 }], note: 'Two half-cells the same: no voltage.' };
+                K = Math.exp(c.lnK);
+                return {
+                    rows: drawnTile(cellDrawing(c, local(c.E.toFixed(2)) + ' V'), 'The cell').concat(c.equation ? [{ l: 'Reaction', text: c.equation.html, copy: c.equation.text, wide: true }] : [],
+                        [{ l: 'E, V', v: CalcMaths.round(c.E) }, { l: 'E°, V', v: CalcMaths.round(c.E0) }, { l: 'Cathode', text: CalcChem.html(c.cathode.c.ox) + ' → ' + CalcChem.html(c.cathode.c.red) },
+                            { l: 'Anode', text: CalcChem.html(c.anode.c.red) + ' → ' + CalcChem.html(c.anode.c.ox) }, { l: 'ΔG, kJ/mol', v: CalcMaths.round(c.G) }, { l: 'n', v: c.n },
+                            isFinite(K) ? { l: 'K', v: K, wide: true } : { l: 'K', text: '10<sup>' + Math.round(c.lnK / Math.LN10) + '</sup>', wide: true }]),
+                    cols: 2, note: 'Potentials at 25 °C; gases at 1 atm.'
+                };
+            }
+
+            // Faraday's law: the mass, the current or the time from the other two
+            function runElectrolysis(n, raw) {
+                var M = massOf(raw, 'f'), none = [{ l: 'Mass, g', v: NaN }], F = 96485.33212, per = [1, 60, 3600][+raw.u], e, q, v;
+                if (M.why !== undefined) return { rows: none, bad: M.bad ? ['f'] : [], warn: M.bad, note: M.why };
+                if (!raw.n) return { rows: none, note: 'Type n, the electrons for each formula.' };
+                if (!(n.n > 0)) return { rows: none, warn: true, note: 'n above 0.' };
+                e = oneEmpty(raw, ['m', 'i', 't'], ['m', 'I', 't']);
+                if (!e.k) return { rows: none, warn: e.warn, note: e.note };
+                q = e.k === 'm' ? n.i * n.t * per : n.m / M.M * n.n * F; // the charge, C
+                v = { m: q / (n.n * F) * M.M, i: q / (n.t * per), t: q / n.i / per }[e.k];
+                if (!isFinite(v) || v < 0) return { rows: none, warn: true, note: 'Each above 0.' };
+                return { rows: [{ l: { m: 'Mass, g', i: 'I, A', t: 't, ' + ['s', 'min', 'h'][+raw.u] }[e.k], v: v }, { l: 'Moles', v: q / (n.n * F) }, { l: 'Moles of electrons', v: q / F }, { l: 'Charge, C', v: q }] };
             }
 
             // The freezing point lowered and the boiling point raised, ΔT = i K m: the molality from one of the molality, the
@@ -1415,7 +1568,7 @@
                 if (el.dataset.lines) return { t: name, shown: true, d: '<div class="calc-tip-value">' + el.dataset.lines + '</div>' + tr(info.d) }; // the spectrum: its lines
                 if (el.classList.contains('calc-pt-text') || /^–?$/.test(shown)) return { t: name, shown: true, d: info.d };
                 // not a name in place of a unit; the mass in full, whatever its places
-                u = unit && el.dataset.fact !== 'shells' && [tr('mass number'), tr('Pauling')].indexOf(unit.textContent) < 0 ? ' ' + (unit.dataset.unit === 'm' ? tr('g/mol') : unit.textContent) : '';
+                u = unit && el.dataset.fact !== 'shells' && [tr('mass number'), tr('Pauling')].indexOf(unit.textContent) < 0 ? '<span class="calc-fx-not"> ' + (unit.dataset.unit === 'm' ? tr('g/mol') : unit.innerHTML) + '</span>' : ''; // faded: it does not go in
                 return { t: name, shown: true, d: info.d, html: (drawn ? shown : value.innerHTML) + u, text: el.hasAttribute('data-v') ? local(statsValue(+el.dataset.v).text) : shown, put: el.hasAttribute('data-v'), v: el.hasAttribute('data-v') ? +el.dataset.v : undefined };
             }
 

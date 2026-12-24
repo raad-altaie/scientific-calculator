@@ -207,19 +207,23 @@
     // towards, where the page scrolls as it would; in lines or pages in Firefox, as the graph reads them. Gives back
     // what marks it again
     function fadeEdges(el) {
+        // how far it is from its left end: right to left it starts at the right, at 0, and goes below 0
+        function past(end) {
+            return getComputedStyle(el).direction === 'rtl' ? end + el.scrollLeft : el.scrollLeft;
+        }
         function mark() {
             var end = el.scrollWidth - el.clientWidth;
-            el.classList.toggle('calc-more-l', end > 1 && el.scrollLeft > 1);
-            el.classList.toggle('calc-more-r', end > 1 && el.scrollLeft < end - 1);
+            el.classList.toggle('calc-more-l', end > 1 && past(end) > 1);
+            el.classList.toggle('calc-more-r', end > 1 && past(end) < end - 1);
         }
         el.addEventListener('scroll', mark, { passive: true });
         el.addEventListener('wheel', function (e) {
-            var end = el.scrollWidth - el.clientWidth,
-                dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? el.clientWidth : 1);
+            var end = el.scrollWidth - el.clientWidth, rtl = getComputedStyle(el).direction === 'rtl',
+                dy = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? el.clientWidth : 1), at = Math.abs(el.scrollLeft);
             if (end < 2 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
-            if ((dy < 0 && el.scrollLeft <= 0) || (dy > 0 && el.scrollLeft >= end - 1)) return;
+            if ((dy < 0 && at <= 0) || (dy > 0 && at >= end - 1)) return;
             e.preventDefault();
-            el.scrollLeft += dy;
+            el.scrollLeft += rtl ? -dy : dy;
         }, { passive: false });
         if (window.ResizeObserver) new ResizeObserver(mark).observe(el);
         return mark;
@@ -2938,7 +2942,7 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         trial = new CalcEngine();
         if (s === null || !trial.paste(s, deg, true, s.indexOf('/') > -1)) return; // whole: a box with - alone is no number yet, not 10 of 10*(-)
         if (!trial.error) trial.press('=', deg);
-        if (trial.error) {
+        if (trial.error || !CalcFormulas.holds(f, inputs)) {
             if (note.classList.contains('calc-fx-warn')) { // Enter has said it, over the boxes
                 box.hidden = true;
                 return;
@@ -3231,7 +3235,7 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
             input.classList.toggle('calc-bad', !input.value.trim());
         });
         read = s === null || trial.paste(s, deg, true); // whole, or a box with - alone would put in the number before it
-        if (s !== null && read && (trial.error || (trial.press('=', deg), trial.error))) {
+        if (s !== null && read && (trial.error || (trial.press('=', deg), trial.error) || !CalcFormulas.holds(f, inputs.map(boxValue)))) {
             fxNote(note, CalcFormulas.why(f, inputs.map(boxValue)));
             fxAnswer(); // said once, over the boxes
             return;
@@ -6698,8 +6702,20 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         return false;
     }
 
-    // popped out, the tabs of a head too many for its room scroll sideways, faded at the side there are more
-    [].forEach.call(root.querySelectorAll('.calc-past-head > .calc-solve-tabs, .calc-past-head > .calc-fx-tabs'), fadeEdges);
+    // the tabs of a head too many for its room scroll sideways, faded at the side there are more; the chosen one is
+    // brought clear of the fade, as the panel opens and as it is chosen
+    [].forEach.call(root.querySelectorAll('.calc-past-head > .calc-solve-tabs, .calc-past-head > .calc-fx-tabs'), function (tabs) {
+        function show() {
+            var on = tabs.querySelector('.calc-on'), a = tabs.getBoundingClientRect(), b = on && on.getBoundingClientRect(),
+                zoom = a.width / tabs.offsetWidth || 1;
+            if (!on || !b.width || tabs.scrollWidth - tabs.clientWidth < 2) return;
+            if (b.right > a.right - 28 * zoom) tabs.scrollLeft += (b.right - a.right) / zoom + 28;
+            else if (b.left < a.left + 28 * zoom) tabs.scrollLeft -= (a.left - b.left) / zoom + 28;
+        }
+        fadeEdges(tabs);
+        tabs.addEventListener('click', function () { setTimeout(show); });
+        if (window.ResizeObserver) new ResizeObserver(show).observe(tabs);
+    });
 
     // as narrow as a phone, the cards open in place again; wider, beside the list
     window.addEventListener('resize', function () {
