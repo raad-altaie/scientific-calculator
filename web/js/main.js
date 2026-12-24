@@ -1087,7 +1087,7 @@
             info = fxItems.constants[+el.parentNode.dataset.i].item;
             return { t: info.t, d: info.d, html: constantValue(info), text: local(info.v), put: true };
         }
-        if (el.classList.contains('calc-fx-answer')) return row && { t: row.t, html: '<span dir="ltr">' + row.html + '</span>', text: local(row.v), put: true }; // of a formula
+        if (el.classList.contains('calc-fx-answer')) return row && { t: row.t, html: '<span dir="ltr">' + row.html + '</span>', text: local(row.v), put: true, eq: true }; // of a formula: Insert equation as well
         if (el.classList.contains('calc-stats-tile')) {
             value = statsNow[el.dataset.k];
             info = CalcTips[(statsTab === 'pairs' ? 'pairs ' : 'stats ') + el.dataset.k];
@@ -1125,11 +1125,22 @@
         // what is under its name scrolls, too long; its buttons stay in sight under it
         peek.innerHTML = '<div class="calc-tip-head"><b>' + (info.shown ? info.t : tr(info.t)) + '</b></div><div class="calc-tip-body">' + (info.d ? '<div>' + tr(info.d) + '</div>' : '') +
             (info.html === undefined ? '</div>' : '<div class="calc-peek-value">' + info.html + '</div></div><div class="calc-peek-acts">' +
-                (info.put ? '<span class="calc-peek-act" data-act="insert">' + tr('Insert') + insertIcon() + '</span>' : '') +
-                '<span class="calc-peek-act" data-act="copy">' + tr('Copy') + '</span></div>');
+                (info.eq ? '<span class="calc-peek-act" data-act="equation">' + tr('Insert equation') + insertIcon() + '</span>' : '') +
+                (info.put ? '<span class="calc-peek-act" data-act="insert">' + tr(info.eq ? 'Insert answer' : 'Insert') + insertIcon() + '</span>' : '') +
+                '<span class="calc-peek-act" data-act="copy">' + tr(info.eq ? 'Copy answer' : 'Copy') + '</span></div>');
         peek.text = info.text;
+        peek.classList.toggle('calc-peek-eq', !!info.eq); // wider, for its three buttons
         peek.hidden = false;
+        fxRoom(peek); // a long equation of a formula smaller, as in its bar
         placeTip(peek, inside(peekTile.getBoundingClientRect()), 8); // above the result, in the middle of it, as a key's tip
+    }
+
+    // the tip of a formula's answer at once, by a click or a touch on it
+    function openPeek(el) {
+        clearTimeout(peekTimer);
+        clearTimeout(peekHide);
+        peekTile = el;
+        showPeek();
     }
 
     function hidePeek() {
@@ -1196,9 +1207,14 @@
 
     // a press elsewhere, a key, or a list scrolled puts it away
     document.addEventListener('mousedown', function (e) {
-        if (!peek.contains(e.target)) hidePeek();
+        var answer = e.target.closest('.calc-fx-answer');
+        if (answer) e.preventDefault(); // the box typed in keeps the focus, and a touch screen its keyboard
+        if (!peek.contains(e.target) && !(answer && answer === peekTile && !e.button)) hidePeek(); // a click on a formula's answer shows its tip, or leaves it
     }, true);
     document.addEventListener('keydown', hidePeek, true);
+    document.addEventListener('contextmenu', function (e) {
+        if (!peek.contains(e.target)) hidePeek(); // the menu in its place
+    }, true);
     document.addEventListener('scroll', function (e) {
         if (!peek.contains(e.target)) hidePeek(); // not its own words scrolled
     }, true);
@@ -1218,7 +1234,8 @@
             peekStill = [e.clientX, e.clientY];
             return;
         }
-        putFrom(tile);
+        if (act.dataset.act === 'equation') insertFormula(tile.closest('.calc-fx-item'));
+        else putFrom(tile);
     }, false);
 
     // the memory and the number format say what they hold now
@@ -1593,12 +1610,14 @@
         if ((row = el.closest('.calc-sv-cell') || el.closest('.calc-sv-tile') || el.closest('.calc-fx-answer')) && (part = peekOf(row)) && part.put) {
             k = part.v !== undefined ? part.v : row.row ? row.row.v : +row.dataset.v; // an element's fact has no row, its v from its peek
             return [
-                [tr('Copy'), function () { copy(part.text); }],
+                [tr(part.eq ? 'Copy answer' : 'Copy'), function () { copy(part.text); }],
                 row.row && row.row.unit && [tr('Copy with unit'), function () { copy(part.text + (row.row.dms ? '' : ' ' + row.row.unit)); }],
-                [tr('Insert'), function () { putFrom(row); }],
+                row.row && row.row.eq && [tr('Copy the equation'), function () { copy(row.row.eq); }],
+                part.eq && [tr('Insert equation'), function () { insertFormula(row.closest('.calc-fx-item')); }],
+                [tr(part.eq ? 'Insert answer' : 'Insert'), function () { putFrom(row); }],
                 null,
                 storeItem(function (letter) { setLetter(letter, k); })
-            ].filter(function (item) { return item !== undefined; });
+            ].filter(function (item) { return item === null || !!item; });
         }
         if (panel === stats && (row = el.closest('.calc-stats-tile')) && statsNow.n && isFinite(statsNow[row.dataset.k])) {
             text = local(statsValue(statsNow[row.dataset.k]).text);
@@ -2784,7 +2803,11 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
     // a formula opens its letters, or closes them; a constant is put in by its Insert, or that of its tip or menu
     fxList.addEventListener('click', function (e) {
         var row = e.target.closest('.calc-fx-row'), item = row && row.parentNode, button = e.target.closest('.calc-fx-btns .calc-past-btn'), k;
-        if (e.target.closest('.calc-fx-answer')) return putAnswer(e.target.closest('.calc-fx-answer')); // from Insert of its tip, or a touch
+        if ((k = e.target.closest('.calc-fx-answer'))) { // put in by Insert answer of its tip or menu; a click or a touch shows the tip
+            if (peekPut) putAnswer(k);
+            else if (k.row) openPeek(k);
+            return;
+        }
         if (e.target.closest('.calc-f-copy')) return copyFormula(e.target.closest('.calc-f-copy')); // it stays open
         if (button && item && fxTab === 'constants') { // its own Insert and Copy, as the history's: Copy its value, as Copy of its menu
             k = fxItems.constants[+item.dataset.i].item;
@@ -2795,7 +2818,6 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         if (!item) {
             if (e.target.closest('.calc-sv-reset')) resetFormula(e.target.closest('.calc-fx-form'));
             if (e.target.closest('.calc-fx-example')) formulaExample(e.target.closest('.calc-fx-item'));
-            if (e.target.closest('.calc-fx-insert')) insertFormula(e.target.closest('.calc-fx-item'));
             if (e.target.closest('.calc-fx-phys')) formulaInPhysics(e.target.closest('.calc-fx-item'), e.target.closest('.calc-fx-bio') ? 'bio' : e.target.closest('.calc-fx-fin') ? 'solve' : 'phys');
             return;
         }
@@ -2887,12 +2909,12 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         return f.deg ? tr('Angles in {v}, the unit in use.', { v: tr(unitWord()) }) : '';
     }
 
-    // The answer of the formula open, in the bar under its boxes once all are filled, worked out as they are typed in and again as
-    // the unit of angles, the number format or a variable changes: c = 5, with its unit; or, quietly, why there is none.
-    // Nothing while a box is empty or half typed. Example only while all of them are empty.
+    // The formula open with its letters filled in and its answer, in the bar under its boxes once all are filled, worked out as they
+    // are typed in and again as the unit of angles, the number format or a variable changes: c = √(3² + 4²), and under it c = 5, with its unit;
+    // or, quietly, why there is none. c = … while a box is empty or half typed. Example only while all of them are empty.
     // typed: as it comes, the list scrolls to it if need be
     function fxAnswer(typed) {
-        var form = fxList.querySelector('.calc-fx-form'), was, f, note, box, inputs, s, trial, x, shown, unit, name;
+        var form = fxList.querySelector('.calc-fx-form'), was, f, note, box, inputs, s, trial, x, shown, unit, eq, some, name;
         if (!form) return;
         f = fxItems.formulas[+form.parentNode.dataset.i].item;
         note = form.querySelector('.calc-fx-note');
@@ -2902,53 +2924,63 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
             note.dataset.usual = fxUsual(f);
             if (!note.classList.contains('calc-fx-warn')) fxNote(note, null);
         }
-        form.querySelector('.calc-fx-example').hidden = inputs.some(function (v) { return v.trim(); });
-        was = !box.hidden;
-        box.hidden = true;
-        box.parentNode.classList.remove('calc-fx-wide');
+        some = inputs.some(function (v) { return v.trim(); });
+        form.querySelector('.calc-fx-example').hidden = some;
+        was = !!box.row;
+        name = f.f.split(/ [=≈] /);
+        name = (name.length > 1 ? name[0] + ' ' : '') + (f.f.indexOf(' ≈ ') > -1 ? '≈ ' : '= '); // = alone for one with no letter of its own
+        box.hidden = !some;
+        box.className = 'calc-fx-answer calc-wait';
+        form.querySelector('.calc-sv-results').hidden = true; // on a line over the answer, as the cards of the solver have it, once there is one
+        box.innerHTML = '<span class="calc-fx-is" dir="ltr">' + name + '…</span>';
         box.row = null; // what its tip shows (peekOf)
-        form.querySelector('.calc-fx-insert').classList.toggle('calc-off', inputs.some(function (v) { return !v.trim(); })); // grey till all are filled; a click says which are not
         s = CalcFormulas.fill(f, inputs, deg);
         trial = new CalcEngine();
-        if (s === null || !trial.paste(s, deg, true)) return; // whole: a box with - alone is no number yet, not 10 of 10*(-)
+        if (s === null || !trial.paste(s, deg, true, s.indexOf('/') > -1)) return; // whole: a box with - alone is no number yet, not 10 of 10*(-)
         if (!trial.error) trial.press('=', deg);
-        box.classList.toggle('calc-none', !!trial.error);
         if (trial.error) {
-            if (note.classList.contains('calc-fx-warn')) return; // Insert has said it, over the boxes
+            if (note.classList.contains('calc-fx-warn')) { // Enter has said it, over the boxes
+                box.hidden = true;
+                return;
+            }
+            box.className = 'calc-fx-answer calc-none';
             box.innerHTML = '<span class="calc-fx-is">' + tr(CalcFormulas.why(f, inputs)) + '</span>';
             if (CalcLang.rtl) ltrRuns(box.firstChild);
-            box.hidden = false;
             return;
         }
         x = +(+trial.value).toPrecision(13);
         shown = f.u === 'money' && (!x || Math.abs(x) >= 0.01) ? placesValue(x, 2) :
             shownResult({ value: String(x), frac: fracMode, dms: dmsMode && f.u === 'angle' }, String(x));
         unit = f.u === 'money' || (f.u === 'angle' && dmsMode) ? '' : f.u === 'angle' ? ['rad', '°', 'grad'][deg] : f.u || '';
-        name = f.f.split(/ [=≈] /);
-        box.innerHTML = '<span class="calc-fx-is" dir="ltr"><span class="calc-fx-not">' + (name.length > 1 ? name[0] + (f.f.indexOf(' ≈ ') > -1 ? ' ≈ ' : ' = ') : '= ') +
-            '</span><b>' + shown.html.replace(/^-/, '−') + '</b>' + (unit ? '<span class="calc-fx-not">' + (unit === '°' ? '' : ' ') + unit + '</span>' : '') + '</span>';
-        box.row = { t: f.t, v: x, unit: unit, html: box.firstChild.innerHTML };
-        box.hidden = false;
+        shown = '<b>' + shown.html.replace(/^-/, '−') + '</b>' + (unit ? '<span class="calc-fx-not">' + (unit === '°' ? '' : ' ') + unit + '</span>' : '');
+        eq = trial.equation(trial.stacks()).replace(/ =$/, ''); // as Insert equation puts it in; none for a number alone
+        if (fmt.group) eq = CalcEngine.group(eq, fmt.group);
+        box.className = 'calc-fx-answer';
+        form.querySelector('.calc-sv-results').hidden = false;
+        name = '<span class="calc-fx-of">' + name + '</span>'; // F = quieter than what it is
+        shown = (eq ? '<span class="calc-fx-work">' + name + eq + '</span>' : '') + '<span class="calc-fx-res">' + name + shown + '</span>';
+        box.innerHTML = '<span class="calc-fx-is" dir="ltr">' + shown + '</span>';
+        box.row = { t: f.t, v: x, unit: unit, eq: local(trial.text().replace(/ =$/, '')), html: shown }; // its tip: all of it, however long
         fxRoom(box);
         if (typed && !was) box.closest('.calc-fx-actions').scrollIntoView({ block: 'nearest' });
     }
 
-    // The answer starts where the boxes do; cut there, or the buttons pushed under it, it takes the room under the letters
-    // too, if that shows it whole or keeps them on one line
+    // The equation is on one line, its answer under it: one too long for the bar is drawn smaller, to a little over half,
+    // and an equation too long even then is cut, fading out. In the tip an answer too long goes on to another line
     function fxRoom(box) {
-        if (box.hidden || !box.row) return;
-        var acts = box.parentNode, is = box.firstChild, btns = acts.querySelector('.calc-fx-btns'), cut;
-        function under() { return btns.offsetTop >= box.offsetTop + box.offsetHeight; }
-        acts.classList.remove('calc-fx-wide');
-        cut = is.scrollWidth > is.clientWidth;
-        if (!cut && !under()) return;
-        acts.classList.add('calc-fx-wide');
-        if (!cut && under()) acts.classList.remove('calc-fx-wide');
+        if (box.hidden) return;
+        [].forEach.call(box.querySelectorAll('.calc-fx-work, .calc-fx-res'), function (line) {
+            line.style.fontSize = '';
+            line.classList.remove('calc-cut');
+            if (!line.clientWidth || line.scrollWidth <= line.clientWidth) return;
+            line.style.fontSize = Math.max(0.58, Math.floor(line.clientWidth / line.scrollWidth * 98) / 100) * parseFloat(getComputedStyle(line).fontSize) + 'px';
+            line.classList.toggle('calc-cut', line.scrollWidth > line.clientWidth);
+        });
     }
 
     // the answer put into the equation as a number, as a constant is
     function putAnswer(box) {
-        if (box.row && mayPut()) putConstant(box.row);
+        if (box.row) putConstant(box.row);
     }
 
     // Example: the one of the formula's tip typed in its boxes, its angles in the unit in use
@@ -3137,7 +3169,7 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         item.scrollIntoView({ block: 'nearest' });
     }
 
-    // A box for each letter of the formula, all empty at first, and Insert; a formula with angles says their unit.
+    // A box for each letter of the formula, all empty at first, and the bar of its answer; a formula with angles says their unit.
     // quiet: opened by itself, beside the list, its first box not to type in yet
     function openFormula(item, quiet) {
         var open = fxList.querySelector('.calc-fx-item.calc-on'), f, form, first;
@@ -3160,10 +3192,10 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
                 // a keyboard with letters, for A to J as well as numbers
                 '<input type="text" autocapitalize="characters" spellcheck="false" autocomplete="off" maxlength="40" placeholder="' +
                 tr(v[2]) + '"></label>';
-        }).join('') + '<div class="calc-fx-actions"><div class="calc-fx-acts"><span class="calc-fx-example" role="button" hidden>' + tr('Example') + '</span>' + // a bar at the bottom: the answer, Example in its place while the boxes are empty, then the buttons
-            '<div class="calc-fx-answer" aria-live="polite" hidden></div><span class="calc-fx-btns">' + (f.p && !physButton.hidden ? '<span class="calc-fx-phys" role="button">' + tr('In Physics') + '</span>' : '') + (f.b && !bioButton.hidden ? '<span class="calc-fx-phys calc-fx-bio" role="button">' + tr('In Biology') + '</span>' : '') + // its card of the Physics panel, beside Insert
+        }).join('') + '<div class="calc-fx-actions"><div class="calc-sv-results" hidden>' + tr('Results') + '</div><div class="calc-fx-acts"><span class="calc-fx-example" role="button" hidden>' + tr('Example') + '</span>' + // a bar at the bottom: the answer, Example in its place while the boxes are empty, then the buttons
+            '<div class="calc-fx-answer" aria-live="polite" hidden></div><span class="calc-fx-btns">' + (f.p && !physButton.hidden ? '<span class="calc-fx-phys" role="button">' + tr('In Physics') + '</span>' : '') + (f.b && !bioButton.hidden ? '<span class="calc-fx-phys calc-fx-bio" role="button">' + tr('In Biology') + '</span>' : '') + // its card of the Physics panel
             (f.fin && !solveButton.hidden ? '<span class="calc-fx-phys calc-fx-fin" role="button">' + tr('In Finance') + '</span>' : '') + // of money, its card of the solver's Finance tab
-            '<span class="calc-fx-insert">' + tr('Insert equation') + insertIcon() + '</span></span></div></div></div>'; // the bar in the grid of the boxes, to start where they do
+            '</span></div></div></div>';
         item.classList.add('calc-on');
         form.querySelector('.calc-fx-note').dataset.usual = fxUsual(f);
         first = form.querySelector('input');

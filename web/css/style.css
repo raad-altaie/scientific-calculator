@@ -3075,17 +3075,20 @@
     box-shadow: 0 0 0 1px #d86672;
 }
 
-/* the answer of a formula, in the bar under its boxes: resting on it shows its tip, with Insert and Copy; why
-   there is none, in small */
+/* a formula filled in and its answer, in the bar under its boxes: resting on it, or a click, shows its tip, with Insert
+   equation, Insert answer and Copy answer; why there is none, in small */
 #calculator .calc-fx-answer {
     display: flex;
     align-items: center;
     min-width: 0;
-    padding: 0 6px;
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 5px 14px;
     border-radius: 4px;
     color: #000;
-    font-size: 16px;
-    line-height: 26px;
+    font-size: 18px;
+    line-height: 28px;
+    cursor: pointer;
     -webkit-user-select: none;
     user-select: none;
 }
@@ -3095,8 +3098,23 @@
     display: none;
 }
 
-#calculator .calc-fx-answer:not(.calc-none) {
-    background: #8eab9b;
+#calculator .calc-fx-answer:not(.calc-none, .calc-wait) {
+    background: #9bb7a8;
+}
+
+/* a box empty yet: F = … */
+#calculator .calc-fx-answer.calc-wait {
+    color: #4f6659;
+    cursor: default;
+}
+
+/* F = before the equation and the answer, quieter than both */
+#calculator .calc-fx-answer .calc-fx-of {
+    color: #4a6054;
+}
+
+#calculator .calc-peek-value .calc-fx-of {
+    opacity: 0.6;
 }
 
 /* its unit, after the number, in a quieter color */
@@ -3104,24 +3122,62 @@
     color: #2b3a32;
 }
 
-/* its letter and its unit fade in its tip: Insert and Copy take the number alone */
+/* its unit fades in its tip: Insert answer and Copy take the number alone */
 #calculator .calc-peek-value .calc-fx-not {
     opacity: 0.45;
 }
 
-#calculator.calc-touch .calc-fx-answer:not(.calc-none) {
-    cursor: pointer;
+#calculator .calc-peek-value .calc-fx-work {
+    white-space: nowrap;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    padding: 2px 0;
 }
 
 #calculator .calc-fx-answer .calc-fx-is {
+    display: flex;
+    flex-direction: column; /* x = the equation, and under it x = the answer */
+    align-items: flex-start;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
     white-space: nowrap;
 }
 
+/* the equation, as dark as its answer: a long one is drawn smaller (fxRoom), then cut; all of it in the tip */
+#calculator .calc-fx-answer .calc-fx-work {
+    box-sizing: border-box;
+    max-width: 100%;
+    padding: 2px 0;
+    overflow: hidden;
+    font-size: 18px; /* as its answer, so the = of both are in line */
+}
+
+/* cut: it fades out, as a root or a fraction cut has no … of its own */
+#calculator .calc-fx-answer .calc-fx-work.calc-cut {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+
+#calculator .calc-fx-answer .calc-fx-work :is(sup, sub),
+#calculator:is(#calculator) .calc-peek .calc-fx-work :is(sup, sub) {
+    font-size: 70%;
+    line-height: 0;
+}
+
+/* the bar of a root clear of what is under it, a power as well, in the bar and in its tip */
+#calculator :is(.calc-fx-answer, .calc-peek) .calc-fx-work .calc-root {
+    padding-top: 0.22em;
+    padding-right: 0.12em;
+    line-height: 1.15;
+}
+
+/* its answer, never past the bar: a long one is drawn smaller (fxRoom) */
+#calculator .calc-fx-answer .calc-fx-res {
+    max-width: 100%;
+}
+
 #calculator .calc-fx-answer .calc-fr {
-    font-size: 0.7em;
+    font-size: 0.8em;
 }
 
 #calculator .calc-fx-answer.calc-none {
@@ -3129,53 +3185,39 @@
     color: #33443b;
     font-size: 12px;
     line-height: 15px;
+    cursor: default;
 }
 
 #calculator .calc-fx-answer.calc-none .calc-fx-is {
+    display: block;
     white-space: normal;
 }
 
-/* the bar at the bottom of a formula, to its edges: the answer at its start and the buttons at its end, on a line of their
-   own under it where there is no room for both. A line of the grid of the boxes, on its columns: what is in it
-   starts where the boxes do, however wide their letters */
+/* the bar at the bottom of a formula, to its edges: Example or the answer in the middle, its card's button, In Physics,
+   beside Example and under the answer */
 #calculator .calc-fx-actions {
-    display: grid;
     grid-column: 1 / -1;
-    grid-template-columns: subgrid;
     margin: 7px -9px -8px; /* and the 8px between the lines of the grid */
-    padding: 7px 9px;
-    border-top: 1px solid #8eab9b;
-    border-radius: 0 0 4px 4px;
-    background: #abc6b7;
+    padding: 2px 9px 9px;
+}
+
+/* Results on a line over the answer, once there is one */
+#calculator .calc-fx-actions > .calc-sv-results {
+    margin: 0 0 7px;
 }
 
 #calculator .calc-fx-acts {
     display: flex;
-    flex-wrap: wrap;
-    grid-column: 2 / -1;
+    flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
-    gap: 6px 10px;
+    gap: 7px;
     min-width: 0;
 }
 
-/* the answer, or Example, at the start of the bar, the buttons at its end */
-#calculator .calc-fx-actions :is(.calc-fx-example, .calc-fx-answer) {
-    margin-inline-end: auto;
-}
-
-/* the answer's background from the edge of the boxes over it, its words a tad in, by its padding */
-#calculator .calc-fx-actions .calc-fx-answer {
-    margin-inline-start: 0;
-}
-
-/* no room for it there (fxRoom): from under the letters */
-#calculator .calc-fx-acts.calc-fx-wide {
-    grid-column: 1 / -1;
-}
-
-#calculator .calc-fx-actions .calc-fx-answer.calc-none {
-    margin-inline-start: 6px;
+#calculator .calc-fx-acts:has(> .calc-fx-example:not([hidden])) {
+    flex-flow: row wrap;
+    justify-content: center;
+    gap: 7px 10px;
 }
 
 /* the unit of angles, beside Reset */
@@ -3214,34 +3256,7 @@
     line-height: 14px;
 }
 
-#calculator .calc-fx-insert {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 0 5px 0 10px; /* less after the arrow, which has room of its own */
-    border-radius: 4px;
-    background: #3a5872;
-    color: #fff;
-    font-size: 13px;
-    line-height: 26px;
-    cursor: pointer;
-    -webkit-user-select: none;
-    user-select: none;
-}
-
-/* the arrow of insert in the history, mirrored: here it is at the right */
-#calculator .calc-fx-insert svg {
-    flex: none;
-    width: 11px;
-    height: 11px;
-    transform: scaleX(-1);
-}
-
-#calculator .calc-fx-insert:hover {
-    background: #46677f;
-}
-
-/* Insert, and of a formula of physics its card in the Physics panel beside it: a button without a fill, as it goes elsewhere */
+/* of a formula of physics, biology or money, its card in that panel: a button without a fill, as it goes elsewhere */
 #calculator .calc-fx-btns {
     display: flex;
     flex-wrap: wrap;
@@ -3249,7 +3264,27 @@
     gap: 6px;
 }
 
-#calculator .calc-fx-example,
+#calculator .calc-fx-btns:empty {
+    display: none;
+}
+
+/* Example, as on every other card (.calc-sv-again) */
+#calculator .calc-fx-example {
+    padding: 0 12px;
+    border-radius: 4px;
+    background: #3a5872;
+    color: #fff;
+    font-size: 13px;
+    line-height: 24px;
+    cursor: pointer;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+#calculator .calc-fx-example:hover {
+    background: #46677f;
+}
+
 #calculator .calc-fx-phys {
     padding: 0 10px;
     border: 1px solid #3a5872;
@@ -3262,34 +3297,15 @@
     user-select: none;
 }
 
-#calculator .calc-fx-example:hover,
 #calculator .calc-fx-phys:hover {
     background: rgba(58, 88, 114, 0.12);
 }
 
-#calculator .calc-fx-insert:active {
-    background: #31495e;
-}
-
 /* in the bar of a formula a little smaller, so the answer stands out; not on a touch screen, for a finger */
-#calculator:not(.calc-touch) .calc-fx-actions .calc-fx-insert {
-    gap: 4px;
-    padding: 0 4px 0 8px;
-    font-size: 12px;
-    line-height: 22px;
-}
-
-#calculator:not(.calc-touch) .calc-fx-actions :is(.calc-fx-example, .calc-fx-phys) {
+#calculator:not(.calc-touch) .calc-fx-actions .calc-fx-phys {
     padding: 0 8px;
     font-size: 12px;
     line-height: 20px;
-}
-
-/* a box empty yet: nothing to put in */
-#calculator .calc-fx-insert.calc-off {
-    background: #3a5872;
-    opacity: 0.4;
-    cursor: default;
 }
 
 /* a faint arrow in the top right corner of a card that opens: down while it is closed, up while
@@ -6488,7 +6504,7 @@
     right: 0;
     padding: 0 8px 0 0; /* the room at the right is inside, so the dots cover it */
     text-indent: 5px; /* the line starts 6px from the left, as the buttons above it */
-    top: 19px;
+    top: 25px; /* the bar of a root over a fraction as far from the buttons as its foot is from the result */
     height: 32px;
     line-height: 28px;
     font-size: 15px;
@@ -6497,6 +6513,25 @@
     text-align: right;
     white-space: nowrap;
     overflow: hidden;
+}
+
+/* a/b on, the result a fraction, taller: the line up, off its top */
+#calculator:has(#box .calc-fr) .calc-log {
+    top: 19px;
+}
+
+/* the bar of a root clear of the number under it, and of its power; not with a fraction as the result, with no room for it */
+#calculator:not(:has(#box .calc-fr)) .calc-log .calc-root {
+    padding-top: 0.17em;
+}
+
+#calculator:not(:has(#box .calc-fr)) .calc-log .calc-fr .calc-root {
+    padding-top: 0.14em;
+}
+
+/* the room at the start of the line is not that of each root and fraction in it as well */
+#calculator .calc-log :is(.calc-root, .calc-fr) {
+    text-indent: 0;
 }
 
 /* fraction mode off: no fraction is drawn in the line, so it sits lower, nearer the result */
@@ -6786,6 +6821,11 @@
 #calculator #box > .calc-fr {
     position: relative;
     top: -4px;
+}
+
+/* as high in an equation being typed, its + and its bars together: off the labels too */
+#calculator #box:has(.calc-fr):not(:has(> .calc-fr)) {
+    top: -3px;
 }
 
 /* the line clips what is past its edge: room above it, so the bar of a root
@@ -7182,6 +7222,26 @@
     pointer-events: auto;
 }
 
+/* of a formula's answer: as wide as its three buttons, which go on to another line where there is no room */
+#calculator .calc-peek.calc-peek-eq,
+#calculator:is(.calc-panel-big, .calc-big) .calc-peek.calc-peek-eq {
+    width: max-content;
+    min-width: 214px;
+    max-width: min(460px, calc(100% - 12px));
+}
+
+#calculator .calc-peek.calc-peek-eq .calc-peek-value {
+    font-size: 18px;
+}
+
+#calculator:is(.calc-panel-big, .calc-big) .calc-peek-eq .calc-peek-value {
+    font-size: 22px;
+}
+
+#calculator .calc-peek-eq .calc-peek-acts {
+    flex-wrap: wrap;
+}
+
 #calculator .calc-peek-value {
     margin: 4px 0 7px;
     color: #fff;
@@ -7212,6 +7272,15 @@
 
 #calculator .calc-peek-value .calc-fr {
     font-size: 0.65em;
+}
+
+#calculator .calc-peek-value .calc-fr .calc-fr {
+    font-size: 1em; /* one in another, with a slash, as the text round it */
+}
+
+/* too long even drawn smaller (fxRoom): on to more lines, as here all of it is seen */
+#calculator .calc-peek-value .calc-fx-work.calc-cut {
+    white-space: normal;
 }
 
 #calculator .calc-peek-acts {
@@ -10532,7 +10601,7 @@
     line-height: 18px;
 }
 
-#calculator.calc-panel-big .calc-big-on :is(.calc-sv-again, .calc-fx-insert) {
+#calculator.calc-panel-big .calc-big-on .calc-sv-again {
     border-radius: 6px;
     font-size: 14px;
     line-height: 30px;
@@ -10543,16 +10612,23 @@
     padding: 0 18px;
 }
 
-#calculator.calc-panel-big .calc-big-on .calc-fx-insert {
-    padding: 0 10px 0 16px;
+#calculator.calc-panel-big .calc-big-on .calc-fx-answer:not(.calc-none) {
+    font-size: 22px;
+    line-height: 34px;
 }
 
-#calculator.calc-panel-big .calc-big-on .calc-fx-answer:not(.calc-none) {
-    font-size: 19px;
+#calculator.calc-panel-big .calc-big-on .calc-fx-answer .calc-fx-work {
+    font-size: 22px;
+}
+
+#calculator.calc-panel-big .calc-big-on .calc-fx-example {
+    padding: 0 18px;
+    border-radius: 6px;
+    font-size: 14px;
     line-height: 30px;
 }
 
-#calculator.calc-panel-big .calc-big-on :is(.calc-fx-example, .calc-fx-phys) {
+#calculator.calc-panel-big .calc-big-on .calc-fx-phys {
     padding: 0 14px;
     border-radius: 6px;
     font-size: 14px;
@@ -10759,6 +10835,21 @@
     text-align: right;
 }
 
+/* the two lines of a formula's answer, maths: at the left, as they are read, a fraction in its middle */
+.lang-rtl #calculator .calc-peek-eq .calc-peek-value {
+    direction: ltr;
+}
+
+.lang-rtl #calculator .calc-peek-eq .calc-peek-value,
+.lang-rtl #calculator .calc-peek-eq .calc-peek-value * {
+    text-align: left;
+}
+
+.lang-rtl #calculator .calc-peek-eq .calc-peek-value .calc-fr,
+.lang-rtl #calculator .calc-peek-eq .calc-peek-value .calc-fr * {
+    text-align: center;
+}
+
 .lang-rtl #calculator .calc-rtl {
     unicode-bidi: isolate;
     direction: rtl;
@@ -10955,7 +11046,7 @@
 
 /* every arrow of Insert from the right, up into the display, as the page reads: mirrored back where it was
    mirrored, and of a letter's value and of a note, drawn from the left (insertIcon), mirrored */
-.lang-rtl #calculator :is(.calc-fx-insert, .calc-peek-act, .calc-graph-pop-row, .calc-fx-btns [data-act="insert"]) svg {
+.lang-rtl #calculator :is(.calc-peek-act, .calc-graph-pop-row, .calc-fx-btns [data-act="insert"]) svg {
     transform: none;
 }
 

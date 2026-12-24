@@ -348,6 +348,7 @@ async function calculator(page, at) {
     await page.type('2\r1\r4\r');
     note = await page.calc('document.querySelector(".calc-fx-note").textContent');
     check(/No real roots/.test(note), t + 'no real roots: the note says so', note);
+    check(await page.calc('document.querySelector(".calc-fx-answer").hidden'), t + 'said once: nothing in place of the answer');
     check(await open(page, '.calc-fx') && await shown(page) === '10', t + 'and nothing goes in', await shown(page));
     await page.calc('(function (i) { i.focus(); i.select(); })(document.querySelectorAll(".calc-fx-var input")[2])');
     await page.type('-4');
@@ -371,21 +372,34 @@ async function calculator(page, at) {
     await page.type('newton second\r');
     await page.calc('document.querySelector(".calc-fx-form .calc-sv-reset").click()');
     check(await page.calc('document.querySelector(".calc-fx-answer").hidden && !document.querySelector(".calc-fx-example").hidden'), t + 'empty boxes: no answer, and Example');
-    check(await page.calc('document.querySelector(".calc-fx-insert").classList.contains("calc-off")'), t + 'and Insert equation grey');
+    check(await page.calc('document.querySelector(".calc-fx-form .calc-sv-results").hidden'), t + 'and no Results on the line');
     await page.calc('document.querySelector(".calc-fx-example").click()');
-    check(await page.calc('!document.querySelector(".calc-fx-insert").classList.contains("calc-off")'), t + 'all filled: Insert equation is not grey');
     note = await page.calc('document.querySelector(".calc-fx-answer .calc-fx-is").textContent');
-    check(note === 'F = 98 N' && await page.calc('document.querySelector(".calc-fx-example").hidden'), t + 'Example fills them: F = 98 N, and it goes', note);
+    check(/^F = 10\s*×\s*9\.8F = 98 N$/.test(note) && await page.calc('document.querySelector(".calc-fx-example").hidden'), t + 'Example fills them: F = 10 × 9.8, and under it F = 98 N, and it goes', note);
+    check(await page.calc('!document.querySelector(".calc-fx-form .calc-sv-results").hidden'), t + 'Results on the line over it');
     await page.type('2');
     note = await page.calc('document.querySelector(".calc-fx-answer .calc-fx-is").textContent');
-    check(note === 'F = 19.6 N', t + 'the answer follows what is typed', note);
+    check(/^F = 2\s*×\s*9\.8F = 19\.6 N$/.test(note), t + 'the answer follows what is typed', note);
     check(await page.calc('(function (a, l) { return a.bottom <= l.bottom + 1 && a.top >= l.top; })(document.querySelector(".calc-fx-answer").getBoundingClientRect(), document.querySelector(".calc-fx-list").getBoundingClientRect())'),
         t + 'and is in sight');
     await page.calc('(function (b) { b.value = "-"; b.dispatchEvent(new Event("input", { bubbles: true })); })(document.querySelectorAll(".calc-fx-form input")[1])');
-    check(await page.calc('document.querySelector(".calc-fx-answer").hidden'), t + 'none for a box with - alone');
+    check(await page.calc('document.querySelector(".calc-fx-answer.calc-wait").textContent') === 'F = …', t + 'none for a box with - alone: F = …');
     await page.calc('(function (b) { b.value = "9.8"; b.dispatchEvent(new Event("input", { bubbles: true })); })(document.querySelectorAll(".calc-fx-form input")[1])');
     await page.hover('.calc-fx-answer');
-    check(await page.until('!document.querySelector(".calc-peek").hidden && document.querySelectorAll(".calc-peek .calc-peek-act").length === 2', 2500), t + 'resting on it shows its tip, with Insert and Copy');
+    check(await page.until('!document.querySelector(".calc-peek").hidden && document.querySelectorAll(".calc-peek .calc-peek-act").length === 3', 2500), t + 'resting on it shows its tip, with Insert equation, Insert answer and Copy answer');
+    note = await page.calc('[].map.call(document.querySelectorAll(".calc-peek .calc-peek-act"), function (b) { return b.textContent.trim(); }).join("|")');
+    check(note === 'Insert equation|Insert answer|Copy answer', t + 'in that order', note);
+    await page.click('.calc-peek [data-act=insert]');
+    check(!await open(page, '.calc-fx') && await shown(page) === '19.6', t + 'Insert answer puts the number in', await shown(page));
+    await page.click('.calc-fx-btn');
+    await page.calc('(function (s) { s.value = ""; })(document.querySelector(".calc-fx-search"))');
+    await page.type('newton second\r');
+    await page.calc('document.querySelector(".calc-fx-example").click()');
+    await page.click('.calc-fx-answer');
+    check(await open(page, '.calc-fx') && await page.calc('!document.querySelector(".calc-peek").hidden'), t + 'a click on it shows the tip at once, and puts nothing in');
+    await page.rightClick('.calc-fx-answer');
+    check(await page.calc('document.querySelector(".calc-peek").hidden && !!document.querySelector(".calc-menu-box") && !document.querySelector(".calc-menu-box").hidden'), t + 'a right click has its menu in place of the tip');
+    await page.key('Escape', 27);
     await page.key('Escape', 27);
 
     // the tip of a formula: what it gives, its letters and an example
