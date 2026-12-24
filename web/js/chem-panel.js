@@ -2134,7 +2134,7 @@
                     if (convButton.hidden || g < 0) return;
                     app.convTab = 'units';
                     convSearch.value = '';
-                    showConv(true); // which puts in a result of the display: the page's value, after it
+                    showConv(true);
                     app.unitCards.put(app.UNIT_TOOLS.units[g].id, { v: kept.v, u: kept.u });
                     convTabs();
                     convFocus();

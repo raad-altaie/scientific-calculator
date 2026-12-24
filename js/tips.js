@@ -136,7 +136,7 @@
         'converter': {
             t: 'Converter',
             d: 'Length, area, volume, mass, temperature, speed, time, data, pressure, energy, power, angles and ' +
-                'fuel economy. The result shown is the value to start from; click a converted value to put it in. ' +
+                'fuel economy. Click a converted value to put it in. ' +
                 'Its Dates tab counts the days between two dates and moves a date on.',
             k: ''
         },

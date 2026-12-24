@@ -298,7 +298,7 @@ async function calculator(page, at) {
     check(await shown(page) === '5', t + '2 + 3 = 5', await shown(page));
     check(await buttons(page) === 'calc-hist calc-fx-btn calc-graph-btn calc-numbers-btn calc-solve-btn calc-chem-btn calc-phys-btn calc-bio-btn calc-stat-btn calc-notes-btn', t + 'the clock, with a history as without', await buttons(page));
 
-    // the panel: the search has the keys, the result in the display starts the first box
+    // the panel: the search has the keys, the first box is empty, whatever the display has
     await page.click('.calc-fx-btn');
     check(await open(page, '.calc-fx'), t + 'f(x) opens the panel');
     check(await page.calc('document.querySelector(".calc-fx-tab.calc-on").dataset.tab') === 'formulas', t + 'it opens on Formulas at first');
@@ -322,8 +322,8 @@ async function calculator(page, at) {
     check(/^Area of a circle\|Circumference of a circle\|/.test(found) && found.indexOf('Pythagorean') < 0,
         t + 'the search finds the circles, and only formulas about them', found);
     await page.type('\r');
-    check(await page.calc('document.activeElement.value') === '5', t + 'the first box starts with the result, 5');
-    await page.type('\r');
+    check(await page.calc('document.activeElement.value') === '', t + 'the first box is empty, not the result, 5');
+    await page.type('5\r');
     check(!await open(page, '.calc-fx'), t + 'Insert closes the panel');
     check(/^π × 52$/.test(await shown(page)), t + 'the equation of the circle is in the display, π as π', await shown(page));
     await page.type('\r');
@@ -3785,7 +3785,7 @@ async function converter(page, at) {
     check(await buttons(page) === 'calc-hist calc-fx-btn calc-conv-btn calc-graph-btn calc-numbers-btn calc-solve-btn calc-chem-btn calc-phys-btn calc-bio-btn calc-stat-btn calc-notes-btn', t + 'the converter between f(x) and the graph',
         await buttons(page));
 
-    // the result shown is the value to start from
+    // the result shown is not put in
     await page.type('5\r');
     await page.click('.calc-conv-btn');
     check(await open(page, '.calc-conv'), t + 'the arrows open the converter');
@@ -3819,7 +3819,7 @@ async function converter(page, at) {
 
     // the units of a group are its own; a click puts a value in
     await page.click('.calc-conv-btn');
-    check(await page.calc('document.querySelector(".calc-conv-units .calc-sv-item.calc-on input").value') === '6000', t + 'the new result starts it', await page.calc('document.querySelector(".calc-conv-units .calc-sv-item.calc-on input").value') + ' / ' + await shown(page));
+    check(await page.calc('document.querySelector(".calc-conv-units .calc-sv-item.calc-on input").value') === '6', t + 'its value kept, not the new result', await page.calc('document.querySelector(".calc-conv-units .calc-sv-item.calc-on input").value') + ' / ' + await shown(page));
     await chooseGroup(page, 'Temperature');
     await choose(page, '.calc-conv-units .calc-sv-item.calc-on .calc-sv-pick', 'Fahrenheit');
     await page.calc('(function (i) { i.value = "212"; i.dispatchEvent(new Event("input", { bubbles: true })); })(document.querySelector(".calc-conv-units .calc-sv-item.calc-on input"))');

@@ -2905,6 +2905,7 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         form.querySelector('.calc-fx-example').hidden = inputs.some(function (v) { return v.trim(); });
         was = !box.hidden;
         box.hidden = true;
+        box.parentNode.classList.remove('calc-fx-wide');
         box.row = null; // what its tip shows (peekOf)
         form.querySelector('.calc-fx-insert').classList.toggle('calc-off', inputs.some(function (v) { return !v.trim(); })); // grey till all are filled; a click says which are not
         s = CalcFormulas.fill(f, inputs, deg);
@@ -2928,7 +2929,21 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
             '</span><b>' + shown.html.replace(/^-/, '−') + '</b>' + (unit ? '<span class="calc-fx-not">' + (unit === '°' ? '' : ' ') + unit + '</span>' : '') + '</span>';
         box.row = { t: f.t, v: x, unit: unit, html: box.firstChild.innerHTML };
         box.hidden = false;
-        if (typed && !was) box.parentNode.scrollIntoView({ block: 'nearest' });
+        fxRoom(box);
+        if (typed && !was) box.closest('.calc-fx-actions').scrollIntoView({ block: 'nearest' });
+    }
+
+    // The answer starts where the boxes do; cut there, or the buttons pushed under it, it takes the room under the letters
+    // too, if that shows it whole or keeps them on one line
+    function fxRoom(box) {
+        if (box.hidden || !box.row) return;
+        var acts = box.parentNode, is = box.firstChild, btns = acts.querySelector('.calc-fx-btns'), cut;
+        function under() { return btns.offsetTop >= box.offsetTop + box.offsetHeight; }
+        acts.classList.remove('calc-fx-wide');
+        cut = is.scrollWidth > is.clientWidth;
+        if (!cut && !under()) return;
+        acts.classList.add('calc-fx-wide');
+        if (!cut && under()) acts.classList.remove('calc-fx-wide');
     }
 
     // the answer put into the equation as a number, as a constant is
@@ -3122,8 +3137,7 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
         item.scrollIntoView({ block: 'nearest' });
     }
 
-    // A box for each letter of the formula, and Insert. A result in the display
-    // is put in the first one, to start from; a formula with angles says their unit.
+    // A box for each letter of the formula, all empty at first, and Insert; a formula with angles says their unit.
     // quiet: opened by itself, beside the list, its first box not to type in yet
     function openFormula(item, quiet) {
         var open = fxList.querySelector('.calc-fx-item.calc-on'), f, form, first;
@@ -3146,18 +3160,16 @@ function clearGraph() { return graphPart.clearGraph.apply(this, arguments); }
                 // a keyboard with letters, for A to J as well as numbers
                 '<input type="text" autocapitalize="characters" spellcheck="false" autocomplete="off" maxlength="40" placeholder="' +
                 tr(v[2]) + '"></label>';
-        }).join('') + '</div><div class="calc-fx-actions"><span class="calc-fx-example" role="button" hidden>' + tr('Example') + '</span>' + // a bar at the bottom: the answer, Example in its place while the boxes are empty, then the buttons
+        }).join('') + '<div class="calc-fx-actions"><div class="calc-fx-acts"><span class="calc-fx-example" role="button" hidden>' + tr('Example') + '</span>' + // a bar at the bottom: the answer, Example in its place while the boxes are empty, then the buttons
             '<div class="calc-fx-answer" aria-live="polite" hidden></div><span class="calc-fx-btns">' + (f.p && !physButton.hidden ? '<span class="calc-fx-phys" role="button">' + tr('In Physics') + '</span>' : '') + (f.b && !bioButton.hidden ? '<span class="calc-fx-phys calc-fx-bio" role="button">' + tr('In Biology') + '</span>' : '') + // its card of the Physics panel, beside Insert
             (f.fin && !solveButton.hidden ? '<span class="calc-fx-phys calc-fx-fin" role="button">' + tr('In Finance') + '</span>' : '') + // of money, its card of the solver's Finance tab
-            '<span class="calc-fx-insert">' + tr('Insert equation') + insertIcon() + '</span></span></div>';
+            '<span class="calc-fx-insert">' + tr('Insert equation') + insertIcon() + '</span></span></div></div></div>'; // the bar in the grid of the boxes, to start where they do
         item.classList.add('calc-on');
         form.querySelector('.calc-fx-note').dataset.usual = fxUsual(f);
         first = form.querySelector('input');
-        if (!engine.edit && !engine.error && (engine.done || engine.plain()) && +engine.value) {
-            first.value = local(+(+engine.value).toPrecision(13));
-        }
         fxResetShown(form);
         fxAnswer();
+        if (window.ResizeObserver) new ResizeObserver(function () { fxRoom(form.querySelector('.calc-fx-answer')); }).observe(form); // popped out, or the window another size
         if (!quiet && focusBox(first)) first.select();
         item.firstChild.scrollIntoView({ block: 'nearest' }); // its row: beside the list, the card itself is not in it
     }
@@ -5908,16 +5920,12 @@ function chemBig() { return chemPart.chemBig.apply(this, arguments); }
         showConv(false);
     }, false);
 
-    // A result in the display is the value of the card of the units open, as in the formulas
     function showConv(open) {
         if (!open && bigShut(conv)) return;
         if (!open) closeCalendar();
         if (open) {
             closePanels(conv);
             placePanel(conv);
-            if (convTab === 'units' && !engine.edit && !engine.error && (engine.done || engine.plain()) && +engine.value) {
-                unitCards.fill('v', local(+(+engine.value).toPrecision(13)));
-            }
         }
         conv.classList.toggle('calc-open', open);
         convButton.classList.toggle('calc-on', open);
