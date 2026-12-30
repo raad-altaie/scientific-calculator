@@ -3226,6 +3226,13 @@
     gap: 7px 10px;
 }
 
+/* Example as far from the boxes over it, and from the edge of the card under it, as on every other card: 18.5px and 14px,
+   with the 8px between the lines of the grid and the bar's own 7px */
+#calculator .calc-fx-actions:has(.calc-fx-example:not([hidden])) {
+    padding-top: 3.5px;
+    padding-bottom: 14px;
+}
+
 /* the unit of angles, beside Reset */
 #calculator .calc-sv-top .calc-fx-note {
     flex: 1;
@@ -10637,6 +10644,17 @@
     border-radius: 6px;
     font-size: 14px;
     line-height: 30px;
+}
+
+/* its room as the other cards' popped out: 16.5px over it, and under it 18px, or 26px in the card beside the list */
+#calculator.calc-panel-big .calc-big-on .calc-fx-actions:has(.calc-fx-example:not([hidden])) {
+    margin-top: 7px;
+    padding-top: 1.5px;
+    padding-bottom: 18px;
+}
+
+#calculator.calc-panel-big .calc-big-on .calc-side .calc-fx-actions:has(.calc-fx-example:not([hidden])) {
+    padding-bottom: 26px;
 }
 
 #calculator.calc-panel-big .calc-big-on .calc-fx-phys {
