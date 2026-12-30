@@ -3105,7 +3105,7 @@
 }
 
 #calculator .calc-fx-answer:not(.calc-none, .calc-wait) {
-    background: #9bb7a8;
+    background: #a9c4b5; /* as the results of the other cards */
 }
 
 /* a box empty yet: F = … */
@@ -3203,13 +3203,13 @@
    beside Example and under the answer */
 #calculator .calc-fx-actions {
     grid-column: 1 / -1;
-    margin: 7px -9px -8px; /* and the 8px between the lines of the grid */
-    padding: 2px 9px 9px;
+    margin: 4px -9px -8px; /* and the 8px between the lines of the grid: Results 12px under the boxes, as on the other cards */
+    padding: 0 9px 12px; /* as much under the answer as over it */
 }
 
 /* Results on a line over the answer, once there is one */
 #calculator .calc-fx-actions > .calc-sv-results {
-    margin: 0 0 7px;
+    margin: 0 0 12px;
 }
 
 #calculator .calc-fx-acts {
@@ -3227,9 +3227,9 @@
 }
 
 /* Example as far from the boxes over it, and from the edge of the card under it, as on every other card: 18.5px and 14px,
-   with the 8px between the lines of the grid and the bar's own 7px */
+   with the 8px between the lines of the grid and the bar's own 4px */
 #calculator .calc-fx-actions:has(.calc-fx-example:not([hidden])) {
-    padding-top: 3.5px;
+    padding-top: 6.5px;
     padding-bottom: 14px;
 }
 
@@ -10508,8 +10508,8 @@
 
 /* the bar of a formula to the edges of its card, of its room here */
 #calculator .calc-side .calc-fx-actions {
-    margin: 13px -20px -16px;
-    padding: 10px 20px;
+    margin: 4px -20px -16px;
+    padding: 0 20px 16px;
     border-radius: 0 0 10px 10px;
 }
 
